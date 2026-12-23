@@ -47,9 +47,9 @@ function measure() {
 }
 async function prepare() {
   await document.fonts.ready; const dpr = Math.min(2, devicePixelRatio || 1);
-  const cloth = canvas(1, 1), words = paper.textContent.replace(/\s+/g, ' ');
-  makeCloth(cloth, { text: words, loud: 'The answer is no.', font: `600 11px ${css('--them')}`, loudFont: `800 33px ${css('--them')}`, ink: css('--ink'), scale: 2 });
-  look = { paper: css('--paper'), yes: css('--green'), ink: css('--ink'), shadow: 'rgba(120,30,60,.26)', ghost: 'rgba(255,255,255,.35)', print: printLetter(dpr), printInk: .8, cloth, weave: weave(L.seal), sheet: { w: paper.offsetWidth, h: paper.offsetHeight }, dpr: 1, zoom: innerWidth < 900 ? 1.9 : 2.3 };
+  const cloth = canvas(1, 1), words = [...paper.querySelectorAll('p,dt,dd,b,header span')].map(e => e.textContent).join(' ');
+  makeCloth(cloth, { text: words, loud: 'The answer is no.', font: `600 11px ${css('--them')}`, loudFont: `800 31px ${css('--them')}`, ink: css('--ink'), scale: 2 });
+  look = { paper: css('--paper'), yes: css('--green'), ink: css('--ink'), shadow: 'rgba(120,30,60,.26)', ghost: 'rgba(255,255,255,.35)', print: printLetter(dpr), printInk: .66, cloth, weave: weave(L.seal), sheet: { w: paper.offsetWidth, h: paper.offsetHeight }, dpr: 1, zoom: innerWidth < 900 ? 1.9 : 2.3 };
 }
 function answers() { const g = groups(); return g.flatMap(r => r.items.map(x => S.end === 'unknown' && S.set === 'who' && r.key === 'home' ? 'unknown' : x.a)); }
 const groups = () => S.set === 'what' ? what() : who(S.end === 'other' ? { age: [3, 4, 5], sex: [2, 3, 4, 5, 6], home: [0, 3, 5, 7] } : {});

@@ -73,18 +73,18 @@ form.wonder{margin-top:26px;max-width:480px}
 .slip .to{font-family:var(--them);font-size:14px;margin-top:8px}
 
 /* Forty */
-.forty{display:grid;gap:clamp(8px,1.5vh,16px);width:100%;max-width:clamp(640px,calc((100svh - 392px) * 1.72),1010px);margin:0 auto}
-.kind h3{font-size:16px;line-height:1.2;font-weight:700;letter-spacing:-.005em;height:22px}
+.forty{display:grid;gap:clamp(8px,1.5vh,16px);width:100%;max-width:clamp(640px,calc((100svh - 432px) * 1.72),1010px);margin:0 auto}
+.kind h3{font-size:16px;line-height:1.2;font-weight:700;letter-spacing:-.005em;height:22px;opacity:0;transition:opacity .4s}.shown h3{opacity:1}
 .kind ol{display:grid;grid-template-columns:repeat(10,minmax(0,1fr))}
 .kind button{display:block;width:100%;border:0;background:none;padding:0;cursor:pointer;text-align:center;touch-action:pan-y}
 .kind button:focus-visible{outline-offset:-1px}
 .kind i{display:block;aspect-ratio:100/146}
-.cap{display:flex;flex-direction:column;align-items:center;font-size:14px;line-height:1.12;padding-top:7px;min-height:42px;opacity:0;transition:opacity .3s var(--d,0s)}
+.cap{display:flex;flex-direction:column;align-items:center;font-size:14px;line-height:1.12;padding-top:6px;min-height:39px;opacity:0;transition:opacity .3s var(--d,0s)}
 .shown .cap{opacity:1}
 .cap span{background:var(--pen);padding:1px 4px;font-weight:600;overflow-wrap:anywhere}
 .cap b{font-weight:500;margin-top:3px}
 .cap .yes{font-weight:700;background:var(--green);color:#fff;padding:0 7px 1px}
-.told{position:relative;z-index:2;text-align:center;margin-top:10px;font-size:18px;min-height:1.5em}.told mark,.side mark{background:var(--pen);color:inherit;padding:0 .18em}
+.told{position:relative;z-index:2;text-align:center;margin-top:6px;font-size:18px;min-height:1.5em}.told mark,.side mark{background:var(--pen);color:inherit;padding:0 .18em}
 .told strong{font-weight:700}
 
 /* What it comes to */

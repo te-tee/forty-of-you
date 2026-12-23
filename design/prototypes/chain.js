@@ -185,11 +185,10 @@ export function drawWeave(ctx, hex, { w, h, line = '#fff', alpha = .5, step = 7 
 export function makeCloth(canvas, { text, loud, font, loudFont, ink, scale = 2 }) {
   const w = 1000 * scale, h = 584 * scale, ctx = canvas.getContext('2d'); canvas.width = w; canvas.height = h;
   ctx.scale(scale, scale); ctx.fillStyle = ink; const words = (text + ' ').split(/\s+/).filter(Boolean); let n = 0;
-  for (let y = 11, line = 0; y < 600; line++) {
-    const big = line % 9 === 5; ctx.font = big ? loudFont : font; ctx.textBaseline = 'alphabetic';
-    let x = big ? -(line * 37) % 300 : 4; if (big) y += 22;
-    if (big) { while (x < 1000) { ctx.fillText(loud, x, y); x += ctx.measureText(loud + '  ').width; } y += 17; continue; }
-    while (x < 1000) { const wd = words[n++ % words.length]; ctx.fillText(wd, x, y); x += ctx.measureText(wd + ' ').width; }
-    y += 14.6;
+  // In every row the refusal runs across the chests, and the small print fills the rest.
+  for (let r = 0; r < 4; r++) for (const dy of [12, 25, 38, 51, 63, 0, 104, 117, 130, 143]) {
+    const y = r * 146 + dy; let x = 4;
+    if (!dy) { ctx.font = loudFont; x = -40 - r * 118; while (x < 1000) { ctx.fillText(loud, x, r * 146 + 91); x += ctx.measureText(loud + '  ').width; } continue; }
+    ctx.font = font; while (x < 1000) { const wd = words[n++ % words.length]; ctx.fillText(wd, x, y); x += ctx.measureText(wd + ' ').width; }
   }
 }
