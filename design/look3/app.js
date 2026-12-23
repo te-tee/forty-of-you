@@ -72,7 +72,7 @@ const tick = () => { raf ||= requestAnimationFrame(frame); };
 
 /* ---------- the chain along the first page ---------- */
 const F = { t0: 0, up: -1, upAt: 0, at: 0, raf: 0, n: 0, w: 0, shut: 0, lifts: [], step: 0 };
-const paperLook = () => ({ paper: '#ffffff', shade: "#e6edea", edge: '#93a39c', room: '#ffffff', yes: css('--green'), yesShade: css('--green-deep'), yesEdge: '#083', shadow: 'rgba(18,48,40,.9)', cast: .34, ink: '#000' });
+let weaveOnPaper; const paperLook = () => ({ weave: weaveOnPaper ||= weave(SEAL, '#a9dcc6'), paper: '#ffffff', shade: "#e6edea", edge: '#93a39c', room: '#ffffff', yes: css('--green'), yesShade: css('--green-deep'), yesEdge: '#083d30', shadow: 'rgba(18,48,40,.9)', cast: .34, ink: '#000' });
 function lay() {
   if (desk.hidden || S.view === 'own') return; const W = root.clientWidth, dpr = Math.min(2, devicePixelRatio || 1);
   line.style.marginTop = '0px'; const phone = small(), under = S.view === 'ask' && !phone ? 58 : 26, free = innerHeight - $('.foot').offsetHeight - line.getBoundingClientRect().top - scrollY;
