@@ -16,5 +16,5 @@ export const what = () => [
   row('amount', 'If you asked for', v => `you asked for ${v}`, ['$279,000', '$272,000', '$265,000', '$258,000', '$251,000', '$244,000', '$230,000', '$215,000', '$200,000', '$180,000'], [4, 5, 6, 7, 8, 9]),
   row('years', 'If you paid it back over', v => `you paid it back over ${v}`, ['10 years', '12 years', '15 years', '18 years', '20 years', '22 years', '25 years', '28 years', '35 years', '40 years'], []),
   row('down', 'If you paid more up front', v => `you paid ${v} more up front`, ['$5,000', '$10,000', '$15,000', '$20,000', '$25,000', '$30,000', '$35,000', '$40,000', '$50,000', '$60,000'], [6, 7, 8, 9]),
-  row('type', 'If the home were', v => `the home were ${v}`, ['a flat', 'a new flat', 'a terrace', 'a cottage', 'a bungalow', 'a farm', 'a duplex', 'a studio', 'a new house', 'an old house'], []),
+  row('type', 'If the home were', v => `the home were ${v}`, ['a flat', 'a new flat', 'a terrace', 'a cottage', 'a farm', 'a duplex', 'a studio', 'a cabin', 'a loft', 'a house'], []),
 ];

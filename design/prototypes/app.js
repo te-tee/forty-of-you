@@ -49,7 +49,7 @@ async function prepare() {
   await document.fonts.ready; const dpr = Math.min(2, devicePixelRatio || 1);
   const cloth = canvas(1, 1), words = [...paper.querySelectorAll('p,dt,dd,b,header span')].map(e => e.textContent).join(' ');
   makeCloth(cloth, { text: words, loud: 'The answer is no.', font: `600 11px ${css('--them')}`, loudFont: `800 31px ${css('--them')}`, ink: css('--ink'), scale: 2 });
-  look = { paper: css('--paper'), yes: css('--green'), ink: css('--ink'), shadow: 'rgba(120,30,60,.26)', ghost: 'rgba(255,255,255,.35)', print: printLetter(dpr), printInk: .66, cloth, weave: weave(L.seal), sheet: { w: paper.offsetWidth, h: paper.offsetHeight }, dpr: 1, zoom: innerWidth < 900 ? 1.9 : 2.3 };
+  look = { paper: css('--paper'), yes: css('--green'), ink: css('--ink'), shadow: 'rgba(120,30,60,.26)', ghost: 'rgba(255,255,255,.35)', print: printLetter(dpr), printInk: .78, cloth, weave: weave(L.seal), sheet: { w: paper.offsetWidth, h: paper.offsetHeight }, dpr: 1, zoom: innerWidth < 900 ? 1.9 : 2.3 };
 }
 function answers() { const g = groups(); return g.flatMap(r => r.items.map(x => S.end === 'unknown' && S.set === 'who' && r.key === 'home' ? 'unknown' : x.a)); }
 const groups = () => S.set === 'what' ? what() : who(S.end === 'other' ? { age: [3, 4, 5], sex: [2, 3, 4, 5, 6], home: [0, 3, 5, 7] } : {});
@@ -99,7 +99,7 @@ const views = {
       ? `<h2>For thirty of you, nothing changed.</h2><p class="lede">We can’t tell for the other ten. ${L.lender} didn’t answer the ones about where you live.</p>${btn('Now change what you ask for', 'what')}${btn2('Ask them why', 'write')}${seal()}`
       : `<h2>Who you are changed nothing.</h2><p class="lede">All forty of you got the same answer: no. It wasn’t your age, your sex, where you were born or where you live.</p>${btn('Now change what you ask for', 'what')}${seal()}`,
   what: () => `<h2>A smaller loan would have been a yes.</h2>
-    <div class="scale" style="--at:${L.bestAt}%" role="img" aria-label="Yes up to ${L.best}. You asked for ${L.askedShort}."><div><b>Yes up to ${L.best}</b></div><p><span></span><span>You asked for ${L.askedShort}</span></p></div>
+    <div class="scale" style="--at:${L.bestAt}%" role="img" aria-label="Yes at ${L.best}. You asked for ${L.askedShort}."><div><b>Yes at ${L.best}</b></div><p><span></span><span>You asked for ${L.askedShort}</span></p></div>
     <p class="lede">So would paying $35,000 more up front. Taking longer to pay it back changed nothing.</p>${btn('Ask for ' + L.best, 'write')}${btn2('Back to who you are', 'who')}${seal()}`,
   refused: () => `<h2>${L.lender} won’t answer.</h2><p class="lede">So the letter stays folded, and we can’t say what the forty would have heard. You can still ask in writing, and they have to reply.</p>${btn('Write to ' + L.lender, 'write')}${btn2('Unfold the letter', 'again')}`,
   failed: () => `<h2>These answers don’t fit.</h2><p class="lede">They didn’t come from the AI that ${L.lender} sealed before you applied. We’ve taken them off the page, because you can’t rely on them.</p>${btn('See what didn’t fit', 'proof')}${btn2('Ask them to explain', 'write')}`,
