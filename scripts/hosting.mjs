@@ -28,7 +28,8 @@ function contentSecurityPolicy(site, { framed }) {
     "base-uri 'none'",
     ...(framed ? [] : ["frame-ancestors 'none'"]),
     "require-trusted-types-for 'script'",
-    "trusted-types agentify-website",
+    // The organisers' runtime has the first policy, and our proof checker the second.
+    "trusted-types agentify-website forty-checker",
   ].join("; ");
 }
 

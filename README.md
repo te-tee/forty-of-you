@@ -15,32 +15,39 @@ built one milestone at a time, and this page says only what already works.
 - Five separate sites, each with its own agents: the visitor's page, an invented lender and three witnesses.
 - Each one passes the organisers' full check in Chrome, apart from the one request to a real AI model,
   which needs a key.
+- The lender's AI, trained on 1,984 real mortgage decisions, answers for 81 versions of an application and
+  proves every answer. The proof takes about a second to make and 0.2 seconds to check in Chrome.
+  [The AI and the proof](docs/proof.md) has the figures and the limits.
 
 ## Run it
 
-You need Node 22 or newer.
+You need Node 22 or newer, and [Rust](https://rustup.rs) for the lender's server.
 
 ```shell
 npm install
+npm run lender   # builds the lender's server, a few minutes the first time
 npm run build
 npm start        # then open http://localhost:4100
 ```
 
-`npm run dev` starts the same five sites with live reload.
+`npm run dev` starts the same five sites with live reload. On your computer the lender runs with a test
+AI whose secret is public, so its fingerprint is not the live one.
 
 ## Check it
 
 ```shell
 npm run check         # types, tests and all five builds
+npm run proof:test    # the circuit and the lender's server, and every way we know to cheat
 npm run conformance   # the organisers' own check, in Chrome, on every site
 npm run pages         # every page on phone and computer: no errors, no sideways scroll
 ```
 
-The last two need Chrome 120 or newer. Set `CHROME` to its path if it isn't found.
+`conformance` and `pages` need Chrome 120 or newer. Set `CHROME` to its path if it isn't found.
 
 ## More
 
 - [How it is put together](docs/architecture.md)
+- [The AI and the proof](docs/proof.md)
 - [What the design can build on](docs/contract.md)
 
 The lender, the witnesses and every person here are invented. Code: Apache 2.0. `vendor/agentic-web`

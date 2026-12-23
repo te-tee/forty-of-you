@@ -1,0 +1,274 @@
+//! The lender's server. It decides on an application and signs the letter. When someone brings
+//! the letter back, it says what the same AI would have answered for eighty versions of it, and
+//! proves it. It never returns a score or a weight.
+
+pub mod letter;
+pub mod recipe;
+
+use std::time::Instant;
+
+use base64::{Engine, prelude::BASE64_URL_SAFE_NO_PAD as BASE64};
+use forty_circuit::{FACTS, Model, Prover, ROWS, Row, Salt, seal};
+use getrandom::SysRng;
+use rand_core::UnwrapErr;
+use serde::{Deserialize, Serialize};
+
+use letter::{Answer, Letter, Pen, SignedLetter};
+use recipe::Form;
+
+const COMPANY: &str = "Quillbrook Home Loans";
+const LONGEST_NAME: usize = 60;
+
+/// What only the lender knows, as one line of base64 in `QUILLBROOK_SECRET`.
+/// `npm run lender:secret` makes it.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Secret {
+    /// The private half of the key that signs letters.
+    signing_key: String,
+    /// The newest AI comes last, and decides unless someone asks for an older one.
+    ais: Vec<SecretAi>,
+}
+
+#[derive(Deserialize)]
+struct SecretAi {
+    id: String,
+    name: String,
+    /// 64 random bytes, so that nobody can guess the AI from its fingerprint.
+    salt: String,
+    model: Model,
+}
+
+struct Ai {
+    id: String,
+    name: String,
+    fingerprint: String,
+    salt: Salt,
+    model: Model,
+}
+
+#[derive(Deserialize)]
+#[serde(tag = "ask", rename_all = "camelCase")]
+enum Question {
+    /// Decide on an application.
+    Decide {
+        person: String,
+        form: Form,
+        /// Which AI decides. The newest one, when this is left out.
+        #[serde(default)]
+        ai: Option<String>,
+    },
+    /// Answer for eighty versions of the person a letter is about.
+    Prove {
+        letter: SignedLetter,
+        versions: Vec<Vec<u16>>,
+        #[serde(default)]
+        rehearse: Option<Cheat>,
+    },
+}
+
+/// Ways to cheat on purpose, so that anyone can watch the check catch them.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq)]
+#[serde(rename_all = "kebab-case")]
+enum Cheat {
+    /// Answer with a kinder AI than the one that wrote the letter.
+    KinderAi,
+    /// Turn one answer around after the proof is made.
+    TurnedAnswer,
+    /// Answer about other people.
+    OtherPeople,
+    /// Do not answer.
+    Refuse,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(untagged)]
+pub enum Reply {
+    Decided {
+        letter: SignedLetter,
+    },
+    #[serde(rename_all = "camelCase")]
+    Proved {
+        /// One character per row, `1` for yes. The first row is the letter's own.
+        answers: String,
+        proof: String,
+        prove_ms: u64,
+    },
+}
+
+/// What anyone may know about the lender. This is what it lodges with the witnesses.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Public {
+    company: &'static str,
+    letter_key: String,
+    ais: Vec<PublicAi>,
+}
+
+#[derive(Debug, Serialize)]
+struct PublicAi {
+    id: String,
+    name: String,
+    fingerprint: String,
+}
+
+#[derive(Debug, PartialEq)]
+pub enum Refusal {
+    /// The question was not well formed.
+    Unclear(&'static str),
+    /// The letter is not one this lender signed with an AI it still holds.
+    NotOurLetter,
+    /// The lender chose not to answer.
+    Refused,
+    /// Something went wrong here.
+    Broken,
+}
+
+impl Refusal {
+    pub fn status(&self) -> u16 {
+        match self {
+            Refusal::Unclear(_) => 400,
+            Refusal::NotOurLetter | Refusal::Refused => 403,
+            Refusal::Broken => 500,
+        }
+    }
+
+    pub fn code(&self) -> &'static str {
+        match self {
+            Refusal::Unclear(_) => "unclear",
+            Refusal::NotOurLetter => "not-our-letter",
+            Refusal::Refused => "refused",
+            Refusal::Broken => "broken",
+        }
+    }
+
+    pub fn message(&self) -> &'static str {
+        match self {
+            Refusal::Unclear(what) => what,
+            Refusal::NotOurLetter => "Quillbrook did not sign this letter, or no longer keeps the AI that wrote it.",
+            Refusal::Refused => "Quillbrook does not answer this.",
+            Refusal::Broken => "Quillbrook could not answer just now.",
+        }
+    }
+}
+
+pub struct Lender {
+    ais: Vec<Ai>,
+    pen: Pen,
+    prover: Prover,
+}
+
+impl Lender {
+    /// Reads the secret and gets the prover ready, which takes a moment.
+    pub fn new(secret: &str) -> Result<Self, String> {
+        let bytes = BASE64.decode(secret.trim()).map_err(|_| "the secret is not base64")?;
+        let secret: Secret = serde_json::from_slice(&bytes).map_err(|error| format!("the secret: {error}"))?;
+        let ais = secret.ais.into_iter().map(Ai::open).collect::<Result<Vec<_>, _>>()?;
+        if ais.is_empty() {
+            return Err("the secret holds no AI".into());
+        }
+        Ok(Self { ais, pen: Pen::new(&secret.signing_key)?, prover: Prover::new() })
+    }
+
+    pub fn public(&self) -> Public {
+        let ais = self.ais.iter();
+        let ais = ais.map(|Ai { id, name, fingerprint, .. }| PublicAi {
+            id: id.clone(),
+            name: name.clone(),
+            fingerprint: fingerprint.clone(),
+        });
+        Public { company: COMPANY, letter_key: self.pen.public_key(), ais: ais.collect() }
+    }
+
+    /// Answers one question, given as JSON.
+    pub fn answer(&self, question: &[u8]) -> Result<Reply, Refusal> {
+        match serde_json::from_slice(question) {
+            Ok(Question::Decide { person, form, ai }) => self.decide(person, form, ai.as_deref()),
+            Ok(Question::Prove { letter, versions, rehearse }) => self.prove(&letter, versions, rehearse),
+            Err(_) => Err(Refusal::Unclear("The question is not in the right form.")),
+        }
+    }
+
+    fn decide(&self, person: String, form: Form, ai: Option<&str>) -> Result<Reply, Refusal> {
+        let person = person.trim();
+        if person.is_empty() || person.chars().count() > LONGEST_NAME || person.chars().any(char::is_control) {
+            return Err(Refusal::Unclear("The name is missing or too long."));
+        }
+        let row = form.encode().ok_or(Refusal::Unclear("Something on the form is outside its limits."))?;
+        let ai = match ai {
+            Some(id) => self.ais.iter().find(|ai| ai.id == id).ok_or(Refusal::Unclear("There is no such AI."))?,
+            None => self.ais.last().expect("a lender has an AI"),
+        };
+        let now = jiff::Timestamp::now().round(jiff::Unit::Second).map_err(|_| Refusal::Broken)?;
+        let letter = Letter {
+            version: 1,
+            id: format!("QB-{}", hex::encode_upper(&random_bytes()[..4])),
+            company: COMPANY.into(),
+            person: person.into(),
+            decided_at: now.to_string(),
+            ai: ai.name.clone(),
+            fingerprint: ai.fingerprint.clone(),
+            form,
+            row: row.to_vec(),
+            answer: if ai.model.answer(&row) { Answer::Yes } else { Answer::No },
+        };
+        Ok(Reply::Decided { letter: self.pen.sign(&letter) })
+    }
+
+    fn prove(
+        &self,
+        letter: &SignedLetter,
+        versions: Vec<Vec<u16>>,
+        rehearse: Option<Cheat>,
+    ) -> Result<Reply, Refusal> {
+        let letter = self.pen.read(letter).ok_or(Refusal::NotOurLetter)?;
+        let ai = self.ais.iter().find(|ai| ai.fingerprint == letter.fingerprint).ok_or(Refusal::NotOurLetter)?;
+        if versions.len() != ROWS - 1 {
+            return Err(Refusal::Unclear("A question holds eighty versions."));
+        }
+        let mut rows = std::iter::once(letter.row)
+            .chain(versions)
+            .map(|row| Row::try_from(row).ok().filter(|row| row.iter().all(|fact| *fact <= 256)))
+            .collect::<Option<Vec<Row>>>()
+            .ok_or(Refusal::Unclear("A version holds 28 numbers from 0 to 256."))?;
+
+        let mut model = ai.model.clone();
+        match rehearse {
+            Some(Cheat::Refuse) => return Err(Refusal::Refused),
+            Some(Cheat::KinderAi) => model.constant = (model.constant + 512).min(4095),
+            Some(Cheat::OtherPeople) => rows[1..].fill([128; FACTS]),
+            Some(Cheat::TurnedAnswer) | None => {}
+        }
+
+        let start = Instant::now();
+        let mut proved =
+            self.prover.prove(&model, ai.salt, &rows, UnwrapErr(SysRng)).map_err(|_| Refusal::Broken)?;
+        if rehearse == Some(Cheat::TurnedAnswer) {
+            let last = proved.answers.last_mut().expect("there are answers");
+            *last = !*last;
+        }
+        Ok(Reply::Proved {
+            answers: proved.answers.iter().map(|yes| if *yes { '1' } else { '0' }).collect(),
+            proof: BASE64.encode(proved.proof),
+            prove_ms: start.elapsed().as_millis() as u64,
+        })
+    }
+}
+
+impl Ai {
+    fn open(SecretAi { id, name, salt, model }: SecretAi) -> Result<Self, String> {
+        let salt = BASE64.decode(salt).ok().and_then(|salt| <[u8; 64]>::try_from(salt).ok());
+        let salt = Salt::from_random(&salt.ok_or("a salt is 64 bytes")?);
+        let fingerprint = hex::encode(seal(&model, salt).map_err(|error| error.to_string())?);
+        Ok(Self { id, name, fingerprint, salt, model })
+    }
+}
+
+fn random_bytes() -> [u8; 32] {
+    let mut bytes = [0; 32];
+    getrandom::fill(&mut bytes).expect("the computer has randomness");
+    bytes
+}
+
+#[cfg(test)]
+mod tests;

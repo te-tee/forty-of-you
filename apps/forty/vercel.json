@@ -10,7 +10,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; frame-src https://quillbrook-home-loans.vercel.app https://fernleigh-library.vercel.app https://dockside-courier.vercel.app https://borrowers-table.vercel.app; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types agentify-website"
+          "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; frame-src https://quillbrook-home-loans.vercel.app https://fernleigh-library.vercel.app https://dockside-courier.vercel.app https://borrowers-table.vercel.app; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types agentify-website forty-checker"
         },
         {
           "key": "Referrer-Policy",
@@ -31,7 +31,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; frame-src https://quillbrook-home-loans.vercel.app https://fernleigh-library.vercel.app https://dockside-courier.vercel.app https://borrowers-table.vercel.app; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; require-trusted-types-for 'script'; trusted-types agentify-website"
+          "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; frame-src https://quillbrook-home-loans.vercel.app https://fernleigh-library.vercel.app https://dockside-courier.vercel.app https://borrowers-table.vercel.app; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; require-trusted-types-for 'script'; trusted-types agentify-website forty-checker"
         },
         {
           "key": "X-Content-Type-Options",

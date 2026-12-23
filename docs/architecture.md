@@ -44,6 +44,15 @@ The agents talk, and plain code decides. No agent ever computes, reports or judg
 
 The page and the agent's actions import the same modules, so an agent can only do what the page does.
 
+## The lender's server
+
+One small Rust program, [`apps/lender/api/lender.rs`](../apps/lender/api/lender.rs). It decides and signs a letter,
+and later proves what the same AI answers for eighty versions of it. Both share one address, so the prover
+is ready by the time someone has read their letter. It keeps nothing: the signed letter carries all it needs.
+
+Its secret (the two AIs, their salts and the signing key) is one environment variable, `QUILLBROOK_SECRET`.
+Locally and in tests it runs a [test lender](../apps/lender/test-lender/README.md) whose secret is public.
+
 ## Security
 
 - The visitor's key goes only to the AI provider they choose. The organisers' check confirms it.
