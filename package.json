@@ -1,0 +1,36 @@
+{
+  "name": "forty-of-you",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "See exactly what this AI would have answered if things had been different.",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "start": "node scripts/serve.mjs",
+    "dev": "node scripts/dev.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm test && npm run build",
+    "conformance": "node scripts/conformance.mjs",
+    "hosting": "node scripts/hosting.mjs",
+    "pages": "node scripts/pages.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7",
+    "vite": "^8",
+    "vitest": "^5"
+  }
+}
