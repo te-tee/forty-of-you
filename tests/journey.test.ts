@@ -1,0 +1,100 @@
+import { readFileSync } from "node:fs";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { applyTo, askCompany, type Parties } from "../apps/forty/src/check/ask.ts";
+import type { Rehearsal } from "../apps/forty/src/check/lender.ts";
+import { SAMPLES } from "../apps/forty/src/samples.ts";
+import { loadChecker, type Claim } from "../packages/checker/src/check.ts";
+import { draftVersions, readLetter, type Letter, type Seal } from "../packages/protocol/src/index.ts";
+// @ts-expect-error: a plain script, shared with the local server
+import { serveSite } from "../scripts/serve.mjs";
+
+// The whole journey against the real lender's server and the real checker. Only the three
+// witnesses are played by this test, so that it can also make them disagree or fall silent.
+const LENDER = { name: "Quillbrook Home Loans", origin: "http://localhost:4200" };
+const WITNESSES = ["library", "courier", "borrowers"].map((name) => ({ name, origin: `https://${name}.test` }));
+const parties: Parties = { lender: LENDER, witnesses: WITNESSES };
+const held: Seal[] = JSON.parse(readFileSync("apps/lender/test-lender/seals.json", "utf8")).seals;
+
+let lists: Record<string, Seal[] | null>;
+const realFetch = globalThis.fetch;
+vi.stubGlobal("fetch", (address: string, init?: RequestInit) => {
+  const { hostname } = new URL(address);
+  if (!hostname.endsWith(".test")) return realFetch(address, init);
+  const seals = lists[hostname.replace(".test", "")];
+  return seals ? Promise.resolve(Response.json({ seals })) : Promise.reject(new TypeError("No answer."));
+});
+
+let server: { close(): void };
+let checker: { check(claim: Claim): Promise<{ holds: boolean; ms: number }> };
+const letters: Record<string, Letter> = {};
+
+beforeAll(async () => {
+  server = await serveSite("lender");
+  const holds = await loadChecker(readFileSync("packages/checker/checker.wasm"));
+  checker = { check: async (claim) => ({ holds: holds(claim), ms: 0 }) };
+  for (const { id, person, form, ai } of SAMPLES) letters[id] = await applyTo(LENDER, person, form, ai);
+}, 30_000);
+afterAll(() => server?.close());
+
+function ask(letter: Letter, how: { rehearse?: Rehearsal; to?: Parties; holding?: typeof lists } = {}) {
+  lists = { library: held, courier: held, borrowers: held, ...how.holding };
+  const sets = draftVersions(letter.form, letter.answer);
+  return askCompany({ letter, sets, parties: how.to ?? parties, checker, ...(how.rehearse && { rehearse: how.rehearse }) });
+}
+
+describe("asking an honest company", () => {
+  it.each(SAMPLES.map(({ id }) => id))("%s: all five checks pass and eighty answers come back", async (id) => {
+    const report = await ask(letters[id]!);
+    if (report.outcome !== "checked") throw new Error(`It ended as ${report.outcome}.`);
+    expect(report.steps.map(({ state }) => state)).toEqual(Array(5).fill("passed"));
+    expect(report.who.versions).toHaveLength(40);
+    expect(report.ask.versions).toHaveLength(40);
+    expect(JSON.stringify(report)).not.toMatch(/\b(un)?fair/i);
+  });
+
+  it("still works when one witness is silent", async () => {
+    const report = await ask(letters["noor"]!, { holding: { courier: null } });
+    expect(report.outcome).toBe("checked");
+  });
+});
+
+describe("asking a company that cheats", () => {
+  it.each(["kinder-ai", "turned-answer", "other-people"] as const)("catches %s, and shows no answers", async (rehearse) => {
+    const report = await ask(letters["noor"]!, { rehearse });
+    expect(report).toMatchObject({ outcome: "caught", failed: "proof" });
+    expect(report).not.toHaveProperty("who");
+  });
+
+  it("says so when the company refuses", async () => {
+    expect((await ask(letters["noor"]!, { rehearse: "refuse" })).outcome).toBe("refused");
+  });
+
+  it("catches a changed letter", async () => {
+    const { signed } = letters["noor"]!;
+    const changed = readLetter({ ...signed, payload: signed.payload.replace('"answer":"no"', '"answer":"yes"') });
+    expect(await ask(changed)).toMatchObject({ outcome: "caught", failed: "letter" });
+  });
+
+  it("catches an AI that a witness does not hold", async () => {
+    const other = held.map((seal) => ({ ...seal, fingerprint: "0".repeat(64) }));
+    expect(await ask(letters["noor"]!, { holding: { library: other } })).toMatchObject({ outcome: "caught", failed: "seal" });
+  });
+
+  it("catches an AI that was sealed after the letter", async () => {
+    const late = held.map((seal) => ({ ...seal, lodgedAt: "2099-01-01T00:00:00Z" }));
+    const holding = { library: late, courier: late, borrowers: late };
+    expect(await ask(letters["noor"]!, { holding })).toMatchObject({ outcome: "caught", failed: "seal" });
+  });
+});
+
+describe("when a site is down", () => {
+  it("blames nobody when the lender does not answer", async () => {
+    const to = { ...parties, lender: { ...LENDER, origin: "http://localhost:4999" } };
+    expect((await ask(letters["noor"]!, { to })).outcome).toBe("unreachable");
+  });
+
+  it("asks nothing of the lender when too few witnesses answer", async () => {
+    const report = await ask(letters["noor"]!, { holding: { library: null, courier: null } });
+    expect(report.outcome).toBe("unreachable");
+  });
+});

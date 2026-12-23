@@ -15,6 +15,9 @@ built one milestone at a time, and this page says only what already works.
 - Five separate sites, each with its own agents: the visitor's page, an invented lender and three witnesses.
 - Each one passes the organisers' full check in Chrome, apart from the one request to a real AI model,
   which needs a key.
+- The journey from a signed decision letter to forty answers for who you are and forty for what you ask for, with
+  five checks in your browser. It takes about 1.5 seconds on our test computer. Four letters show four different endings.
+- You can ask the lender to cheat in three ways, or to refuse, and watch the check catch it.
 - The lender's AI, trained on 1,984 real mortgage decisions, answers for 81 versions of an application and
   proves every answer. The proof takes about a second to make and 0.2 seconds to check in Chrome.
   [The AI and the proof](docs/proof.md) has the figures and the limits.
@@ -39,10 +42,11 @@ AI whose secret is public, so its fingerprint is not the live one.
 npm run check         # types, tests and all five builds
 npm run proof:test    # the circuit and the lender's server, and every way we know to cheat
 npm run conformance   # the organisers' own check, in Chrome, on every site
+npm run journey       # every letter to its ending, and every cheat caught, on phone and computer
 npm run pages         # every page on phone and computer: no errors, no sideways scroll
 ```
 
-`conformance` and `pages` need Chrome 120 or newer. Set `CHROME` to its path if it isn't found.
+The last three need Chrome 120 or newer. Set `CHROME` to its path if it isn't found.
 
 ## More
 

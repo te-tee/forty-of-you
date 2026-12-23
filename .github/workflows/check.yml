@@ -25,6 +25,7 @@ jobs:
       - run: npm run lender
       - run: npm run check
       - run: npm run pages
+      - run: npm run journey
       - run: npm run conformance
   proof:
     runs-on: ubuntu-latest

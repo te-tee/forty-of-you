@@ -20,6 +20,21 @@ A company cannot vouch for itself. If the lender's own page said "this is the sa
 say so. So the check runs on a site the lender does not control, and the fingerprint comes from three
 others. In this demo one team runs all five, and the pages say so.
 
+## Asking, step by step
+
+[`apps/forty/src/check/ask.ts`](../apps/forty/src/check/ask.ts) does this in the visitor's browser, in this order.
+It stops at the first check that fails, and then it shows no answers at all.
+
+1. **The letter.** The three witnesses also hold the key the lender signs with. The signature must fit the letter.
+   Until it does, nothing is sent to the lender.
+2. **The seal.** Every witness that answers must hold the fingerprint on the letter, from before the letter was
+   written. At least two must answer.
+3. **About you.** The browser turns the form into numbers itself, and compares them with what the AI read.
+4. **The proof.** One proof covers your row and the eighty versions this browser made.
+5. **The same answer.** The first of the 81 answers is the one in the letter.
+
+A site that is down is never blamed: the page says that it learned nothing about the AI.
+
 ## The agents
 
 Each site publishes its own agent network, and the organisers' runtime runs it in the visitor's browser

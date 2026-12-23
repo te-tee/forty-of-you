@@ -26,14 +26,22 @@ import `@forty/ui` and `@forty/ui/styles.css`, so replacing what is inside chang
 
 | Screen | Gets | Shows |
 | --- | --- | --- |
-| Letter | `Letter` | The signed decision, large. Samples to pick from, or "apply yourself" |
+| Letter | `Letter`, `SAMPLES` | The signed decision, large. Four samples to pick from |
 | Worry | `Letter` | One box for plain words, and a few ready worries to press |
-| Before sending | `Change[][]` for each set, `recipients` | What will leave the browser, and to whom. Nothing is sent before the press |
+| Before sending | `DraftSet` for each set, `PARTIES` | What will leave the browser, and to whom. Nothing is sent before the press |
 | Asking | `CheckStep[]` | Five checks finishing one after another, in about 2 to 5 seconds |
 | Forty, who you are | `FortyResult` with `set: "who"` | Forty faces, you in the middle. The big moment |
 | Forty, what you ask for | `FortyResult` with `set: "ask"` | Forty requests. `nearest` is the smallest change that would have been a yes |
 | How we know | `CheckStep[]`, `Crossing[]`, times | The proof, one press away from the result, never in the way |
 | What next | `Report` | The request letter, or what to ask for next time |
+
+The forty always come in **four rows of ten**. `rows[2]` says what `versions[20]` to `versions[29]` have in
+common, such as "If your origin were different". Each version has a short `title` ("A woman, 58"), and a `say`
+that finishes a sentence starting with "If" ("you were a woman of 58"). The first of each row changes one thing only, except in the last ask row.
+
+`apps/forty/src/journey.ts` holds where the visitor is: `openLetter`, `prepare` and `send` move it on, and
+`apps/forty/src/screens.tsx` draws every step and ending plainly. **Restyle or replace the screens, and keep the
+`data-do` and `data-result` marks**: `npm run journey` walks the page by them.
 
 `Report.outcome` has three other endings, and each needs its own screen:
 
@@ -48,11 +56,15 @@ Design all of these. The first one is the one an honest demo shows most.
 | Set | Outcome | Headline |
 | --- | --- | --- |
 | who | `nothing-changed` | Who you are changed nothing. |
-| who | `changed` | 14 of the 40 got a different answer. |
+| who | `changed` | 25 of the 40 got a different answer. `detail`: If you were White and nothing else were different, the answer would have been a yes. |
 | ask | `changed`, letter says no | A smaller amount would have been a yes. |
 | ask | `nothing-changed` | Nothing here would have changed the answer. |
+| ask | `changed`, letter says yes | Some other requests would have been a no. |
 
 A letter can also say yes. Then a different answer is a no.
+
+The four sample letters end in each of these ways: Noor by today's AI, Noor by the earlier AI (the same form,
+word for word), Sam with a yes, and Robin, for whom nothing here helps.
 
 ## Rules
 
