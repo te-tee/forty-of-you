@@ -138,7 +138,9 @@ document.addEventListener('click', e => {
   if (b.dataset.end) { S.end = b.dataset.end; document.querySelectorAll('[data-end]').forEach(x => x.setAttribute('aria-pressed', x === b)); again(); requestAnimationFrame(() => { mark(); setTimeout(send, still.matches ? 0 : 700); }); scrollTo({ top: 0 }); return; }
   const d = b.dataset.do; ({ send, back: again, again, proof, who: () => S.step === 'write' && S.set === 'who' ? show('who') : change('who'), what: () => S.step === 'write' ? show('what') : change('what'), write: () => show('write'), refused: () => show('refused'), failed: () => show('failed'), copy: () => navigator.clipboard.writeText(side.querySelector('.slip p').innerText).then(() => $('#copied').textContent = 'Copied.', () => $('#copied').textContent = 'Copying didn’t work. Select the text instead.') }[d])?.();
 });
-addEventListener('resize', () => { if (S.open) { measure(); S.t0 = Math.min(S.t0, performance.now() - 20000); S.answerAt = Math.min(S.answerAt, 10); tick(); } });
+// The words beside the chain change the height of the page, so follow the stage itself, not only the window.
+new ResizeObserver(() => { if (S.open) { measure(); cancelAnimationFrame(raf); frame(); } }).observe(stage);
+addEventListener('resize', () => { if (S.open && S.step !== 'wait') { S.t0 = Math.min(S.t0, performance.now() - 20000); S.answerAt = Math.min(S.answerAt, 10); tick(); } });
 
 /* ---------- the proof: two halves of one figure ---------- */
 function proof(bad = S.end === 'failed') {
