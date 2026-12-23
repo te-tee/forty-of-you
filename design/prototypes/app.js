@@ -142,8 +142,8 @@ addEventListener('resize', () => { if (S.open) { measure(); S.t0 = Math.min(S.t0
 
 /* ---------- the proof: two halves of one figure ---------- */
 function proof(bad = S.end === 'failed') {
-  dlg.innerHTML = `<button class="link x" data-close>Close</button><div class="in"><figure><canvas class="halves" width="860" height="1180"></canvas><figcaption><span>Sealed on ${L.sealed}, before Noor applied</span><span id="usedCap">Used for these forty answers</span></figcaption></figure>
-  <div><h2 id="proofTitle">Two halves of one sheet</h2><p class="lede" style="margin-top:16px;max-width:33em">Every AI leaves its own pattern, like the grain in paper. Three other sites have kept one half since ${L.sealed}. The forty answers arrive with the other. If the halves fit, the AI is the same.</p>
+  dlg.innerHTML = `<button class="link x" data-close>Close</button><div class="in"><figure><canvas class="halves" width="860" height="1070"></canvas><figcaption><span>Sealed on ${L.sealed}, before Noor applied</span><span id="usedCap">Used for these forty answers</span></figcaption></figure>
+  <div><h2 id="proofTitle">Two halves of one sheet</h2><p class="lede" style="margin-top:16px;max-width:33em">The pattern is drawn from the AI itself: change the AI, and the pattern changes. Three other sites have kept one half since ${L.sealed}. The forty answers arrive with the other.</p>
   <p class="verdict" role="status" id="verdict"></p>
   <ul class="three"><li><b>It’s about your letter</b><p>The proof only fits the details on the letter dated ${L.date.replace(' 2026', '')}.</p></li><li><b>The AI stays secret</b><p>You see what it answers. Nobody sees how it works, and neither do we.</p></li><li><b>It says nothing about why</b><p>It shows what this AI would have answered. It doesn’t judge the lender’s rules.</p></li></ul>
   <button class="go" id="swap" type="button"></button>
@@ -151,9 +151,9 @@ function proof(bad = S.end === 'failed') {
   const c = dlg.querySelector('canvas'), x = c.getContext('2d'), P = [weave(L.seal, css('--green')), weave(other, css('--green'))]; let t0 = 0, isBad = bad, r = 0;
   const words = () => { $('#verdict').textContent = isBad ? 'They don’t fit. The answers would be hidden.' : 'They fit. It’s the same AI.'; $('#swap').textContent = isBad ? 'Put the real one back' : 'What if they used a kinder AI?'; };
   const go = () => {
-    r = 0; const t = still.matches ? 9 : (performance.now() - t0) / 1000, k = 5.55; x.clearRect(0, 0, 860, 1180);
-    const gap = isBad ? 40 + 210 * (1 - back(t / .8)) + Math.sin(clamp((t - .5) / .5) * 9.4) * 16 * (1 - clamp((t - .5) / .5)) : 230 * (1 - ease(t / 1.05));
-    for (const s of [-1, 1]) { x.save(); x.translate(430 + s * gap, 150); x.scale(k, k); x.save(); x.beginPath(); wavy(x, s); x.clip(); outline(x, 1); x.fillStyle = css('--table'); x.fill(); x.clip(); x.drawImage(P[s > 0 && isBad ? 1 : 0], -52, 0, 104, 152); if (s > 0) { x.fillStyle = 'rgba(11,42,36,.07)'; x.fillRect(-52, 0, 104, 150); } x.restore(); x.restore(); }
+    r = 0; const t = still.matches ? 9 : (performance.now() - t0) / 1000, k = 6.5; x.clearRect(0, 0, 860, 1180);
+    const gap = isBad ? 34 + 100 * (1 - back(t / .8)) + Math.sin(clamp((t - .5) / .5) * 9.4) * 16 * (1 - clamp((t - .5) / .5)) : 130 * (1 - ease(t / 1.05));
+    for (const s of [-1, 1]) { x.save(); x.translate(430 + s * gap, 90); x.scale(k, k); x.save(); x.beginPath(); wavy(x, s); x.clip(); outline(x, 1); x.fillStyle = css('--table'); x.fill(); x.clip(); x.drawImage(P[s > 0 && isBad ? 1 : 0], -52, 0, 104, 152); if (s > 0) { x.fillStyle = 'rgba(11,42,36,.07)'; x.fillRect(-52, 0, 104, 150); } x.restore(); x.restore(); }
     if (t < 1.4) r ||= requestAnimationFrame(go);
   };
   const start = () => { words(); t0 = performance.now(); r ||= requestAnimationFrame(go); };
