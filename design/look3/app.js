@@ -74,8 +74,8 @@ const F = { t0: 0, up: -1, upAt: 0, at: 0, raf: 0, n: 0, w: 0, shut: 0, lifts: [
 const paperLook = () => ({ paper: '#ffffff', shade: "#e6edea", edge: '#93a39c', room: '#ffffff', yes: css('--green'), yesShade: css('--green-deep'), yesEdge: '#083', shadow: 'rgba(18,48,40,.9)', cast: .34, ink: '#000' });
 function lay() {
   if (desk.hidden || S.view === 'write' || S.view === 'own') return; const W = root.clientWidth, dpr = Math.min(2, devicePixelRatio || 1);
-  line.style.marginTop = '0px'; const free = innerHeight - line.getBoundingClientRect().top - scrollY - (S.view === 'ask' ? 58 : 26), phone = small();
-  let w = phone ? 78 : clamp((free + 10) / 1.46, 84, 134); F.n = Math.ceil(W / w) + 1; F.w = w; F.top = 46; const h = w * 1.46 + F.top + (S.view === 'ask' && !phone ? 58 : 26);
+  line.style.marginTop = '0px'; const phone = small(), under = S.view === 'ask' && !phone ? 58 : 26, free = innerHeight - $('.foot').offsetHeight - line.getBoundingClientRect().top - scrollY;
+  let w = phone ? 78 : clamp((free + 30 - under) / 1.46, 84, 134); F.n = Math.ceil(W / w) + 1; F.w = w; F.top = 46; const h = w * 1.46 + F.top + under;
   line.style.marginTop = phone ? '-22px' : `${Math.max(-(F.top + 30), free - h)}px`; fz.width = W * dpr; fz.height = h * dpr; fz.style.height = h + 'px'; fx.setTransform(dpr, 0, 0, dpr, 0, 0);
   F.x = (W - F.n * w) / 2; F.y = F.top + w * 1.46; F.anchor = clamp(Math.round((sheets.getBoundingClientRect().left + 220 - F.x) / w), 0, F.n - 1); F.look = paperLook();
   $('#ten').innerHTML = S.view === 'ask' && !phone ? Array.from({ length: F.n }, (_, i) => [F.x + (i + .5) * w, i]).filter(([x]) => x > 50 && x < W - 50).map(([x], i) => `<li style="left:${x}px;top:${F.y + 10}px">${ten()[i % 10]}</li>`).join('') : ''; stir();
@@ -93,7 +93,7 @@ function paint() {
   F.raf = 0; if (desk.hidden || !F.look) return; const n = now(), W = root.clientWidth; let busy = false;
   const open = Array.from({ length: F.n }, (_, c) => { const far = Math.abs(c - F.anchor); if (still.matches) return 1; if (F.shut) { const v = clamp((n - F.shut - (F.n - far) * .012) / .34); busy ||= v < 1; return 1 - ease(v); } const v = clamp((n - F.t0 - .1 - far * .06) / .7); busy ||= v < 1; return back(v); });
   for (let c = 0; c < F.n; c++) { const goal = c === F.up && !F.shut ? F.w * .1 : 0, was = F.lifts[c] || 0; F.lifts[c] = still.matches ? goal : was + (goal - was) * .14; if (Math.abs(F.lifts[c] - goal) > .2) busy = true; else F.lifts[c] = goal; }
-  fx.clearRect(0, 0, W, 999); frieze(fx, { n: F.n, w: F.w, x: F.x, y: F.y, open, lifts: F.lifts, look: F.look, anchor: F.anchor }); if (busy) stir();
+  fx.clearRect(0, 0, 9999, 999); frieze(fx, { n: F.n, w: F.w, x: F.x, y: F.y, open, lifts: F.lifts, look: F.look, anchor: F.anchor }); if (busy) stir();
 }
 setInterval(() => { if (!still.matches && !document.hidden && !hold) wonder(); }, 3600); let hold = false;
 
@@ -202,7 +202,7 @@ new ResizeObserver(() => { if (S.open) { if (!S.hold) measure(); cancelAnimation
 addEventListener('resize', () => { if (S.open) { measure(); tick(); } else { lay(); whatif.classList.add('off'); } });
 
 /* ---------- the proof: two halves of one figure ---------- */
-const CHEATS = [['', 'Nothing, they were honest', 'They fit. It’s the AI that read the letter.'], ['ai', 'Used a kinder AI', 'The halves don’t fit. It’s a different AI, so the answers are hidden.'], ['one', 'Turned one answer round', 'One answer doesn’t match its proof, so all forty are hidden.'], ['other', 'Answered about someone else', 'The proof is about other details than this letter’s, so the answers are hidden.']];
+const CHEATS = [['', 'Nothing, they were honest', 'They fit. It’s the AI that read the letter.'], ['ai', 'Used a kinder AI', 'The halves don’t fit. It’s a different AI, so the answers are hidden.'], ['one', 'Turned one answer round', 'One answer doesn’t match its proof, so all forty are hidden.'], ['other', 'Answered about others', 'The proof is about other details than this letter’s, so the answers are hidden.']];
 function proof(bad = S.end === 'failed' ? 'ai' : '') {
   const before = !S.sent; dlg.innerHTML = `<button class="x" data-close>Close</button><div class="in"><figure><canvas class="halves" width="780" height="960"></canvas><figcaption><span>Kept by three other sites since ${SEALED}</span><span>${before ? 'Comes with the forty answers' : 'Came with the forty answers'}</span></figcaption></figure>
   <div class="txt"><h2 id="proofTitle" tabindex="-1" autofocus>Two halves of one sheet</h2><p class="lede">The pattern is drawn from the AI itself. If the lender changes the AI, the pattern changes too, and the halves no longer fit.</p><p class="verdict" role="status" id="verdict"></p>
