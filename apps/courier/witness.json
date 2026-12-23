@@ -1,0 +1,7 @@
+{
+  "site": "courier",
+  "name": "The Dockside Courier",
+  "network": "dockside_seals",
+  "kind": "A local newspaper",
+  "color": "#1f1f1f"
+}

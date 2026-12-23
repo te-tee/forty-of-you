@@ -1,0 +1,82 @@
+{
+  "brand": "Forty of You",
+  "networks": [
+    {
+      "name": "forty_of_you",
+      "front_man": "guide",
+      "hocon": "./forty_of_you.network.json",
+      "description": "Shows what a company's AI would have answered if things had been different, and checks the proof in your browser.",
+      "tags": [
+        "forty-of-you"
+      ],
+      "sample_queries": [
+        "What can this page show me, and what can't it?",
+        "What could you change about me to see if the answer changes?",
+        "Is the lender real?",
+        "Ask the lender which facts its AI reads.",
+        "Is this lender fair?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "@origin:lender@",
+    "@origin:library@",
+    "@origin:courier@",
+    "@origin:borrowers@"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the lender and the three witnesses in allowed_peers, after the visitor agrees."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "forty_of_you",
+    "front_man": "guide",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#2b4a8b"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "forty_of_you",
+        "front_man": "guide",
+        "aliases": [
+          "forty_of_you",
+          "guide"
+        ],
+        "url": "forty_of_you"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "read_about",
+      "list_changeable_facts"
+    ]
+  }
+}

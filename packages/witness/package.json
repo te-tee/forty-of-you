@@ -1,0 +1,11 @@
+{
+  "name": "@forty/witness",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./vite": "./src/vite.ts",
+    "./app": "./src/main.tsx"
+  },
+  "dependencies": { "@forty/agent-site": "*", "@forty/ui": "*" }
+}

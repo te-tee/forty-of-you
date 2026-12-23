@@ -1,0 +1,37 @@
+import { useEffect, useState } from "react";
+import { AgentPanel, SiteFrame } from "@forty/ui";
+import { readSeals, type Seal } from "./seals.ts";
+import { witness } from "./witness.ts";
+
+export function App() {
+  const [seals, setSeals] = useState<Seal[] | null>(null);
+  useEffect(() => {
+    readSeals().then(setSeals, () => setSeals([]));
+  }, []);
+
+  return (
+    <SiteFrame name={witness.name} kind={witness.kind}>
+      <h1>We keep a sealed fingerprint of each company’s AI.</h1>
+      <p>
+        A company leaves the fingerprint here before anyone applies. If it later answers with a kinder AI, the
+        fingerprints no longer match, and anyone can see it.
+      </p>
+      {seals?.length ? (
+        <ul>
+          {seals.map((seal) => (
+            <li key={seal.fingerprint}>
+              {seal.company}, since <time dateTime={seal.lodgedAt}>{seal.lodgedAt}</time>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>No company has lodged a fingerprint yet.</p>
+      )}
+      <AgentPanel
+        heading={`Ask ${witness.name}`}
+        intro="Ask which fingerprints we hold, and since when."
+        greeting="I can tell you which fingerprints we hold and since when. I never saw what is inside any AI."
+      />
+    </SiteFrame>
+  );
+}
