@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Forty of You</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4a9bd">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the letter</a>
+<header class="bar">
+  <a class="mark" href="#main" aria-label="Forty of You, start again"><svg viewBox="0 0 300 146" aria-hidden="true"><path id="m1"/><path id="m2"/><path id="m3"/></svg><b>Forty of You</b></a>
+  <button class="link" id="proofLink" type="button">How the proof works</button>
+</header>
+
+<main id="main" class="stage" data-step="letter">
+  <canvas id="table" aria-hidden="true"></canvas>
+
+  <section class="picture" aria-label="Your letter and the forty">
+    <article class="letter" id="letter" lang="en"></article>
+    <div class="forty" id="forty" hidden></div>
+    <p class="told" id="told" hidden></p>
+  </section>
+
+  <section class="side" id="side" aria-live="polite"></section>
+</main>
+
+<footer class="foot">
+  <p>Noor, Quillbrook Home Loans and these answers are made up for this preview.</p>
+  <div class="ends" role="group" aria-label="See another ending"><span>See another ending:</span>
+    <button type="button" data-end="careful" aria-pressed="true">Nothing about you mattered</button>
+    <button type="button" data-end="other">Something about you mattered</button>
+    <button type="button" data-end="unknown">Can’t tell</button>
+    <button type="button" data-end="refused">Lender refuses</button>
+    <button type="button" data-end="failed">Proof fails</button>
+  </div>
+</footer>
+
+<dialog class="proof" id="proof" aria-labelledby="proofTitle"></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
