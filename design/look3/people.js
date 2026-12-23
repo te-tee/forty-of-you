@@ -45,7 +45,7 @@ TIMES.crowd = TIMES.chain + TIMES.open;
 TIMES.answers = TIMES.crowd + TIMES.ranks;
 
 /** How each rank stands: size, height on the stage (0 is the front) and how far it has faded into the room. */
-const RANKS = [{ s: 1, up: 0, fade: 0 }, { s: .8, up: 1.0, fade: .26 }, { s: .665, up: 1.8, fade: .42 }, { s: .565, up: 2.46, fade: .55 }];
+const RANKS = [{ s: 1, up: 0, fade: 0 }, { s: .8, up: 1.0, fade: .2 }, { s: .665, up: 1.8, fade: .34 }, { s: .565, up: 2.46, fade: .46 }];
 const rank = d => { const i = Math.min(2, Math.floor(d)), t = d - i, A = RANKS[i], B = RANKS[i + 1]; return { s: lerp(A.s, B.s, t), up: lerp(A.up, B.up, t), fade: lerp(A.fade, B.fade, t) }; };
 /** Height of the whole crowd for a front figure of width w. */
 export const crowdHeight = (w, spread = 1) => w * 1.46 * (RANKS[3].up * spread + RANKS[3].s) + w * .12;
@@ -139,6 +139,7 @@ export function draw(ctx, t, { from, stage, answers, look, since = -1, calm = 0,
   const youX = lerp(stage.x, stage.x - stage.w * (5 + stage.gap), grow), firstX = lerp(stage.x + w0 * .5, stage.x - stage.w * 5, grow);
   const o = [...Array(cols)].map((_, c) => back(clamp((to - .05 - c * .07) / .6)));
   const rows = [0, 1, 2, 3].map(r => ({ r, d: order[r] * ease((td - order[r] * .1) / .75) })).sort((a, b) => b.d - a.d);
+  const you = { x: youX, y: stage.y, w: w0, open: 1, side: 0, turn: 0, arms: 0, lift: 0, fade: 0, print: true, printed: 1, flat: true, alpha: look.dim ? .6 : 1 }; ground(ctx, you, look);
   for (const { r, d } of rows) {
     if (d < .02 && order[r] > .5 && td < .05) continue;
     const R = rank(clamp(d, 0, 3)), w = w0 * R.s; let x = lerp(firstX, stage.x - 5 * w, clamp(d)); const y = stage.y - stage.w * 1.46 * R.up * (stage.spread || 1);
@@ -153,13 +154,12 @@ export function draw(ctx, t, { from, stage, answers, look, since = -1, calm = 0,
     for (const f of list) if (f.open > .02) f.state || ground(ctx, f, look);
     for (const f of list) if (f.open > .02) person(ctx, f, look);
   }
-  const you = { x: youX, y: stage.y, w: w0, open: 1, side: 0, turn: 0, arms: 0, lift: 0, fade: 0, print: true, printed: 1, flat: true, alpha: look.dim ? .6 : 1 };
-  ground(ctx, you, look); person(ctx, you, look);
+  person(ctx, you, look);
 }
 /** A chain standing along the foot of a light page. anchor: the figure that stays put when it folds up. */
-export function frieze(ctx, { n, w, x, y, open, lifts = [], look, anchor = 0 }) {
+export function frieze(ctx, { n, w, x, y, open, lifts = [], look, anchor = 0, won = () => 0 }) {
   const before = open.slice(0, anchor).reduce((a, b) => a + b, 0); let at = x + (anchor - before) * w; const list = [];
-  for (let c = 0; c < n; c++) { list.push({ x: at + open[c] * w / 2, y, w, open: open[c], side: c % 2, turn: 0, arms: 0, lift: lifts[c] || 0, fade: 0, state: '' }); at += open[c] * w; }
+  for (let c = 0; c < n; c++) { list.push({ x: at + open[c] * w / 2, y, w, open: open[c], side: c % 2, turn: ease(won(c)), arms: back(clamp(won(c) * 1.4 - .4)), lift: (lifts[c] || 0) + Math.sin(clamp(won(c)) * Math.PI) * w * .12, fade: 0, state: '' }); at += open[c] * w; }
   for (const f of list) if (f.open > .02) ground(ctx, f, look);
   for (const f of list) if (f.open > .02) person(ctx, f, look);
 }

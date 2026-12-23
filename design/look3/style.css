@@ -46,9 +46,9 @@ h2{font-size:clamp(32px,3.5vw,50px);line-height:1.08;letter-spacing:-.035em;font
 .ready{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:8px}.ready button{border:0;background:none;padding:0;min-height:40px;font-size:15px;color:var(--soft);text-decoration:underline;text-decoration-color:rgb(15 26 24/.22);text-underline-offset:5px}.ready button:hover{color:var(--ink);text-decoration-color:currentColor}
 .go{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border:0;border-radius:10px;background:var(--green);color:#fff;font-weight:600;font-size:16px;letter-spacing:-.01em;transition:background .15s,transform .15s;box-shadow:inset 0 1px 0 rgb(255 255 255/.16),0 1px 2px rgb(15 26 24/.2)}
 .go:hover{background:var(--green-deep)}.go:active{transform:scale(.985)}
-.go.plain{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink)}.go.plain:hover{background:#fff}
+.go.plain{background:none;box-shadow:inset 0 0 0 1px rgb(15 26 24/.28);color:var(--ink)}.go.plain:hover{background:#fff}
 .dark .go{background:#fff;color:var(--ink);box-shadow:none}.dark .go:hover{background:#dfe9e5}
-.dark .go.plain{background:none;color:#fff;box-shadow:inset 0 0 0 1px var(--room-line)}.dark .go.plain:hover{background:rgb(255 255 255/.08)}
+.dark .go.plain{background:none;color:#fff;box-shadow:inset 0 0 0 1px rgb(255 255 255/.34)}.dark .go.plain:hover{background:rgb(255 255 255/.08)}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 
 /* The letter: the lender's voice */
@@ -145,7 +145,7 @@ mark{background:var(--tint);color:var(--ink);padding:1px 5px;border-radius:3px}
 .whatif{position:absolute;left:0;top:0;translate:-50% -100%;background:var(--ink);color:#fff;font-weight:500;font-size:15px;line-height:1;padding:10px 14px;border-radius:9px;white-space:nowrap;transition:opacity .3s,transform .4s cubic-bezier(.2,.8,.2,1);z-index:4}
 .whatif::after{content:"";position:absolute;left:50%;bottom:-5px;width:11px;height:11px;margin-left:-5.5px;background:inherit;rotate:45deg;border-radius:2px}.whatif.off{opacity:0;transform:translateY(8px)}
 #ten li{position:absolute;translate:-50% 0;font-size:13.5px;line-height:1.25;color:#46534f;text-align:center;width:104px}
-.desk.sheet .line{display:none}.desk.sheet{padding-bottom:64px;min-height:calc(100svh - 126px);align-content:center}
+.desk.sheet{padding-top:34px}
 .foot{border:0;margin:0;padding:12px var(--gut) 20px;background:#c7d5cd;color:#3c4a45}.dark .foot{background:none}.foot p{opacity:.9}
 .desk.sheet+.room+*,.x{}
 /* Four parties, and what each one gets */
@@ -176,7 +176,7 @@ fieldset{border:0;margin:0;padding:0}.seg{display:inline-flex;gap:3px;padding:4p
 .panel .x{position:absolute;right:20px;top:16px;z-index:2;min-height:44px;border:0;background:none;font-size:15px;font-weight:500;padding:0 14px;border-radius:10px;color:var(--soft)}.panel .x:hover{background:var(--page);color:var(--ink)}
 .cheat{margin-top:26px}.cheat h3{font-size:17px;font-weight:600}.cheat p{color:var(--soft);margin-top:2px}.cheat .seg{margin-top:12px;display:grid;grid-template-columns:1fr 1fr}.cheat .seg button{text-align:left;padding:0 14px}
 .guide{width:min(100%,480px)}.guide .in{display:flex;flex-direction:column;min-height:100%;padding:26px 28px 24px}.guide h2{font-size:26px}.guide .status{color:var(--soft);font-size:15px;margin-top:4px}
-.talk{flex:1;display:flex;flex-direction:column;gap:12px;padding:26px 0;justify-content:flex-end}.talk li{max-width:88%;line-height:1.45}.talk .me{align-self:flex-end;background:var(--page);padding:11px 15px;border-radius:14px 14px 4px 14px}.talk .card{max-width:none;border-radius:14px;box-shadow:0 0 0 1px var(--line),0 12px 30px -16px rgb(15 26 24/.25);padding:18px}.talk .card b{font-weight:600}.talk .card p{color:var(--soft);font-size:15.5px;margin:3px 0 14px}
+.talk{flex:1;display:flex;flex-direction:column;gap:12px;padding:26px 0;justify-content:flex-start}.talk li{max-width:88%;line-height:1.45}.talk .me{align-self:flex-end;background:var(--page);padding:11px 15px;border-radius:14px 14px 4px 14px}.talk .card{max-width:none;border-radius:14px;box-shadow:0 0 0 1px var(--line),0 12px 30px -16px rgb(15 26 24/.25);padding:18px}.talk .card b{font-weight:600}.talk .card p{color:var(--soft);font-size:15.5px;margin:3px 0 14px}
 .guide .ask{margin:0}.guide details{margin-top:14px;font-size:15px;color:var(--soft)}.guide summary{min-height:44px;display:flex;align-items:center;cursor:pointer}.guide details input{height:46px;font-size:16px}
 
 @media (max-width:900px){
@@ -189,3 +189,8 @@ fieldset{border:0;margin:0;padding:0}.seg{display:inline-flex;gap:3px;padding:4p
   #youcap{display:none}.told{min-height:3em}.words .row .go{flex:1 1 auto;padding:0 16px}.checks{flex-direction:column;align-items:flex-start;gap:10px}
 }
 @media (max-height:820px) and (min-width:901px){h1{font-size:46px}.letter{font-size:13.5px}.letter dt,.letter dd{padding:4px 0}.room h2{font-size:36px}.result{min-height:92px}.next{margin-top:12px}}
+
+.stage .tabs button:not([aria-selected=true])::first-line{text-decoration:underline;text-decoration-color:rgb(255 255 255/.3);text-underline-offset:4px}.stage .tabs small{text-decoration:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border:0;background:rgb(255 255 255/.6);box-shadow:inset 0 0 0 1px rgb(15 26 24/.2);border-radius:10px;min-height:44px;padding:0 15px;font-size:15px;font-weight:500;color:var(--soft)}.chips [aria-pressed=true]{background:var(--green);color:#fff;box-shadow:none}
+.reply p:empty{display:none}.verdict{font-size:19px;margin-top:16px}.proof .lede{margin-top:12px}
+@media (max-width:900px){#front .key .cap{display:block;top:calc(100% + 5px);max-width:none;font-size:13px;white-space:nowrap}.cap b{display:inline}#youcap{display:block;font-size:13px;margin-top:-6px}#youcap small{display:none}.desk.sheet{padding-top:12px}}
