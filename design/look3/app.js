@@ -71,12 +71,12 @@ const tick = () => { raf ||= requestAnimationFrame(frame); };
 
 /* ---------- the chain along the first page ---------- */
 const F = { t0: 0, up: -1, upAt: 0, at: 0, raf: 0, n: 0, w: 0, shut: 0, lifts: [], step: 0 };
-const paperLook = () => ({ paper: '#ffffff', shade: '#dbe5e0', edge: '#93a39c', room: '#ffffff', yes: css('--green'), yesShade: css('--green-deep'), yesEdge: '#083', shadow: 'rgba(18,48,40,.9)', cast: .34, ink: '#000' });
+const paperLook = () => ({ paper: '#ffffff', shade: "#e6edea", edge: '#93a39c', room: '#ffffff', yes: css('--green'), yesShade: css('--green-deep'), yesEdge: '#083', shadow: 'rgba(18,48,40,.9)', cast: .34, ink: '#000' });
 function lay() {
   if (desk.hidden || S.view === 'write' || S.view === 'own') return; const W = root.clientWidth, dpr = Math.min(2, devicePixelRatio || 1);
   line.style.marginTop = '0px'; const free = innerHeight - line.getBoundingClientRect().top - scrollY - (S.view === 'ask' ? 58 : 26), phone = small();
-  let w = phone ? 78 : clamp((free + 26) / 1.46, 84, 168); F.n = Math.ceil(W / w) + 1; F.w = w; F.top = 46; const h = w * 1.46 + F.top + (S.view === 'ask' && !phone ? 58 : 26);
-  line.style.marginTop = phone ? '-30px' : `${-(F.top + 24)}px`; fz.width = W * dpr; fz.height = h * dpr; fz.style.height = h + 'px'; fx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  let w = phone ? 78 : clamp((free + 10) / 1.46, 84, 134); F.n = Math.ceil(W / w) + 1; F.w = w; F.top = 46; const h = w * 1.46 + F.top + (S.view === 'ask' && !phone ? 58 : 26);
+  line.style.marginTop = phone ? '-30px' : `${Math.min(-(F.top + 8), free - h)}px`; fz.width = W * dpr; fz.height = h * dpr; fz.style.height = h + 'px'; fx.setTransform(dpr, 0, 0, dpr, 0, 0);
   F.x = (W - F.n * w) / 2; F.y = F.top + w * 1.46; F.anchor = clamp(Math.round((sheets.getBoundingClientRect().left + 220 - F.x) / w), 0, F.n - 1); F.look = paperLook();
   $('#ten').innerHTML = S.view === 'ask' && !phone ? Array.from({ length: F.n }, (_, i) => [F.x + (i + .5) * w, i]).filter(([x]) => x > 50 && x < W - 50).map(([x], i) => `<li style="left:${x}px;top:${F.y + 10}px">${ten()[i % 10]}</li>`).join('') : ''; stir();
 }

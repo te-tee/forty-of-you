@@ -33,7 +33,7 @@ main{flex:1;display:grid}main>*{grid-area:1/1}
 .bar nav{display:flex;gap:26px;align-items:center}
 .sealed{border:0;background:none;padding:0;min-height:44px;font-size:15px;color:var(--room-soft);display:inline-flex;gap:10px;align-items:center}.sealed canvas{width:24px;height:24px;border-radius:50%}.sealed:hover{color:#fff}.sealed span{text-decoration:underline;text-decoration-color:rgb(255 255 255/.3);text-underline-offset:4px}
 .desk{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);column-gap:clamp(40px,6vw,104px);align-items:center;padding:8px var(--gut) 0;width:100%;position:relative;align-content:start}
-.desk::before{content:"";position:absolute;inset:-72px 0 0;z-index:-1;background:radial-gradient(60% 70% at 30% 8%,#fff,transparent 100%),linear-gradient(#f3f6f4 0,#eaf0ed 58%,#d3ded8 100%)}
+.desk::before{content:"";position:absolute;inset:-72px 0 0;z-index:-1;background:var(--grain),radial-gradient(60% 70% at 30% 8%,#fff,transparent 100%),linear-gradient(#f3f6f4 0,#e9efec 55%,#c7d5cd 100%)}
 .words{max-width:600px;position:relative;z-index:3}
 h1{font-size:clamp(38px,4.5vw,64px);line-height:1.04;letter-spacing:-.04em;font-weight:500;text-wrap:balance}
 h2{font-size:clamp(32px,3.5vw,50px);line-height:1.08;letter-spacing:-.035em;font-weight:500;text-wrap:balance}
@@ -65,7 +65,7 @@ h2{font-size:clamp(32px,3.5vw,50px);line-height:1.08;letter-spacing:-.035em;font
 .letter dt,.letter dd{padding:6px 0;border-bottom:1px solid var(--line)}.letter dt{color:var(--soft)}.letter dd{font-weight:500}
 .letter dd span,.letter .loan{background:linear-gradient(var(--tint),var(--tint)) 0 50%/0 100% no-repeat;transition:background-size .5s cubic-bezier(.3,.7,.2,1);padding:2px 6px;margin-left:-6px;border-radius:3px}
 .letter .loan{margin:0 -2px;padding:1px 2px}
-.letter.marked dd span.on{background-size:100% 100%}
+.letter dd span.on{background-size:100% 100%}
 .gone .letter{visibility:hidden}.gone .words{opacity:0;transition:opacity .35s}
 
 /* What leaves, before it leaves */
@@ -146,7 +146,7 @@ mark{background:var(--tint);color:var(--ink);padding:1px 5px;border-radius:3px}
 .whatif::after{content:"";position:absolute;left:50%;bottom:-5px;width:11px;height:11px;margin-left:-5.5px;background:inherit;rotate:45deg;border-radius:2px}.whatif.off{opacity:0;transform:translateY(8px)}
 #ten li{position:absolute;translate:-50% 0;font-size:13.5px;line-height:1.25;color:#46534f;text-align:center;width:104px}
 .desk.sheet .line{display:none}.desk.sheet{padding-bottom:64px;min-height:calc(100svh - 126px);align-content:center}
-.foot{border:0;margin:0;padding:12px var(--gut) 20px;background:#d3ded8}.dark .foot{background:none}.foot p{opacity:.9}
+.foot{border:0;margin:0;padding:12px var(--gut) 20px;background:#c7d5cd;color:#3c4a45}.dark .foot{background:none}.foot p{opacity:.9}
 .desk.sheet+.room+*,.x{}
 /* Four parties, and what each one gets */
 .gets{margin-top:22px}.gets li{display:grid;grid-template-columns:200px 1fr;gap:16px;padding:12px 0;border-top:1px solid rgb(15 26 24/.12);line-height:1.4}.gets li:last-child{border-bottom:1px solid rgb(15 26 24/.12)}.gets b{font-weight:600}.gets span{color:var(--soft)}
