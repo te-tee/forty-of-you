@@ -50,13 +50,14 @@ async function prepare() {
 }
 function measure() {
   const B = room.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), W = stageEl.clientWidth, phone = small();
-  const spread = phone ? 1.42 : 1, over = document.documentElement.clientHeight - 72;
+  const spread = phone ? 1.42 : innerHeight < 840 ? .84 : 1, over = document.documentElement.clientHeight - 72;
   const free = phone ? 999 : Math.max(250, over - result.offsetHeight - 44 - 60 - told.offsetHeight - 62 - 110);
   let w = Math.min(phone ? (W + 16) / 10 : (W - 40) / 10, 90); while (w > 30 && crowdHeight(w, spread) > free) w -= 1;
   const h = crowdHeight(w, spread); stageEl.style.height = h + 'px'; stageEl.style.marginBottom = phone ? '20px' : '64px';
   const s = stageEl.getBoundingClientRect(); stage = { x: s.left - B.left + s.width / 2, y: s.top - B.top + h, w, spread };
   const cw = Math.round(room.offsetWidth * dpr), ch = Math.round((stage.y + 60) * dpr); if (table.width !== cw || table.height !== ch) { table.width = cw; table.height = ch; table.style.width = room.offsetWidth + 'px'; table.style.height = stage.y + 60 + 'px'; }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  front.style.setProperty('--w', w - 6 + 'px');
   const dx = B.left - s.left, dy = B.top - s.top, set = (b, p) => Object.assign(b.style, { left: p.x + dx + 'px', top: p.y + dy + 'px', width: p.w + 'px', height: p.h + 'px' });
   front.querySelectorAll('button').forEach((b, c) => set(b, place(stage, 0, c)));
   ranks.querySelectorAll('button').forEach(b => { const d = S.order[+b.dataset.row], p = place(stage, d, 0); b.hidden = d < .5; set(b, { x: p.x, y: p.y, w: p.w * 10, h: p.h * .8 }); });
@@ -68,7 +69,7 @@ function frame() {
   const m = still.matches ? 1 : ease((n - S.movedAt) / .7), order = S.order.map((d, i) => S.from[i] + (d - S.from[i]) * m);
   ctx.clearRect(0, 0, room.offsetWidth, stage.y + 60);
   const at = S.since === null ? -1 : still.matches ? 99 : n - S.since;
-  draw(ctx, t, { from, stage, answers: S.end === 'failed' ? [] : answers(), look: { ...look, dim: S.end === 'failed' ? .28 : 0 }, since: at, calm: ease((at - 2) / 1.6), order, hover: S.hover, focus: S.pick });
+  draw(ctx, t, { from, stage, answers: S.end === 'failed' ? [] : answers(), look: { ...look, dim: S.end === 'failed' ? .28 : 0 }, since: at, calm: ease((at - 2) / 1.6), order, hover: S.hover < 0 ? S.pick : S.hover });
   if (!still.matches && (t < TIMES.answers + .1 || S.since !== null && at < 4 || m < 1) && !(S.hold && t >= TIMES.fold)) tick();
 }
 const tick = () => { raf ||= requestAnimationFrame(frame); };
@@ -78,7 +79,7 @@ function fill() {
   const R = rows(), row = R[S.row];
   tabs.innerHTML = R.map((r, i) => { const yes = r.items.filter(x => answerOf(r, x) === 'yes').length, a = answerOf(r, r.items[0]); return `<button type="button" role="tab" data-row="${i}" aria-selected="${i === S.row}" tabindex="${i === S.row ? 0 : -1}" aria-controls="front">${NAMES[r.key]} <small class="${yes ? 'has' : ''}">${a === 'hidden' ? 'hidden' : a === 'unknown' ? 'can’t tell' : yes ? `${yes} yes` : 'all no'}</small></button>`; }).join('');
   ranks.innerHTML = R.map((r, i) => `<button type="button" tabindex="-1" aria-hidden="true" data-row="${i}"></button>`).join('');
-  front.innerHTML = row.items.map((x, c) => { const a = answerOf(row, x); return `<li><button type="button" data-c="${c}" tabindex="${c ? -1 : 0}" aria-label="If ${x.say}: ${WORD[a]}"><span class="cap" aria-hidden="true">${a === 'yes' ? '<b>Yes</b>' : ''}${x.v}</span></button></li>`; }).join('');
+  front.innerHTML = row.items.map((x, c) => { const a = answerOf(row, x); return `<li><button type="button" data-c="${c}" tabindex="${c ? -1 : 0}" aria-label="If ${x.say}: ${WORD[a]}"><span class="cap" aria-hidden="true">${a === 'yes' ? '<b>Yes</b>' : ''}${x.v.replace(/,000$/, 'k')}</span></button></li>`; }).join('');
   front.setAttribute('aria-label', row.lead);
 }
 function tell(c = -1) {
@@ -185,6 +186,9 @@ function proof(bad = S.end === 'failed') {
 }
 // The two halves were parted along a wavy cut, the way old contracts were.
 function wavy(x, s) { x.moveTo(s * 60, -10); x.lineTo(0, -10); for (let y = -10; y < 152; y += 4) x.quadraticCurveTo(Math.sin(y * .23) * 3.6, y + 2, Math.sin((y + 4) * .23) * 3.6, y + 4); x.lineTo(s * 60, 152); x.closePath(); }
+
+// A little grain keeps the dark room from showing bands.
+{ const c = canvas(140, 140), x = c.getContext('2d'), d = x.createImageData(140, 140); for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.random() * 255; d.data[i + 3] = 9; } x.putImageData(d, 0, 0); document.documentElement.style.setProperty('--grain', `url(${c.toDataURL()})`); }
 
 showDesk('letter');
 // Design review: open the page at a given moment, such as #who or #t=2.4
