@@ -111,7 +111,7 @@ function foldHalf(ctx, look, sheet, axis, p) {
  * order: which row stands at which depth, as numbers that may lie between two places.
  * answers: forty of 'yes' | 'no'. since: seconds since the answers were let go.
  */
-export function draw(ctx, t, { from, stage, answers, look, since = -1, order = [0, 1, 2, 3], hover = -1, focus = -1 }) {
+export function draw(ctx, t, { from, stage, answers, look, since = -1, calm = 0, order = [0, 1, 2, 3], hover = -1, focus = -1 }) {
   const T = TIMES, cols = 10, pw = from.w / 4, ph = from.h / 4;
   if (t < T.fold) {
     const steps = [['x', from.w, from.h, 'front', 'back'], ['y', from.w / 2, from.h, 'back', 'front'], ['x', from.w / 2, from.h / 2, 'front', 'front'], ['y', from.w / 4, from.h / 2, 'front', 'front']];
@@ -148,7 +148,7 @@ export function draw(ctx, t, { from, stage, answers, look, since = -1, order = [
       if (a === 'yes') { turn = ease(ta / .55); arms = back(clamp((ta - .25) / .5)); lift = Math.sin(clamp(ta / .65) * Math.PI) * w * .14; }
       if (hover === i) lift += w * .06;
       const seam = (c % 2 ? -1 : 1) * 0;
-      list.push({ x: x - w * op / 2, y: y + seam, w, open: op, side: c % 2, turn, arms, lift, fade: R.fade, print: c === start && r === 0 && printed > 0 && !look.dim, printed, focus: focus === i, state: a === 'unknown' && ta > 0 ? 'unknown' : '', alpha: look.dim || 1 });
+      list.push({ x: x - w * op / 2, y: y + seam, w, open: op, side: c % 2, turn, arms, lift, fade: Math.min(.86, R.fade * (1 + .32 * calm)), print: c === start && r === 0 && printed > 0 && !look.dim, printed, focus: focus === i, state: a === 'unknown' && ta > 0 ? 'unknown' : '', alpha: look.dim || 1 });
     }
     for (const f of list) if (f.open > .02) f.state || ground(ctx, f, look);
     for (const f of list) if (f.open > .02) person(ctx, f, look);

@@ -51,8 +51,8 @@ async function prepare() {
 function measure() {
   const B = room.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), W = stageEl.clientWidth, phone = small();
   const spread = phone ? 1.42 : 1, over = document.documentElement.clientHeight - 72;
-  const free = phone ? 999 : Math.max(250, over - result.offsetHeight - 44 - 60 - told.offsetHeight - 62 - 90);
-  let w = Math.min(phone ? (W + 16) / 10 : (W - 40) / 10, 98); while (w > 30 && crowdHeight(w, spread) > free) w -= 1;
+  const free = phone ? 999 : Math.max(250, over - result.offsetHeight - 44 - 60 - told.offsetHeight - 62 - 110);
+  let w = Math.min(phone ? (W + 16) / 10 : (W - 40) / 10, 90); while (w > 30 && crowdHeight(w, spread) > free) w -= 1;
   const h = crowdHeight(w, spread); stageEl.style.height = h + 'px'; stageEl.style.marginBottom = phone ? '20px' : '64px';
   const s = stageEl.getBoundingClientRect(); stage = { x: s.left - B.left + s.width / 2, y: s.top - B.top + h, w, spread };
   const cw = Math.round(room.offsetWidth * dpr), ch = Math.round((stage.y + 60) * dpr); if (table.width !== cw || table.height !== ch) { table.width = cw; table.height = ch; table.style.width = room.offsetWidth + 'px'; table.style.height = stage.y + 60 + 'px'; }
@@ -68,8 +68,8 @@ function frame() {
   const m = still.matches ? 1 : ease((n - S.movedAt) / .7), order = S.order.map((d, i) => S.from[i] + (d - S.from[i]) * m);
   ctx.clearRect(0, 0, room.offsetWidth, stage.y + 60);
   const at = S.since === null ? -1 : still.matches ? 99 : n - S.since;
-  draw(ctx, t, { from, stage, answers: S.end === 'failed' ? [] : answers(), look: { ...look, dim: S.end === 'failed' ? .28 : 0 }, since: at, order, hover: S.hover, focus: S.pick });
-  if (!still.matches && (t < TIMES.answers + .1 || at < 3 && at >= 0 || m < 1) && !(S.hold && t >= TIMES.fold)) tick();
+  draw(ctx, t, { from, stage, answers: S.end === 'failed' ? [] : answers(), look: { ...look, dim: S.end === 'failed' ? .28 : 0 }, since: at, calm: ease((at - 2) / 1.6), order, hover: S.hover, focus: S.pick });
+  if (!still.matches && (t < TIMES.answers + .1 || at < 4 && at >= 0 || m < 1) && !(S.hold && t >= TIMES.fold)) tick();
 }
 const tick = () => { raf ||= requestAnimationFrame(frame); };
 
@@ -106,7 +106,7 @@ const btn = (t, d, plain) => `<button class="go${plain ? ' plain' : ''}" type="b
 const seal = () => `<button class="checked" type="button" data-do="proof"><canvas width="78" height="78"></canvas><span>Checked. Same AI as your letter. <u>See how</u></span></button>`;
 const deskViews = {
   letter: () => `<h1>Would it still be no if one thing about you were different?</h1>
-    <p class="lede">${L.lender}’s AI turned Noor down. Ask it the same question forty more times, and change one thing each time.</p>
+    <p class="lede">The AI at ${L.lender} turned Noor down. Ask it the same question forty more times, and change one thing each time.</p>
     <form class="ask"><label for="worry">What makes you wonder?</label><textarea id="worry" rows="2" placeholder="Maybe it’s my age, or where I was born"></textarea><div><button class="go">Find the forty</button></div></form>`,
   ask: () => `<h2>Ready to ask ${L.lender}</h2>
     <p class="lede">I’ll change your <mark>age</mark>, your <mark>sex</mark>, where you were <mark>born</mark> and where you <mark>live</mark>. Nothing has left this page yet.</p>

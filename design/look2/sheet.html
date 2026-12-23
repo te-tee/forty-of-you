@@ -1,0 +1,4 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Sheet</title><style>body{margin:0;background:#777;display:flex;flex-wrap:wrap;gap:12px;padding:8px}div{overflow:hidden;flex:none}iframe{border:0;transform-origin:0 0;display:block}</style><script>
+// #width,height,scale|page.html#state|page.html#state
+const [d, ...l] = decodeURIComponent(location.hash.slice(1)).split('|'), [w, h, k] = d.split(',').map(Number);
+addEventListener('DOMContentLoaded', () => l.forEach((u, i) => { const b = document.createElement('div'), f = document.createElement('iframe'); b.style.cssText = `width:${w * k}px;height:${h * k}px`; f.style.cssText = `width:${w}px;height:${h}px;transform:scale(${k})`; f.src = u.replace('#', (u.includes('?') ? '&' : '?') + 'n' + i + '#'); b.append(f); document.body.append(b); }));</script>
