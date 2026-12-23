@@ -1,0 +1,35 @@
+{
+  "applications": 1984,
+  "real_decisions": {
+    "said_no": 241,
+    "said_no_share": {
+      "white": 0.091,
+      "Black": 0.318,
+      "Hispanic": 0.234
+    }
+  },
+  "whole-form": {
+    "agrees_with_the_real_decision": 0.897,
+    "ranking_on_unseen_applications": 0.833,
+    "said_no": 241,
+    "said_no_share": {
+      "white": 0.077,
+      "Black": 0.41,
+      "Hispanic": 0.288
+    },
+    "black_applicants_refused": 80,
+    "of_those_a_yes_with_only_origin_changed_to_white": 25
+  },
+  "money-only": {
+    "agrees_with_the_real_decision": 0.89,
+    "ranking_on_unseen_applications": 0.822,
+    "said_no": 241,
+    "said_no_share": {
+      "white": 0.09,
+      "Black": 0.344,
+      "Hispanic": 0.207
+    },
+    "black_applicants_refused": 67,
+    "of_those_a_yes_with_only_origin_changed_to_white": 0
+  }
+}
