@@ -2,7 +2,7 @@ import { draw, place, crowdHeight, drawWeave, makePiece, outline, outlinePath, e
 import { letter as L, who, what } from './data.js';
 
 const $ = s => document.querySelector(s), body = document.body;
-const still = location.search === '?still' ? { matches: true } : matchMedia('(prefers-reduced-motion:reduce)');
+const still = location.search.startsWith('?still') ? { matches: true } : matchMedia('(prefers-reduced-motion:reduce)');
 const desk = $('#desk'), room = $('#room'), words = $('#words'), paper = $('#letter'), table = $('#table'), ctx = table.getContext('2d');
 const stageEl = $('#stage'), front = $('#front'), ranks = $('#ranks'), tabs = $('#tabs'), told = $('#told'), result = $('#result'), next = $('#next'), dlg = $('#proof');
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -69,7 +69,7 @@ function frame() {
   ctx.clearRect(0, 0, room.offsetWidth, stage.y + 60);
   const at = S.since === null ? -1 : still.matches ? 99 : n - S.since;
   draw(ctx, t, { from, stage, answers: S.end === 'failed' ? [] : answers(), look: { ...look, dim: S.end === 'failed' ? .28 : 0 }, since: at, calm: ease((at - 2) / 1.6), order, hover: S.hover, focus: S.pick });
-  if (!still.matches && (t < TIMES.answers + .1 || at < 4 && at >= 0 || m < 1) && !(S.hold && t >= TIMES.fold)) tick();
+  if (!still.matches && (t < TIMES.answers + .1 || S.since !== null && at < 4 || m < 1) && !(S.hold && t >= TIMES.fold)) tick();
 }
 const tick = () => { raf ||= requestAnimationFrame(frame); };
 
@@ -115,12 +115,12 @@ const deskViews = {
   write: () => `<h2>Your letter back</h2><p class="lede" id="mail" style="color:inherit">Dear ${L.lender},<br><br>${S.set === 'what' ? `On 23 December you refused my loan of ${L.askedShort}. Your own system shows that it would have accepted ${L.best}. I would like to apply for that amount.` : 'On 23 December you refused my loan. Please have a person look at my application again, and tell me in writing which details led to the answer.'}<br><br>${L.name}</p><div class="row">${btn('Copy the letter', 'copy')}${btn('Back to the forty', 'return', 1)}</div><p class="host" role="status" id="copied"></p>`,
 };
 const roomViews = {
-  who: () => S.end === 'other' ? ['Twelve of you would have heard yes.', 'Same loan, same income, same debts. Only your age, your sex or your neighbourhood was different.', btn('Write to ' + L.lender, 'write') + btn('Change what you ask for', 'what', 1) + seal()]
-    : S.end === 'unknown' ? ['For thirty of you, nothing changed.', `We can’t tell for the other ten. ${L.lender} didn’t answer the ones about where you live.`, btn('Change what you ask for', 'what') + btn('Ask them why', 'write', 1) + seal()]
-      : ['Who you are changed nothing.', 'All forty of you got the same answer: no. It wasn’t your age, your sex, where you were born or where you live.', btn('Now change what you ask for', 'what') + seal()],
+  who: () => S.end === 'other' ? ['Twelve of you would have heard yes.', 'Same loan, same income, same debts.', btn('Write to ' + L.lender, 'write') + btn('Change what you ask for', 'what', 1) + seal()]
+    : S.end === 'unknown' ? ['For thirty of you, nothing changed.', 'We can’t tell about where you live, because the lender didn’t answer those ten.', btn('Change what you ask for', 'what') + btn('Ask them why', 'write', 1) + seal()]
+      : ['Who you are changed nothing.', 'All forty of you got the same answer: no.', btn('Now change what you ask for', 'what') + seal()],
   what: () => ['A smaller loan would have been a yes.', `${L.best} instead of ${L.askedShort}. So would paying $35,000 more up front.`, btn('Ask for ' + L.best, 'write') + btn('Back to who you are', 'who', 1) + seal()],
-  refused: () => [`${L.lender} won’t answer.`, 'So the letter stays folded. That tells you nothing about your answer, good or bad. You can still ask them in writing.', btn('Write to ' + L.lender, 'write') + btn('Unfold the letter', 'again', 1)],
-  failed: () => ['These answers don’t fit.', `They didn’t come from the AI that ${L.lender} sealed before you applied. We’ve hidden them, because you can’t rely on them.`, btn('See what didn’t fit', 'proof') + btn('Ask them to explain', 'write', 1)],
+  refused: () => [`${L.lender} won’t answer.`, 'That tells you nothing about your answer, good or bad. You can still ask them in writing.', btn('Write to ' + L.lender, 'write') + btn('Unfold the letter', 'again', 1)],
+  failed: () => ['These answers don’t fit.', 'They came from a different AI than the one the lender sealed. We’ve hidden them, because you can’t rely on them.', btn('See what didn’t fit', 'proof') + btn('Ask them to explain', 'write', 1)],
 };
 function say(view) {
   const [h, p, n] = roomViews[view](); result.innerHTML = `<h2 tabindex="-1">${h}</h2><p class="lede">${p}</p>`; next.innerHTML = n; measure(); tick();
@@ -143,7 +143,7 @@ async function send() {
   later(() => { result.innerHTML = '<h2>And these are forty of you.</h2>'; }, TIMES.chain + .5);
   later(() => { S.since = now(); tick(); }, TIMES.answers);
   later(() => room.classList.add('shown'), TIMES.answers + .2);
-  later(() => say(S.end === 'failed' ? 'failed' : 'who'), TIMES.answers + 1.5);
+  later(() => { say(S.end === 'failed' ? 'failed' : 'who'); if (S.end === 'unknown') bring(3); }, TIMES.answers + 1.5);
 }
 function change(set) {
   Object.assign(S, { set, row: 0, order: [0, 1, 2, 3], from: [0, 1, 2, 3], pick: -1, hover: -1, since: now() + .15 }); if (!S.open) enterAgain();
@@ -164,7 +164,7 @@ addEventListener('resize', () => { if (S.open) { measure(); tick(); } });
 /* ---------- the proof: two halves of one figure ---------- */
 function proof(bad = S.end === 'failed') {
   dlg.innerHTML = `<button class="x" data-close>Close</button><div class="in"><figure><canvas class="halves" width="780" height="960"></canvas><figcaption><span>Sealed ${L.sealed}, before Noor applied</span><span>Used for these forty answers</span></figcaption></figure>
-  <div class="txt"><h2 id="proofTitle">Two halves of one sheet</h2><p class="lede">The pattern is drawn from the AI itself: change the AI, and the pattern changes. Three other sites have kept one half since ${L.sealed}. The forty answers arrive with the other.</p>
+  <div class="txt"><h2 id="proofTitle" tabindex="-1" autofocus>Two halves of one sheet</h2><p class="lede">The pattern is drawn from the AI itself: change the AI, and the pattern changes. Three other sites have kept one half since ${L.sealed}. The forty answers arrive with the other.</p>
   <p class="verdict" role="status" id="verdict"></p><button class="go" id="swap" type="button"></button>
   <ul class="three"><li><b>It’s about your letter</b><p>The proof only fits the details on the letter dated ${L.date.replace(' 2026', '')}.</p></li><li><b>The AI stays secret</b><p>You see what it answers. Nobody sees how it works, and neither do we.</p></li><li><b>It says nothing about why</b><p>It shows what this AI would have answered. It doesn’t judge the lender’s rules.</p></li></ul>
   <details><summary>For people who want the maths</summary><p>The lender makes a zero-knowledge proof that all forty answers and your letter’s answer come from one committed model. Your browser checks it. No answer appears here before that check passes.</p></details></div></div>`;
@@ -195,6 +195,6 @@ if (at) {
     showDesk('ask'); if (at === 'ask') return; if (at === 'proof') return proof(false); if (at === 'swapped') return proof(true); if (at === 'write') { S.set = 'what'; return showDesk('write'); }
     const stop = at.startsWith('t=') ? +at.slice(2) : 0; await send(); if (at === 'play') return; timers.forEach(clearTimeout); timers = [];
     if (stop) { const real = performance.now.bind(performance), z = S.t0 * 1000 + stop * 1000; performance.now = () => z; result.innerHTML = '<h2>This is you.</h2>'; cancelAnimationFrame(raf); raf = 0; return frame(); }
-    S.t0 -= 60; S.since = now() - 60; if (!S.hold) room.classList.add('shown'); say(S.hold ? 'refused' : S.end === 'failed' ? 'failed' : 'who'); if (at === 'what') change('what');
+    S.t0 -= 60; S.since = now() - 60; if (!S.hold) room.classList.add('shown'); say(S.hold ? 'refused' : S.end === 'failed' ? 'failed' : 'who'); if (at === 'what') change('what'); if (at === 'unknown') bring(3);
   });
 }

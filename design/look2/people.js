@@ -125,7 +125,7 @@ export function draw(ctx, t, { from, stage, answers, look, since = -1, calm = 0,
     const cut = clamp(tc / (T.cut * .7)), fall = clamp((tc - T.cut * .7) / .55), px = -pw / 2, py = -ph / 2;
     ctx.save(); ctx.translate(mid.x, lerp(mid.y, stage.y - big * zoom * .71, ease(tc / (T.cut + T.hold)))); ctx.scale(near, near);
     if (fall < 1) {
-      ctx.save(); ctx.translate(0, fall * fall * 90); ctx.rotate(fall * .25); ctx.globalAlpha = 1 - fall;
+      ctx.save(); ctx.translate(0, fall * fall * 90); ctx.rotate(fall * .25); ctx.globalAlpha = Math.pow(1 - fall, 2.2);
       if (!fall) { ctx.save(); ctx.shadowColor = look.soft; ctx.shadowBlur = 34 * look.dpr; ctx.shadowOffsetY = 14 * look.dpr; ctx.fillStyle = look.paper; ctx.fillRect(px, py, pw, ph); ctx.restore(); }
       ctx.beginPath(); ctx.rect(px, py, pw, ph); if (fall) { ctx.save(); ctx.translate(0, -big * .73); ctx.scale(big / 100, big / 100); trace(ctx); ctx.restore(); ctx.clip('evenodd'); } else ctx.clip();
       ctx.fillStyle = look.paper; ctx.fillRect(px, py, pw, ph); ctx.globalAlpha *= 1 - clamp(tc / .3); ctx.drawImage(look.print, 0, 0, look.print.width / 4, look.print.height / 4, px, py, pw, ph); ctx.restore();
