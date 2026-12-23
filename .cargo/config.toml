@@ -1,0 +1,7 @@
+# The checker needs no randomness, but one of its libraries can ask for some. In the browser
+# build that request always fails, so a mistake would stop the check instead of weakening it.
+[target.wasm32-unknown-unknown]
+rustflags = [
+  "-C", "target-feature=+simd128,+bulk-memory",
+  "--cfg", "getrandom_backend=\"unsupported\"",
+]

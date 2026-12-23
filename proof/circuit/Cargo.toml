@@ -1,0 +1,24 @@
+[package]
+name = "forty-circuit"
+description = "Proves what a sealed scoring model answers for you and eighty versions of you."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+default = ["parallel"]
+parallel = ["halo2_proofs/multicore"]
+
+[dependencies]
+ff.workspace = true
+halo2_gadgets.workspace = true
+halo2_poseidon.workspace = true
+halo2_proofs.workspace = true
+pasta_curves.workspace = true
+rand_core.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+getrandom.workspace = true
+serde_json.workspace = true

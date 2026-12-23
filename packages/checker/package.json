@@ -1,0 +1,8 @@
+{
+  "name": "@forty/checker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Checks, in the visitor's browser, that the sealed AI gave exactly these answers.",
+  "exports": { ".": "./src/index.ts" }
+}
