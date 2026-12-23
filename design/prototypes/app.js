@@ -1,7 +1,7 @@
 import { drawOpening, drawWeave, makeCloth, outline, outlinePath, delay, ease, clamp, back, TIMES } from './chain.js';
 import { letter as L, who, what } from './data.js';
 
-const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion:reduce)');
+const $ = s => document.querySelector(s), still = location.search === '?still' ? { matches: true } : matchMedia('(prefers-reduced-motion:reduce)');
 const stage = $('#main'), table = $('#table'), ctx = table.getContext('2d'), side = $('#side'), forty = $('#forty'), told = $('#told'), paper = $('#letter'), dlg = $('#proof');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const COLS = 10, css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -59,7 +59,7 @@ function frame() {
   const t = S.hold ? Math.min(TIMES.fold + .02, (performance.now() - S.t0) / 1000) : (performance.now() - S.t0) / 1000;
   ctx.clearRect(0, 0, stage.clientWidth, stage.clientHeight);
   const done = still.matches || t > TIMES.answers;
-  drawOpening(ctx, still.matches ? 99 : t, { from, cells, cols: COLS, answers: S.blank ? [] : answers(), look: S.blank ? { ...look, cloth: null } : look, answerAt: S.blank ? null : S.answerAt, focus: S.focus, hover: S.hover, still: still.matches && !S.hold });
+  drawOpening(ctx, still.matches ? (S.hold ? TIMES.fold + .02 : 99) : t, { from, cells, cols: COLS, answers: S.blank ? [] : answers(), look: S.blank ? { ...look, cloth: null } : look, answerAt: S.blank ? null : S.answerAt, focus: S.focus, hover: S.hover, still: still.matches && !S.hold });
   const until = (S.answerAt ?? TIMES.answers) + 3.2;
   if (!still.matches && t < until) tick();
 }
@@ -101,7 +101,7 @@ const views = {
   what: () => `<h2>A smaller loan would have been a yes.</h2>
     <div class="scale" style="--at:${L.bestAt}%" role="img" aria-label="Yes at ${L.best}. You asked for ${L.askedShort}."><div><b>Yes at ${L.best}</b></div><p><span></span><span>You asked for ${L.askedShort}</span></p></div>
     <p class="lede">So would paying $35,000 more up front. Taking longer to pay it back changed nothing.</p>${btn('Ask for ' + L.best, 'write')}${btn2('Back to who you are', 'who')}${seal()}`,
-  refused: () => `<h2>${L.lender} won’t answer.</h2><p class="lede">So the letter stays folded, and we can’t say what the forty would have heard. You can still ask in writing, and they have to reply.</p>${btn('Write to ' + L.lender, 'write')}${btn2('Unfold the letter', 'again')}`,
+  refused: () => `<h2>${L.lender} won’t answer.</h2><p class="lede">So the letter stays folded, and we can’t say what the forty would have heard. That tells you nothing about your answer, good or bad. You can still ask them in writing.</p>${btn('Write to ' + L.lender, 'write')}${btn2('Unfold the letter', 'again')}`,
   failed: () => `<h2>These answers don’t fit.</h2><p class="lede">They didn’t come from the AI that ${L.lender} sealed before you applied. We’ve taken them off the page, because you can’t rely on them.</p>${btn('See what didn’t fit', 'proof')}${btn2('Ask them to explain', 'write')}`,
   write: () => `<div class="slip" style="margin-top:0"><h2>Your letter back</h2><p style="font-family:var(--them);font-size:16px">Dear ${L.lender},<br><br>${S.set === 'what' ? `On 23 December you refused my loan of ${L.askedShort}. Your own system shows that it would have accepted ${L.best}. I would like to apply for that amount.` : 'On 23 December you refused my loan. Please have a person look at my application again, and tell me in writing which details led to the answer.'}<br><br>${L.name}</p><div class="row"><button class="go" data-do="copy">Copy the letter</button><button class="go plain" data-do="${S.end === 'refused' || S.end === 'failed' ? S.end : S.set}">Back</button></div><p class="to" role="status" id="copied"></p></div>`,
 };
