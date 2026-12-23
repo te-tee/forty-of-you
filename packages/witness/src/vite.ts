@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
 import { agentSite } from "@forty/agent-site/vite";
-import type { SiteName } from "@forty/agent-site/origins";
+import { whereItRuns, type SiteName } from "@forty/agent-site/hosts";
 import { defineConfig, type UserConfig } from "vite";
 
 export interface Witness {
@@ -27,6 +27,8 @@ export function witnessSite(witness: Witness): UserConfig {
           "site-actions": here("./site-actions.ts"),
           "bridge/bridge-actions": here("./bridge-actions.ts"),
         },
+        // On this computer the lender is the test lender, so the witnesses hold its fingerprints.
+        files: whereItRuns() === "local" ? { "seals.json": here("../../../apps/lender/test-lender/seals.json") } : {},
         tokens: { name: witness.name, network: witness.network, color: witness.color },
       }),
     ],

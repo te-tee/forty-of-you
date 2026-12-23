@@ -7,5 +7,9 @@
     "./vite": "./src/vite.ts",
     "./app": "./src/main.tsx"
   },
-  "dependencies": { "@forty/agent-site": "*", "@forty/ui": "*" }
+  "dependencies": {
+    "@forty/agent-site": "*",
+    "@forty/protocol": "*",
+    "@forty/ui": "*"
+  }
 }

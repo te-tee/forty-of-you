@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { AgentPanel, SiteFrame } from "@forty/ui";
-import { readSeals, type Seal } from "./seals.ts";
+import { readSeals, type Seal } from "@forty/protocol";
 import { witness } from "./witness.ts";
 
 export function App() {
@@ -20,7 +20,12 @@ export function App() {
         <ul>
           {seals.map((seal) => (
             <li key={seal.fingerprint}>
-              {seal.company}, since <time dateTime={seal.lodgedAt}>{seal.lodgedAt}</time>
+              {seal.company}, {seal.ai}, since{" "}
+              <time dateTime={seal.lodgedAt}>
+                {new Date(seal.lodgedAt).toLocaleDateString("en-GB", { dateStyle: "long", timeZone: "UTC" })}
+              </time>
+              <br />
+              <code>{seal.fingerprint}</code>
             </li>
           ))}
         </ul>

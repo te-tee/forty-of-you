@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./vite": "./src/plugin.ts",
+    "./hosts": "./src/origins.ts",
     "./client": "./client/mount.ts",
     "./origins": "./client/origins.ts",
     "./actions": "./client/actions.ts"

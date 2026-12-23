@@ -23,8 +23,10 @@
     "checker": "node scripts/build-checker.mjs",
     "lender": "cargo build --release --locked -p quillbrook",
     "lender:secret": "node scripts/lender-secret.mjs",
+    "lodge": "node scripts/lodge.mjs",
     "proof:test": "cargo test --release --locked",
     "hosting": "node scripts/hosting.mjs",
+    "journey": "node scripts/journey.mjs",
     "pages": "node scripts/pages.mjs"
   },
   "devDependencies": {

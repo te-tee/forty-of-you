@@ -1,5 +1,5 @@
 import { NO_INPUT, type SiteAction } from "@forty/agent-site/actions";
-import { readSeals } from "./seals.ts";
+import { readSeals } from "@forty/protocol";
 import { witness } from "./witness.ts";
 
 export const listSeals: SiteAction = {

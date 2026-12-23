@@ -38,7 +38,7 @@ const LENDER_PORT = 4210;
  * Starts the lender's server, as `npm run lender` built it. Without a secret of your own in
  * QUILLBROOK_SECRET it runs the test lender, whose secret is public.
  */
-function startLender() {
+async function startLender() {
   const program = path.join(root, "target/release/lender");
   if (!existsSync(program)) return console.warn("The lender cannot answer: run `npm run lender` first.");
   const secret =
@@ -48,7 +48,14 @@ function startLender() {
     stdio: ["ignore", "ignore", "inherit"],
   });
   process.on("exit", () => lender.kill());
-  return lender;
+  for (const start = Date.now(); Date.now() - start < 20_000; ) {
+    const ready = await fetch(`http://127.0.0.1:${LENDER_PORT}/api/lender`).catch(() => null);
+    if (ready?.ok) return lender;
+    if (ready || lender.exitCode !== null) break;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  lender.kill();
+  throw new Error("The lender's server did not start.");
 }
 
 function passOn(request, response) {
@@ -85,7 +92,7 @@ export async function serveSite(site) {
     }
   });
   if (site === "lender") {
-    const lender = startLender();
+    const lender = await startLender();
     server.on("close", () => lender?.kill());
   }
   await new Promise((resolve, reject) => server.once("error", reject).listen(Number(port), hostname, resolve));

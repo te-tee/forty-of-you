@@ -21,6 +21,8 @@ export interface AgentSiteOptions {
   agentDir?: string;
   /** Overrides for the action modules, for apps that share one implementation. */
   modules?: Partial<Record<keyof typeof FIXED_MODULES, string>>;
+  /** Files to publish besides the app's own public folder: the name on the site, and the source. */
+  files?: Record<string, string>;
   /** Values for `@name@` tokens in the network and the manifest. */
   tokens?: Record<string, string>;
 }
@@ -58,6 +60,7 @@ export function agentSite(options: AgentSiteOptions): Plugin {
     if (existsSync(path.join(appDir, "public"))) {
       cpSync(path.join(appDir, "public"), siteDir, { recursive: true });
     }
+    for (const [name, source] of Object.entries(options.files ?? {})) cpSync(source, path.join(siteDir, name));
     cpSync(path.join(skillDir, "runtime"), path.join(siteDir, "runtime"), { recursive: true });
 
     const manifest = fill(readFileSync(path.join(agentDir, "agent-manifest.json"), "utf8"));
