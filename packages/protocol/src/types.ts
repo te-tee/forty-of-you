@@ -5,6 +5,9 @@
  * written out here, so a component never has to turn an id into words.
  */
 
+import type { Form } from "./form.ts";
+import type { DraftSet } from "./versions.ts";
+
 export type Answer = "yes" | "no";
 
 /** The two sets of forty. */
@@ -31,17 +34,30 @@ export interface Fact {
 
 /** A signed decision letter from a company. */
 export interface Letter {
-  version: 1;
   id: string;
-  company: { name: string; origin: string };
+  /** The company's name. */
+  company: string;
   /** The person's name on the letter. Every person in the demo is invented. */
   person: string;
   /** ISO date and time. */
   decidedAt: string;
   facts: Fact[];
   answer: Answer;
-  /** The sealed fingerprint of the AI that decided. */
+  /** The name of the AI that decided, such as "Quillbrook Two". */
+  ai: string;
+  /** The sealed fingerprint of that AI. */
   fingerprint: string;
+  /** The form as it was filled in, and the 28 numbers the AI read. */
+  form: Form;
+  row: number[];
+  /** What the company signed, exactly as it arrived. */
+  signed: SignedLetter;
+}
+
+/** A letter as it travels. The signature is over the exact text of `payload`. */
+export interface SignedLetter {
+  payload: string;
+  signature: string;
 }
 
 /** One thing that is different about a version of you. */
@@ -57,8 +73,10 @@ export interface Version {
   /** 0 to 39, in reading order. */
   index: number;
   changes: Change[];
-  /** The changes in a few words, such as "Woman, 29" or "$20,000 less". */
+  /** The version in a few words, such as "A man, 34" or "$325,000". */
   title: string;
+  /** The version as the end of a sentence that starts with "If": "you were a man of 34". */
+  say: string;
   answer: Answer;
   /** True when this version got a different answer from yours. */
   different: boolean;
@@ -73,10 +91,18 @@ export interface Look {
   age: number;
 }
 
+/** Ten versions that belong together. */
+export interface VersionRow {
+  id: string;
+  /** Such as "If you asked for less". */
+  lead: string;
+}
+
 export interface FortyResult {
   set: SetId;
-  /** Always forty. */
+  /** Always forty, in four rows of ten: `versions[23]` is in `rows[2]`. */
   versions: Version[];
+  rows: VersionRow[];
   different: number;
   /**
    * - `nothing-changed`: all forty got your answer
@@ -85,6 +111,8 @@ export interface FortyResult {
   outcome: "nothing-changed" | "changed";
   /** The result in one sentence, such as "Who you are changed nothing." */
   headline: string;
+  /** One more sentence when there is something exact to say, such as which single change was enough. */
+  detail: string | null;
   /** For the ask set: the smallest change that would have been a yes, when there is one. */
   nearest: Version | null;
 }
@@ -136,6 +164,6 @@ export type Report =
 export type Stage =
   | { at: "letter"; samples: Letter[] }
   | { at: "worry"; letter: Letter }
-  | { at: "send"; letter: Letter; set: Record<SetId, Change[][]>; recipients: { name: string; origin: string }[] }
+  | { at: "send"; letter: Letter; sets: Record<SetId, DraftSet>; recipients: { name: string; origin: string }[] }
   | { at: "asking"; letter: Letter; steps: CheckStep[] }
   | { at: "result"; report: Report };

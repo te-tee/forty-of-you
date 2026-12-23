@@ -20,7 +20,10 @@ export interface Form {
   /** What they pay on other debts, a month. */
   debts: number;
   savings: number;
-  /** How bills were paid, from 1 (none late) to 6 (90 days late or more). */
+  /**
+   * How bills were paid: 1 none late, 2 one or two accounts late, 3 more than two, 4 too little
+   * history to tell, 5 late by 60 days, 6 late by 90 days or more. The scale is the data's own.
+   */
   slowPayments: number;
   /** Late mortgage payments: 0 none, 1 one or two, 2 more. */
   lateMortgage: number;

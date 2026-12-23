@@ -30,7 +30,7 @@
     {"id": "gift", "group": "ask", "reads": "Part of the deposit is a gift", "curve": [[0, 0], [1, 256]]},
     {"id": "income", "group": "money", "reads": "Income a month, in dollars", "curve": [[2500, 0], [5000, 59], [7500, 94], [10000, 118], [15000, 153], [20000, 178], [30000, 212], [50000, 256]]},
     {"id": "savings", "group": "money", "reads": "Savings, in dollars", "curve": [[0, 0], [12500, 66], [50000, 113], [125000, 146], [250000, 171], [750000, 211], [2500000, 256]]},
-    {"id": "slow_payments", "group": "money", "reads": "How bills were paid, from 1 (none late) to 6 (90 days late or more)", "curve": [[1, 0], [6, 256]]},
+    {"id": "slow_payments", "group": "money", "reads": "How bills were paid: 1 none late, 2 one or two accounts late, 3 more than two, 4 too little history to tell, 5 late by 60 days, 6 late by 90 days or more", "curve": [[1, 0], [6, 256]]},
     {"id": "late_mortgage", "group": "money", "reads": "Late mortgage payments: 0 none, 1 one or two, 2 more", "curve": [[0, 0], [2, 256]]},
     {"id": "no_mortgage_before", "group": "money", "reads": "No mortgage before this one", "curve": [[0, 0], [1, 256]]},
     {"id": "bankruptcy", "group": "money", "reads": "A bankruptcy or default on public record", "curve": [[0, 0], [1, 256]]},
