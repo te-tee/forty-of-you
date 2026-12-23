@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.site/
+target/
+*.tsbuildinfo
+.env*
+!.env.example
+.DS_Store
+__pycache__/
+.venv/
+.vercel/
