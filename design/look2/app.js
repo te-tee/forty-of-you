@@ -188,7 +188,7 @@ function proof(bad = S.end === 'failed') {
 function wavy(x, s) { x.moveTo(s * 60, -10); x.lineTo(0, -10); for (let y = -10; y < 152; y += 4) x.quadraticCurveTo(Math.sin(y * .23) * 3.6, y + 2, Math.sin((y + 4) * .23) * 3.6, y + 4); x.lineTo(s * 60, 152); x.closePath(); }
 
 // A little grain keeps the dark room from showing bands.
-{ const c = canvas(140, 140), x = c.getContext('2d'), d = x.createImageData(140, 140); for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.random() * 255; d.data[i + 3] = 9; } x.putImageData(d, 0, 0); document.documentElement.style.setProperty('--grain', `url(${c.toDataURL()})`); }
+{ const c = canvas(140, 140), x = c.getContext('2d'), d = x.createImageData(140, 140); for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.random() * 255; d.data[i + 3] = 7; } x.putImageData(d, 0, 0); document.documentElement.style.setProperty('--grain', `url(${c.toDataURL()})`); }
 
 showDesk('letter');
 // Design review: open the page at a given moment, such as #who or #t=2.4
