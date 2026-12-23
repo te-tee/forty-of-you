@@ -51,6 +51,10 @@ button { font: inherit; padding: 0.6rem 1rem; border: 1px solid var(--line); bor
 button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .main-button { background: var(--accent); color: #fff; font-weight: 600; margin-block: 1rem; }
 .main-button:disabled { opacity: 0.5; cursor: default; }
+.worry label { display: block; font-weight: 600; margin-top: 1.5rem; }
+.worry-line { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.worry input { flex: 1 1 14rem; min-width: 0; font: inherit; padding: 0.6rem; border: 1px solid var(--line); border-radius: 0.5rem; }
+.request-text { white-space: pre-wrap; font: inherit; background: #fff; border: 1px solid var(--line); padding: 1.5rem; }
 .letter { background: #fff; border: 1px solid var(--line); padding: 1.5rem; }
 .letter-answer { font-size: 1.6rem; font-weight: 600; }
 .letter dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.5rem 1.5rem; }

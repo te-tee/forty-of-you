@@ -1,7 +1,8 @@
 import type { ActionRegistry } from "@forty/agent-site/actions";
-import { listChangeableFacts, readAbout } from "./actions.ts";
+import { askLender, chooseWorry, listChangeableFacts, readAbout, readPage, writeRequest } from "./actions.ts";
 
 export function registerActions(actions: ActionRegistry) {
-  actions.register(readAbout);
-  actions.register(listChangeableFacts);
+  for (const action of [readAbout, readPage, listChangeableFacts, chooseWorry, askLender, writeRequest]) {
+    actions.register(action);
+  }
 }

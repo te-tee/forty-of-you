@@ -1,7 +1,10 @@
 import type { CheckStep, Crossing, FortyResult, Letter, Report } from "@forty/protocol";
+import { useState } from "react";
+import type { AgentHandle } from "@forty/agent-site/client";
 import type { Rehearsal } from "./check/lender.ts";
 import { openLetter, PARTIES, prepare, send, type Journey } from "./journey.ts";
 import { SAMPLES } from "./samples.ts";
+import { WorryBox } from "./WorryBox.tsx";
 
 // Plain screens for every step and every ending. The design replaces how they look.
 
@@ -17,10 +20,30 @@ const REHEARSALS: Record<Rehearsal, string> = {
   refuse: "Refuse to answer",
 };
 
-export function JourneyScreen({ journey }: { journey: Journey }) {
+export function JourneyScreen({ journey, agent }: { journey: Journey; agent: AgentHandle | null }) {
+  // What the guide said stays in view when its answer moves the page on.
+  const [said, setSaid] = useState<string | null>(null);
+  const waiting = journey.at === "letter" || journey.at === "send";
+  return (
+    <>
+      <p role="status" className="guide-said" data-said>
+        {waiting && said}
+      </p>
+      <Screen journey={journey} agent={agent} onReply={setSaid} />
+    </>
+  );
+}
+
+interface ScreenProps<At extends Journey["at"]> {
+  journey: Extract<Journey, { at: At }>;
+  agent: AgentHandle | null;
+  onReply(reply: string | null): void;
+}
+
+function Screen({ journey, agent, onReply }: ScreenProps<Journey["at"]>) {
   switch (journey.at) {
     case "letter":
-      return <LetterScreen journey={journey} />;
+      return <LetterScreen journey={journey} agent={agent} onReply={onReply} />;
     case "send":
       return <SendScreen journey={journey} />;
     case "asking":
@@ -35,7 +58,7 @@ export function JourneyScreen({ journey }: { journey: Journey }) {
   }
 }
 
-function LetterScreen({ journey }: { journey: Extract<Journey, { at: "letter" }> }) {
+function LetterScreen({ journey, agent, onReply }: ScreenProps<"letter">) {
   const { sample, letter, problem } = journey;
   return (
     <section aria-labelledby="letters">
@@ -58,8 +81,9 @@ function LetterScreen({ journey }: { journey: Extract<Journey, { at: "letter" }>
         </p>
       )}
       {!letter && !problem && <p role="status">Quillbrook is writing the letter…</p>}
-      <button type="button" className="main-button" data-do="prepare" disabled={!letter} onClick={prepare}>
-        See the forty versions
+      {letter && <WorryBox key={letter.id} agent={agent} form={letter.form} onReply={onReply} />}
+      <button type="button" className="main-button" data-do="prepare" disabled={!letter} onClick={() => prepare()}>
+        Just show me the forty
       </button>
     </section>
   );
@@ -97,8 +121,8 @@ function SendScreen({ journey }: { journey: Extract<Journey, { at: "send" }> }) 
         Your letter and these eighty versions go to {letter.company}, as numbers. Three other sites are asked which
         fingerprints they hold: {PARTIES.witnesses.map(({ name }) => name).join(", ")}. Nothing has been sent yet.
       </p>
-      {Object.values(sets).map(({ set, rows, drafts }) => (
-        <details key={set}>
+      {Object.values(sets).map(({ set, rows, drafts, worry }) => (
+        <details key={set} open={set === "who" ? worry.facts.length > 0 : Object.keys(worry.wish).length > 0}>
           <summary>{set === "who" ? "Forty versions of who you are" : "Forty versions of what you ask for"}</summary>
           {rows.map(({ id, lead }, row) => (
             <div key={id}>
@@ -160,6 +184,7 @@ function ResultScreen({ journey }: { journey: Extract<Journey, { at: "result" }>
 function Forty({ result }: { result: FortyResult }) {
   return (
     <>
+      {result.worry && <p data-worry>{result.worry}</p>}
       {result.detail && <p>{result.detail}</p>}
       {result.rows.map(({ id, lead }, row) => (
         <div key={id}>

@@ -42,9 +42,16 @@ on the visitor's own AI key.
 
 | Site | Agents | What they can do |
 | --- | --- | --- |
-| Forty of You | `guide`, `twin_maker` | Turn a worry into facts to change; ask the lender and the witnesses |
+| Forty of You | `guide`, `twin_maker` | Turn a worry into the versions that answer it, ask the lender once you confirm, explain the result, write the request letter, and call the four partners |
 | Quillbrook | `desk` | Say what its AI reads and how to check a letter |
 | Each witness | `keeper` | Say which fingerprints it holds and since when |
+
+**Without a key** the same networks still run. [`packages/keyless`](../packages/keyless) stands in for the AI model
+only: plain rules read the request and choose the next tool, and the organisers' runtime does everything else,
+such as the tools, the limits and asking before a partner is contacted. It understands simple sentences, and says
+so when it does not understand. A visitor's own key and model always take over.
+
+Asking the lender is marked irreversible, so an agent can never send anything without the visitor's press.
 
 The agents talk, and plain code decides. No agent ever computes, reports or judges a check.
 

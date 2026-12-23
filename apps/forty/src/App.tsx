@@ -1,12 +1,25 @@
 import { AgentPanel, SiteFrame } from "@forty/ui";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import type { AgentHandle } from "@forty/agent-site/client";
+import { keylessAgents } from "@forty/keyless";
 import { ABOUT } from "./about.ts";
 import { currentJourney, onJourney, openLetter } from "./journey.ts";
+import { RequestLetter } from "./RequestLetter.tsx";
 import { JourneyScreen } from "./screens.tsx";
 import { SAMPLES } from "./samples.ts";
 
+const DIALOGS = {
+  ask_lender: {
+    title: `Ask ${ABOUT.lender.name}?`,
+    sentence: "Your letter and eighty versions of you go to the lender, as numbers. This cannot be taken back.",
+    confirm: "Ask the lender",
+    decline: "Not now",
+  },
+};
+
 export function App() {
   const journey = useSyncExternalStore(onJourney, currentJourney);
+  const [agent, setAgent] = useState<AgentHandle | null>(null);
   useEffect(() => {
     void openLetter(SAMPLES[0]!.id);
   }, []);
@@ -14,7 +27,8 @@ export function App() {
   return (
     <SiteFrame name="Forty of You" kind="An independent check">
       <h1>See exactly what this AI would have answered if things had been different.</h1>
-      <JourneyScreen journey={journey} />
+      <JourneyScreen journey={journey} agent={agent} />
+      <RequestLetter />
       <h2>What it does</h2>
       <ul>
         {ABOUT.does.map((line) => (
@@ -41,6 +55,9 @@ export function App() {
       <AgentPanel
         heading="Ask the guide"
         intro="Say what worries you about a decision, in your own words."
+        withoutKey={keylessAgents}
+        onReady={setAgent}
+        dialogs={DIALOGS}
         greeting="Tell me what worries you about the decision, and I'll say what we could change to test it."
       />
     </SiteFrame>

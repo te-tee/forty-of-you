@@ -10,11 +10,11 @@
         "forty-of-you"
       ],
       "sample_queries": [
-        "What can this page show me, and what can't it?",
-        "What could you change about me to see if the answer changes?",
-        "Is the lender real?",
-        "Ask the lender which facts its AI reads.",
-        "Is this lender fair?"
+        "I think it was because of where I live.",
+        "What if I had asked for $280,000 and my brother signed too?",
+        "Since when has the library held the lender's fingerprint?",
+        "Is this lender fair?",
+        "Write a letter to a company that refuses. I live in the EU."
       ]
     }
   ],
@@ -76,7 +76,11 @@
     "bridge": "./bridge/action-bridge.html",
     "agentTools": [
       "read_about",
-      "list_changeable_facts"
+      "read_page",
+      "list_changeable_facts",
+      "choose_worry",
+      "ask_lender",
+      "write_request"
     ]
   }
 }

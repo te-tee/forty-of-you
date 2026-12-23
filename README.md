@@ -7,6 +7,11 @@ first with a different sex, age, origin or neighbourhood, then asking for someth
 shows the answer the company's own AI gives, and your browser checks the proof. The company never
 shows what is inside its AI.
 
+In 2025 the EU's highest court said that a clear explanation of an automated decision may tell a person how
+far "a variation in the personal data taken into account would have led to a different result"
+([case C-203/22](https://curia.europa.eu/jcms/upload/docs/application/pdf/2025-02/cp250022en.pdf)). This is one
+way to do that without a company giving its AI away.
+
 Made for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/). This is being
 built one milestone at a time, and this page says only what already works.
 
@@ -17,6 +22,11 @@ built one milestone at a time, and this page says only what already works.
   which needs a key.
 - The journey from a signed decision letter to forty answers for who you are and forty for what you ask for, with
   five checks in your browser. It takes about 1.5 seconds on our test computer. Four letters show four different endings.
+- You can say what worries you in your own words, such as "I think it was my surname". The agents put the versions
+  that answer it first, and say what the lender's form never asked.
+- **No AI key is needed.** Without one, plain rules in the page play the agents on the same agent network. With your
+  own key, a real model does.
+- When a company will not take part, the page writes the letter that asks it, for the EU, the US or elsewhere.
 - You can ask the lender to cheat in three ways, or to refuse, and watch the check catch it.
 - The lender's AI, trained on 1,984 real mortgage decisions, answers for 81 versions of an application and
   proves every answer. The proof takes about a second to make and 0.2 seconds to check in Chrome.

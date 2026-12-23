@@ -1,4 +1,4 @@
-// Walks the whole journey in Chrome, as a visitor would: every sample letter to its ending, on a
+// Walks the whole journey in Chrome, as a visitor without an AI key would: a worry in plain words, every sample letter to its ending, on a
 // phone and on a computer, and every way of cheating. Run `npm run lender` and `npm run build` first.
 //
 //   CHROME=/path/to/chrome npm run journey [-- --shots <folder>]
@@ -66,6 +66,38 @@ async function walk(size, viewport) {
   await page.close();
 }
 
+/** The agents, without an AI key: a worry in plain words, a partner after a yes, and the letter. */
+async function talk() {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  page.on("pageerror", (error) => problems.push(`talking: ${error.message}`));
+  const expect = async (what, locator, wanted) => {
+    try {
+      await locator.filter({ hasText: wanted }).first().waitFor({ timeout: 15_000 });
+    } catch {
+      problems.push(`talking, ${what}: found ${JSON.stringify(await locator.allTextContents())}`);
+    }
+  };
+  await page.goto(`${origins.local.forty}/`);
+  await page.locator("#worry").fill("I think it was my surname, and what if I asked for $280,000?");
+  await page.locator('[data-do="worry"]').click();
+  await expect("the worry", page.locator("[data-said]"), "does not ask about a name");
+  await page.locator('[data-do="send"]').click();
+  await expect("the answer", page.locator("[data-worry]"), "versions with a different origin got the same answer");
+  await expect("the wish", page.locator("[data-worry]"), "If you asked for $280,000, the answer would");
+
+  const say = async (text) => {
+    await page.locator("#ns-input").fill(text);
+    await page.locator("#ns-input").press("Enter");
+  };
+  await say("Since when has the library held the fingerprint?");
+  await page.getByRole("button", { name: "Allow", exact: true }).click();
+  await expect("the witness", page.locator("#ns-msgs"), "Fernleigh Library holds 2 fingerprints");
+  await say("Write a letter to a company that refuses. I live in the EU.");
+  await expect("the letter", page.locator("[data-request]"), "C-203/22");
+  await page.close();
+}
+
+await talk();
 await walk("computer", { width: 1280, height: 800 });
 await walk("phone", { width: 360, height: 780 });
 
@@ -73,5 +105,5 @@ await browser.close();
 for (const server of servers) server.close();
 for (const problem of problems) console.error(problem);
 const slowest = (Math.max(...times) / 1000).toFixed(1);
-console.log(problems.length ? `${problems.length} problems.` : `Every letter reached its ending, and every cheat was caught. The slowest check took ${slowest} s.`);
+console.log(problems.length ? `${problems.length} problems.` : `The agents answered, every letter reached its ending, and every cheat was caught. The slowest check took ${slowest} s.`);
 process.exitCode = problems.length ? 1 : 0;

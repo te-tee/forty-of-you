@@ -27,7 +27,7 @@ import `@forty/ui` and `@forty/ui/styles.css`, so replacing what is inside chang
 | Screen | Gets | Shows |
 | --- | --- | --- |
 | Letter | `Letter`, `SAMPLES` | The signed decision, large. Four samples to pick from |
-| Worry | `Letter` | One box for plain words, and a few ready worries to press |
+| Worry | `WorryBox`, on the letter's screen | One box for plain words, and a few ready worries to press |
 | Before sending | `DraftSet` for each set, `PARTIES` | What will leave the browser, and to whom. Nothing is sent before the press |
 | Asking | `CheckStep[]` | Five checks finishing one after another, in about 2 to 5 seconds |
 | Forty, who you are | `FortyResult` with `set: "who"` | Forty faces, you in the middle. The big moment |
@@ -42,6 +42,14 @@ that finishes a sentence starting with "If" ("you were a woman of 58"). The firs
 `apps/forty/src/journey.ts` holds where the visitor is: `openLetter`, `prepare` and `send` move it on, and
 `apps/forty/src/screens.tsx` draws every step and ending plainly. **Restyle or replace the screens, and keep the
 `data-do` and `data-result` marks**: `npm run journey` walks the page by them.
+
+Three more pieces, all plain for now:
+
+- `WorryBox.tsx`: one line for plain words, and four ready worries. What the guide answers appears in `[data-said]`,
+  and stays there when the page moves on to the versions.
+- `FortyResult.worry`: the answer to that worry, such as "All 10 versions with a different origin got the same answer
+  as you." When it is there, it matters more than the headline.
+- `RequestLetter.tsx`: the letter to a company that will not answer, for three places.
 
 `Report.outcome` has three other endings, and each needs its own screen:
 

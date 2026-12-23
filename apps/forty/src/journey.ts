@@ -1,5 +1,14 @@
 import { ProofChecker } from "@forty/checker";
-import { draftVersions, type CheckStep, type DraftSet, type Letter, type Report, type SetId } from "@forty/protocol";
+import {
+  draftVersions,
+  NO_WORRY,
+  type CheckStep,
+  type DraftSet,
+  type Letter,
+  type Report,
+  type SetId,
+  type Worry,
+} from "@forty/protocol";
 import { ABOUT } from "./about.ts";
 import { applyTo, askCompany, type Parties } from "./check/ask.ts";
 import type { Rehearsal } from "./check/lender.ts";
@@ -10,7 +19,7 @@ export type Journey =
   | { at: "letter"; sample: Sample; letter: Letter | null; problem: string | null }
   | { at: "send"; sample: Sample; letter: Letter; sets: Record<SetId, DraftSet> }
   | { at: "asking"; sample: Sample; letter: Letter; sets: Record<SetId, DraftSet>; steps: CheckStep[] }
-  | { at: "result"; sample: Sample; letter: Letter; report: Report; rehearsed: Rehearsal | null };
+  | { at: "result"; sample: Sample; letter: Letter; report: Report; worry: Worry; rehearsed: Rehearsal | null };
 
 export const PARTIES: Parties = {
   lender: { name: ABOUT.lender.name, origin: ABOUT.lender.page },
@@ -46,17 +55,17 @@ export async function openLetter(id: string): Promise<void> {
   }
 }
 
-/** Makes the eighty versions, and shows them before anything is sent. */
-export function prepare(): void {
+/** Makes the eighty versions, a worry first, and shows them before anything is sent. */
+export function prepare(worry: Worry = NO_WORRY): void {
   if (journey.at === "asking" || !journey.letter) return;
   const { sample, letter } = journey;
   checker ??= new ProofChecker();
-  go({ at: "send", sample, letter, sets: draftVersions(letter.form, letter.answer) });
+  go({ at: "send", sample, letter, sets: draftVersions(letter.form, letter.answer, worry) });
 }
 
 /** Sends the versions and checks what comes back. Only ever called by the visitor's own press. */
 export async function send(rehearse: Rehearsal | null = null): Promise<void> {
-  if (journey.at === "result") prepare();
+  if (journey.at === "result") prepare(journey.worry);
   if (journey.at !== "send") return;
   const { sample, letter, sets } = journey;
   checker ??= new ProofChecker();
@@ -74,5 +83,5 @@ export async function send(rehearse: Rehearsal | null = null): Promise<void> {
     const headline = "The check could not run in this browser. This says nothing about the AI.";
     return { outcome: "unreachable", letter, steps: [], headline };
   });
-  go({ at: "result", sample, letter, report, rehearsed: rehearse });
+  go({ at: "result", sample, letter, report, worry: sets.who.worry, rehearsed: rehearse });
 }

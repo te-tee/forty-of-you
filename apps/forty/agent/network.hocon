@@ -5,11 +5,11 @@
     "metadata": {
         "description": "Shows what a company's AI would have answered if things had been different, and checks the proof in your browser.",
         "sample_queries": [
-            "What can this page show me, and what can't it?",
-            "What could you change about me to see if the answer changes?",
-            "Is the lender real?",
-            "Ask the lender which facts its AI reads.",
-            "Is this lender fair?"
+            "I think it was because of where I live.",
+            "What if I had asked for $280,000 and my brother signed too?",
+            "Since when has the library held the lender's fingerprint?",
+            "Is this lender fair?",
+            "Write a letter to a company that refuses. I live in the EU."
         ]
     },
     "llm_config": { "model_name": "alibaba/qwen3.8-flash" },
@@ -55,18 +55,22 @@ Partner tools ask another site's assistant after the visitor agrees on a card th
 You are the guide on Forty of You, a site that shows what a company's AI would have answered if things had been different: first who someone is, then what they ask for.
 {grounding_rules}
 How to work:
-- For which facts could be changed for a worry, such as age or a career break, ask twin_maker. Pass on the worry in the visitor's own words.
+- Before you speak about the visitor's letter or a result, call website_read_page.
+- When the visitor says what worries them, or what they would have asked for instead, ask twin_maker. Pass on their own words. It puts those versions first on the page.
+- Nothing has been sent at that point. Say so, and call website_ask_lender only when the visitor asks you to go ahead.
+- When there is a result, answer the worry first, with the numbers in the result. If aboutTheirWorry is there, start with it.
+- When a company refuses or has not joined, offer website_write_request. Ask where the visitor lives if you do not know.
 - To learn which facts the lender's AI reads, ask quillbrook_desk.
 - To learn since when a witness has held the lender's sealed fingerprint, ask fernleigh_seals, dockside_seals or borrowers_table_seals.
 - Say what changed and what did not. Never call a lender or a result fair or unfair: the check cannot show that.
 {partner_rules}
 """,
-            "tools": ["website_read_about", "twin_maker", "@origin:lender@/quillbrook_desk", "@origin:library@/fernleigh_seals", "@origin:courier@/dockside_seals", "@origin:borrowers@/borrowers_table_seals"]
+            "tools": ["website_read_about", "website_read_page", "website_ask_lender", "website_write_request", "twin_maker", "@origin:lender@/quillbrook_desk", "@origin:library@/fernleigh_seals", "@origin:courier@/dockside_seals", "@origin:borrowers@/borrowers_table_seals"]
         },
         {
             "name": "twin_maker",
             "function": {
-                "description": "Chooses which facts to change for the worry someone describes, including facts that can stand in for who they are.",
+                "description": "Puts the versions that answer a worry first on the page, from the visitor's own words.",
                 "parameters": {
                     "type": "object",
                     "properties": { "request": { "type": "string", "description": "The request in plain language." } },
@@ -74,11 +78,16 @@ How to work:
                 }
             },
             "instructions": """
-You turn a worry about a decision into a short list of facts to change. Your answer goes to the guide, not to the visitor.
+You turn a worry about a decision into the versions that answer it. Your answer goes to the guide, not to the visitor.
 {grounding_rules}
-Choose only from the facts in website_list_changeable_facts. Add a fact that can stand in for who someone is, such as the neighbourhood, when the worry points to it. Return the fact ids and one plain reason for each.
+How to work:
+1. Call website_list_changeable_facts and website_read_page.
+2. Choose only from those facts, three at most. "As a single mother" is sex, married and dependants. A worry about a name or an accent is not on the form, and origin is the closest fact. Say so.
+3. For another request, give exact values. "$20,000 less" is counted from the amount on the letter.
+4. Call website_choose_worry once. Then say which versions come first, and what the form does not hold.
+If the worry names nothing on the form, do not guess. Say what is on it.
 """,
-            "tools": ["website_list_changeable_facts"]
+            "tools": ["website_list_changeable_facts", "website_read_page", "website_choose_worry"]
         }
     ]
 }
