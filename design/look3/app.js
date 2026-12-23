@@ -74,7 +74,7 @@ const tick = () => { raf ||= requestAnimationFrame(frame); };
 const F = { t0: 0, up: -1, upAt: 0, at: 0, raf: 0, n: 0, w: 0, shut: 0, lifts: [], step: 0 };
 const paperLook = () => ({ paper: '#ffffff', shade: "#e6edea", edge: '#93a39c', room: '#ffffff', yes: css('--green'), yesShade: css('--green-deep'), yesEdge: '#083', shadow: 'rgba(18,48,40,.9)', cast: .34, ink: '#000' });
 function lay() {
-  if (desk.hidden) return; const W = root.clientWidth, dpr = Math.min(2, devicePixelRatio || 1);
+  if (desk.hidden || S.view === 'own') return; const W = root.clientWidth, dpr = Math.min(2, devicePixelRatio || 1);
   line.style.marginTop = '0px'; const phone = small(), under = S.view === 'ask' && !phone ? 58 : 26, free = innerHeight - $('.foot').offsetHeight - line.getBoundingClientRect().top - scrollY;
   let w = phone ? 78 : clamp((free + 30 - under) / 1.46, 84, 126); F.n = Math.ceil(W / w) + 1; F.w = w; F.top = 46; const h = w * 1.46 + F.top + under;
   line.style.marginTop = phone ? '-22px' : `${Math.max(-(F.top + 30), free - h)}px`; fz.width = W * dpr; fz.height = h * dpr; fz.style.height = h + 'px'; fx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -161,7 +161,7 @@ const later = (f, s) => timers.push(setTimeout(f, still.matches ? 0 : s * 1000))
 
 /* ---------- moving on ---------- */
 function showDesk(view) {
-  clear(); Object.assign(S, { view, open: false }); room.hidden = true; desk.hidden = false; body.classList.remove('dark'); $('#sealed').hidden = true; words.innerHTML = deskViews[view](); desk.classList.toggle('sheet', view === 'write' || view === 'own');
+  clear(); Object.assign(S, { view, open: false }); room.hidden = true; desk.hidden = false; body.classList.remove('dark'); $('#sealed').hidden = true; words.innerHTML = deskViews[view](); desk.classList.toggle('sheet', view === 'write' || view === 'own'); desk.classList.toggle('own', view === 'own');
   sheets.innerHTML = view === 'write' || view === 'own' ? replyHTML() : `${view === 'letter' ? picker() : ''}${letterHTML(L())}`; const c = sheets.querySelector('.proofline canvas'); if (c) paintSeal(c, css('--green'));
   whatif.classList.add('off'); F.shut = 0; F.up = -1; if (view !== 'ask') F.t0 = now(); F.won = view === 'write' && S.set === 'what' && S.sent && !S.end; lay(); if (view === 'letter') later(() => wonder(), .9); if (view === 'ask') requestAnimationFrame(() => mark(S.wonder ? [S.wonder] : ['age', 'sex', 'origin', 'family', 'home', 'work']));
 }

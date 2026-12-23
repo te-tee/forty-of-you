@@ -194,3 +194,5 @@ fieldset{border:0;margin:0;padding:0}.seg{display:inline-flex;gap:3px;padding:4p
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border:0;background:rgb(255 255 255/.6);box-shadow:inset 0 0 0 1px rgb(15 26 24/.2);border-radius:10px;min-height:44px;padding:0 15px;font-size:15px;font-weight:500;color:var(--soft)}.chips [aria-pressed=true]{background:var(--green);color:#fff;box-shadow:none}
 .reply p:empty{display:none}.verdict{font-size:19px;margin-top:16px}.proof .lede{margin-top:12px}
 @media (max-width:900px){#front .key .cap{display:block;top:calc(100% + 5px);max-width:none;font-size:13px;white-space:nowrap}.cap b{display:inline}#youcap{display:block;font-size:13px;margin-top:-6px}#youcap small{display:none}.desk.sheet{padding-top:12px}}
+.desk.own .line{display:none}.desk.own{align-content:center;padding-bottom:56px}
+@media (max-width:900px){.desk.sheet .line{order:3;margin-top:-14px!important}.desk.sheet .sheets{margin-bottom:0}}
