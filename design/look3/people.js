@@ -114,7 +114,7 @@ function foldHalf(ctx, look, sheet, axis, p) {
 export function draw(ctx, t, { from, stage, answers, look, since = -1, calm = 0, order = [0, 1, 2, 3], hover = -1, focus = -1 }) {
   const T = TIMES, cols = 10, pw = from.w / 4, ph = from.h / 4;
   if (t < T.fold) {
-    const steps = [['x', from.w, from.h, 'front', 'back'], ['y', from.w / 2, from.h, 'back', 'front'], ['x', from.w / 2, from.h / 2, 'front', 'front'], ['y', from.w / 4, from.h / 2, 'front', 'front']];
+    const steps = [['x', from.w, from.h, 'front', 'back'], ['y', from.w / 2, from.h, 'back', 'front'], ['x', from.w / 2, from.h / 2, 'front', 'back'], ['y', from.w / 4, from.h / 2, 'back', 'front']];
     const u = clamp(t / T.fold) * 4, i = Math.min(3, Math.floor(u)), [ax, w, h, face, under] = steps[i], e = ease(t / T.fold);
     const mx = lerp(from.x, stage.x - pw / 2, e), my = lerp(from.y, stage.y - stage.w * 1.6 - ph / 2, e);
     foldHalf(ctx, look, { x: mx, y: my, w, h, face, under }, ax, ease(u - i)); return;
