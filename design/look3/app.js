@@ -47,7 +47,7 @@ async function prepare() {
   look = { room: css('--room'), paper: '#fbfcfb', shade: '#c3cdc9', edge: '#7f8f89', yes: css('--yes'), yesShade: '#1f9c6f', yesEdge: '#136349', ink: '#fff', shadow: 'rgba(0,0,0,.95)', soft: 'rgba(0,0,0,.4)', ghost: 'rgba(255,255,255,.07)', cast: .8, weave: weave(SEAL, '#0d5a40'), print: printLetter(paper, dpr), piece, sheet: { w: paper.offsetWidth, h: paper.offsetHeight }, dpr, zoom: small() ? 2 : 2.3 };
 }
 function measure() {
-  const B = room.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), W = stageEl.clientWidth, phone = small(), spread = phone ? 1.42 : innerHeight < 840 ? .86 : 1, gap = .66, cap = phone ? 18 : 74;
+  const B = room.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), W = stageEl.clientWidth, phone = small(), spread = phone ? 1.95 : innerHeight < 840 ? .86 : 1, gap = .66, cap = phone ? 18 : 74;
   const free = phone ? 999 : Math.max(230, root.clientHeight - 72 - rounds.offsetHeight - result.offsetHeight - cap - told.offsetHeight - 18 - 48 - 26);
   let w = phone ? W / 11.1 : Math.min((W - 330) / 11.2, 92); while (w > 28 && crowdHeight(w, spread) > free) w -= 1;
   const h = crowdHeight(w, spread); front.style.height = h + 'px'; stageEl.style.height = phone ? 'auto' : h + 'px'; stageEl.style.marginBottom = cap + 'px'; if (phone) front.style.marginBottom = '20px';
@@ -76,7 +76,7 @@ function lay() {
   if (desk.hidden || S.view === 'write' || S.view === 'own') return; const W = root.clientWidth, dpr = Math.min(2, devicePixelRatio || 1);
   line.style.marginTop = '0px'; const free = innerHeight - line.getBoundingClientRect().top - scrollY - (S.view === 'ask' ? 58 : 26), phone = small();
   let w = phone ? 78 : clamp((free + 10) / 1.46, 84, 134); F.n = Math.ceil(W / w) + 1; F.w = w; F.top = 46; const h = w * 1.46 + F.top + (S.view === 'ask' && !phone ? 58 : 26);
-  line.style.marginTop = phone ? '-30px' : `${Math.max(-(F.top + 30), free - h)}px`; fz.width = W * dpr; fz.height = h * dpr; fz.style.height = h + 'px'; fx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  line.style.marginTop = phone ? '-22px' : `${Math.max(-(F.top + 30), free - h)}px`; fz.width = W * dpr; fz.height = h * dpr; fz.style.height = h + 'px'; fx.setTransform(dpr, 0, 0, dpr, 0, 0);
   F.x = (W - F.n * w) / 2; F.y = F.top + w * 1.46; F.anchor = clamp(Math.round((sheets.getBoundingClientRect().left + 220 - F.x) / w), 0, F.n - 1); F.look = paperLook();
   $('#ten').innerHTML = S.view === 'ask' && !phone ? Array.from({ length: F.n }, (_, i) => [F.x + (i + .5) * w, i]).filter(([x]) => x > 50 && x < W - 50).map(([x], i) => `<li style="left:${x}px;top:${F.y + 10}px">${ten()[i % 10]}</li>`).join('') : ''; stir();
 }
@@ -177,14 +177,14 @@ async function send() {
   later(() => { S.since = now(); tick(); }, TIMES.answers); later(() => room.classList.add('shown'), TIMES.answers + .2);
   later(() => { say(S.end === 'failed' ? 'failed' : 'who'); if (S.end === 'unknown') bring(3); }, TIMES.answers + 1.4);
 }
-function refuse() { stageEl.insertAdjacentHTML('beforeend', ENVELOPE); front.style.visibility = 'hidden'; say('refused'); stageEl.style.height = small() ? '260px' : '330px'; stageEl.style.display = 'grid'; }
+function refuse() { stageEl.insertAdjacentHTML('beforeend', ENVELOPE); front.style.display = 'none'; $('#youcap').style.display = 'none'; say('refused'); stageEl.style.height = small() ? '260px' : '330px'; stageEl.style.display = 'grid'; }
 function change(set) {
   if (S.set === set && S.open) return; Object.assign(S, { set, row: 0, order: [0, 1, 2, 3], from: [0, 1, 2, 3], pick: -1, hover: -1, since: now() + .15 }); if (!S.open) again();
   room.classList.remove('shown'); fill(); tell(); say(set); requestAnimationFrame(() => room.classList.add('shown')); tick(); if (small()) scrollTo({ top: 0, behavior: 'smooth' });
 }
 function again() { S.open = true; S.t0 = now() - 60; desk.hidden = true; room.hidden = false; body.classList.add('dark'); }
 function backToRoom() { again(); S.since ??= now() - 60; if (!S.hold) room.classList.add('shown'); say(S.end === 'refused' || S.end === 'failed' ? S.end : S.set); }
-function fresh(id = S.who) { Object.assign(S, { who: id, end: '', sent: false, set: 'who', wonder: '', since: null, hold: false }); front.style.visibility = ''; stageEl.style.display = ''; showDesk(id === 'own' ? 'own' : 'letter'); }
+function fresh(id = S.who) { Object.assign(S, { who: id, end: '', sent: false, set: 'who', wonder: '', since: null, hold: false }); front.style.display = $('#youcap').style.display = ''; stageEl.style.display = ''; showDesk(id === 'own' ? 'own' : 'letter'); }
 const KEYS = [[/age|old|young/i, 'age'], [/sex|woman|man|gender/i, 'sex'], [/live|neighbour|street|address|home/i, 'home'], [/marri|child|family/i, 'family'], [/origin|black|white|hispanic|race|name/i, 'origin'], [/work|job/i, 'work']];
 document.addEventListener('submit', e => { e.preventDefault(); if (e.target.dataset.form === 'worry') { const v = $('#worry').value; S.wonder = KEYS.find(([r]) => r.test(v))?.[1] || ''; showDesk('ask'); if (small()) scrollTo({ top: 0, behavior: 'smooth' }); } });
 document.addEventListener('input', e => { if (e.target.id === 'company') { S.company = e.target.value; $('#to').textContent = e.target.value || 'company'; } if (e.target.id === 'worry') { hold = !!e.target.value; const k = KEYS.find(([r]) => r.test(e.target.value))?.[1]; mark(k ? [k] : []); whatif.classList.toggle('off', hold); } });
@@ -202,7 +202,7 @@ new ResizeObserver(() => { if (S.open) { if (!S.hold) measure(); cancelAnimation
 addEventListener('resize', () => { if (S.open) { measure(); tick(); } else { lay(); whatif.classList.add('off'); } });
 
 /* ---------- the proof: two halves of one figure ---------- */
-const CHEATS = [['', 'Nothing. They were honest', 'They fit. It’s the AI that read the letter.'], ['ai', 'Used a kinder AI', 'The halves don’t fit. It’s a different AI, so the answers are hidden.'], ['one', 'Turned one answer round', 'One answer doesn’t match its proof, so all forty are hidden.'], ['other', 'Answered about someone else', 'The proof is about other details than this letter’s, so the answers are hidden.']];
+const CHEATS = [['', 'Nothing, they were honest', 'They fit. It’s the AI that read the letter.'], ['ai', 'Used a kinder AI', 'The halves don’t fit. It’s a different AI, so the answers are hidden.'], ['one', 'Turned one answer round', 'One answer doesn’t match its proof, so all forty are hidden.'], ['other', 'Answered about someone else', 'The proof is about other details than this letter’s, so the answers are hidden.']];
 function proof(bad = S.end === 'failed' ? 'ai' : '') {
   const before = !S.sent; dlg.innerHTML = `<button class="x" data-close>Close</button><div class="in"><figure><canvas class="halves" width="780" height="960"></canvas><figcaption><span>Kept by three other sites since ${SEALED}</span><span>${before ? 'Comes with the forty answers' : 'Came with the forty answers'}</span></figcaption></figure>
   <div class="txt"><h2 id="proofTitle" tabindex="-1" autofocus>Two halves of one sheet</h2><p class="lede">The pattern is drawn from the AI itself. If the lender changes the AI, the pattern changes too, and the halves no longer fit.</p><p class="verdict" role="status" id="verdict"></p>
