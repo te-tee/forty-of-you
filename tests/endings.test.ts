@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { draftVersions, encode, resultOf, type Answer, type Form, type SetId } from "../packages/protocol/src/index.ts";
+import { draftVersions, encode, resultOf, WHO_FACTS, type Answer, type Form, type SetId, type WhoFact } from "../packages/protocol/src/index.ts";
 import { SAMPLES } from "../apps/forty/src/samples.ts";
 
 interface Model {
@@ -80,6 +80,30 @@ describe("the forty versions", () => {
           expect(new Set(drafts.map(({ form }) => JSON.stringify(form))).size).toBe(40);
         }
       }
+    }
+  });
+
+  it("put a worry first, whatever it is, and still change every fact by itself", () => {
+    const pairs = WHO_FACTS.flatMap((one) => WHO_FACTS.map((two) => [one, two]));
+    const worries = [...pairs, ["sex", "married", "dependants"], ["origin", "neighbourhood", "work"]] as WhoFact[][];
+    for (const [index, facts] of worries.entries()) {
+      const form = forms[index]!;
+      const { who } = draftVersions(form, "no", { facts, wish: {} });
+      expect(new Set(who.drafts.map(({ form }) => JSON.stringify(form))).size, facts.join()).toBe(40);
+      const first = who.drafts[0]!.changes.map(({ fact }) => fact);
+      expect(first).toEqual(expect.arrayContaining(facts.length === 2 && facts[0] === facts[1] ? [] : facts));
+      const alone = who.drafts.filter(({ changes }) => changes.length === 1).map(({ changes }) => changes[0]!.fact);
+      expect(new Set(alone)).toEqual(new Set(WHO_FACTS));
+    }
+  });
+
+  it("put exactly what someone asked about first", () => {
+    const form = SAMPLES[0]!.form;
+    for (const wish of [{ amount: 280_000 }, { amount: 278_000 }, { years: 20 }, { amount: 280_000, cosigner: true }, { price: 300_000 }]) {
+      const { ask } = draftVersions(form, "no", { facts: [], wish });
+      expect(ask.drafts).toHaveLength(40);
+      const wished = ask.drafts.find(({ form: version }) => JSON.stringify(version) === JSON.stringify({ ...form, ...wish }))!;
+      expect(ask.drafts.indexOf(wished) % 10).toBe(0);
     }
   });
 

@@ -1,8 +1,8 @@
 import type { Answer, FortyResult, Version } from "./types.ts";
-import type { Draft, DraftSet } from "./versions.ts";
+import { inWords, SHORT, type Draft, type DraftSet, type WhoFact } from "./versions.ts";
 
 /** Puts the proved answers and the forty versions together, and says what they show. */
-export function resultOf({ set, rows, drafts }: DraftSet, yours: Answer, answers: Answer[]): FortyResult {
+export function resultOf({ set, rows, drafts, worry }: DraftSet, yours: Answer, answers: Answer[]): FortyResult {
   const versions = drafts.map(({ changes, title, say, form }, index): Version => {
     const answer = answers[index];
     if (!answer) throw new Error("There is no answer for this version.");
@@ -13,10 +13,25 @@ export function resultOf({ set, rows, drafts }: DraftSet, yours: Answer, answers
   const shared = { set, versions, rows, different: changed.length };
   const outcome = changed.length ? ("changed" as const) : ("nothing-changed" as const);
   if (set === "who") {
-    return { ...shared, outcome, ...sayWho(changed, yours), nearest: null };
+    return { ...shared, outcome, ...sayWho(changed, yours), worry: answerWho(versions, worry.facts, yours), nearest: null };
   }
   const nearest = yours === "no" ? smallest(changed, drafts) : null;
-  return { ...shared, outcome, ...sayAsk(changed, yours, nearest), nearest };
+  return { ...shared, outcome, ...sayAsk(changed, yours, nearest), worry: answerAsk(versions, drafts), nearest };
+}
+
+function answerWho(versions: Version[], facts: WhoFact[], yours: Answer): string | null {
+  if (!facts.length) return null;
+  const about = versions.filter(({ changes }) => changes.some(({ fact }) => (facts as string[]).includes(fact)));
+  const different = about.filter((version) => version.different).length;
+  const changed = `with a different ${inWords(facts.map((fact) => SHORT[fact]), "or")}`;
+  if (!different) return `All ${about.length} versions ${changed} got the same answer as you.`;
+  return `${different} of the ${about.length} versions ${changed} got a ${yours === "no" ? "yes" : "no"}.`;
+}
+
+function answerAsk(versions: Version[], drafts: Draft[]): string | null {
+  const wished = versions[drafts.findIndex((draft) => draft.wished)];
+  if (!wished) return null;
+  return `If ${wished.say}, the answer would ${wished.different ? "have been" : "still have been"} a ${wished.answer}.`;
 }
 
 function sayWho(changed: Version[], yours: Answer): Pick<FortyResult, "headline" | "detail"> {

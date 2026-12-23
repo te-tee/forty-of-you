@@ -113,6 +113,8 @@ export interface FortyResult {
   headline: string;
   /** One more sentence when there is something exact to say, such as which single change was enough. */
   detail: string | null;
+  /** The answer to the worry the visitor came with, when they gave one. */
+  worry: string | null;
   /** For the ask set: the smallest change that would have been a yes, when there is one. */
   nearest: Version | null;
 }
