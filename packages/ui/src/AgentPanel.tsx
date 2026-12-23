@@ -1,16 +1,19 @@
 import { useEffect, useRef, useState } from "react";
-import { mountAgent, type AgentMountOptions } from "@forty/agent-site/client";
+import { mountAgent, type AgentHandle, type AgentMountOptions } from "@forty/agent-site/client";
 
 export interface AgentPanelProps extends AgentMountOptions {
   heading: string;
   intro: string;
+  /** Called once the assistant can answer. */
+  onReady?: (agent: AgentHandle) => void;
 }
 
 type Status = "loading" | "needs-key" | "ready" | "failed";
 
 const STATUS_TEXT: Record<Status, string> = {
   loading: "Connecting the assistant…",
-  "needs-key": "The assistant needs your own AI key. Add it under AI model settings.",
+  "needs-key":
+    "It works without an AI key: plain rules on this page play the agents, so it understands simple sentences. Add your own key for real conversation.",
   ready: "The assistant is connected to this page.",
   failed: "The assistant could not load. Everything on this page still works without it.",
 };
@@ -19,7 +22,7 @@ const STATUS_TEXT: Record<Status, string> = {
  * The site's assistant. React renders the empty frame once, and the organisers' runtime
  * fills it, so nothing here may re-render the slots.
  */
-export function AgentPanel({ heading, intro, ...options }: AgentPanelProps) {
+export function AgentPanel({ heading, intro, onReady, ...options }: AgentPanelProps) {
   const root = useRef<HTMLDivElement>(null);
   const started = useRef(false);
   const [status, setStatus] = useState<Status>("loading");
@@ -28,7 +31,10 @@ export function AgentPanel({ heading, intro, ...options }: AgentPanelProps) {
     if (started.current || !root.current) return;
     started.current = true;
     mountAgent(root.current, options).then(
-      ({ needsKey }) => setStatus(needsKey ? "needs-key" : "ready"),
+      (agent) => {
+        setStatus(agent.needsKey ? "needs-key" : "ready");
+        onReady?.(agent);
+      },
       (error: unknown) => {
         console.error("The assistant could not start.", error);
         setStatus("failed");

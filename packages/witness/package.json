@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@forty/agent-site": "*",
+    "@forty/keyless": "*",
     "@forty/protocol": "*",
     "@forty/ui": "*"
   }

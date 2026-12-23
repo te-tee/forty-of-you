@@ -23,6 +23,8 @@ export interface DialogWords {
 export interface AgentMountOptions {
   /** The first line in the chat once it can answer. */
   greeting: string;
+  /** Plays the agents while the visitor has no key. Their own key and model always win. */
+  withoutKey?: () => StandInModel;
   /** What the dialog says for each action that cannot be undone. */
   dialogs?: Record<string, DialogWords>;
   /**
@@ -35,9 +37,20 @@ export interface AgentMountOptions {
 export interface AgentHandle {
   /** True until the visitor has given a key, when the site does not pay for the model. */
   needsKey: boolean;
+  /** Asks the site's own agents, as if the visitor had typed it in the chat. */
+  ask(text: string): Promise<string>;
+}
+
+/** Something that can answer in place of an AI model. */
+export interface StandInModel {
+  mock: true;
+  chat(request: never): Promise<object>;
 }
 
 interface Engine {
+  top: { llm: object };
+  _compile(...input: unknown[]): Promise<{ llm: object }>;
+  runTurn(text: string): Promise<{ text: string }>;
   mockLLM: boolean;
   publisherFundedLLM: boolean;
   byokKey: string;
@@ -64,12 +77,34 @@ export async function mountAgent(root: HTMLElement, options: AgentMountOptions):
     return answer;
   };
 
-  const needsKey = !engine.mockLLM && !engine.publisherFundedLLM && (!engine.byokKey || engine.byokKey === "demo");
-  if (!needsKey) {
+  const hasKey = () => Boolean(engine.byokKey && engine.byokKey !== "demo");
+  const needsKey = !engine.mockLLM && !engine.publisherFundedLLM && !hasKey();
+  if (needsKey && options.withoutKey) standIn(root, engine, options.withoutKey(), hasKey);
+  if (!needsKey || options.withoutKey) {
     const first = root.querySelector("#ns-msgs .ns-msg.bot");
     if (first) first.textContent = options.greeting;
   }
-  return { needsKey };
+  return { needsKey, ask: async (text) => (await engine.runTurn(text)).text };
+}
+
+/**
+ * Lets `model` answer until there is a key. The runtime then runs the published network as it
+ * always does, partners included, and only the model's part is played by someone else.
+ */
+function standIn(root: HTMLElement, engine: Engine, model: StandInModel, hasKey: () => boolean) {
+  const compile = engine._compile.bind(engine);
+  engine._compile = async (...input) => {
+    const compiled = await compile(...input);
+    return hasKey() ? compiled : { ...compiled, llm: model };
+  };
+  engine.top.llm = model;
+  engine.mockLLM = true;
+  const badge = root.querySelector(".ns-llmbadge");
+  if (badge) {
+    badge.className = "ns-llmbadge";
+    badge.textContent = "Works without a key";
+    badge.setAttribute("title", "Plain rules on this page play the agents. Add your own AI key for real conversation.");
+  }
 }
 
 async function confirmAction(
@@ -131,6 +166,9 @@ function focusConsentCard(root: HTMLElement) {
   const card = [...root.querySelectorAll<HTMLElement>("#ns-msgs .ns-consent")].at(-1);
   const title = card?.querySelector<HTMLElement>(".ns-consent-title");
   if (!card || !title) return;
+  // Without a key nothing is paid for, so an estimate of the price only puzzles.
+  const estimate = card.querySelector<HTMLElement>(".ns-consent-sub");
+  if (estimate?.textContent?.includes("(mock)")) estimate.textContent = estimate.textContent.split(" · ")[0]!;
   card.setAttribute("role", "group");
   card.setAttribute("aria-label", title.textContent ?? "");
   const active = document.activeElement;

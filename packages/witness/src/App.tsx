@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { AgentPanel, SiteFrame } from "@forty/ui";
+import { keylessAgents } from "@forty/keyless";
 import { readSeals, type Seal } from "@forty/protocol";
 import { witness } from "./witness.ts";
 
@@ -33,6 +34,7 @@ export function App() {
         <p>No company has lodged a fingerprint yet.</p>
       )}
       <AgentPanel
+        withoutKey={keylessAgents}
         heading={`Ask ${witness.name}`}
         intro="Ask which fingerprints we hold, and since when."
         greeting="I can tell you which fingerprints we hold and since when. I never saw what is inside any AI."
