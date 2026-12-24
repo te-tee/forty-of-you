@@ -1,11 +1,14 @@
 import type { AgentHandle } from "@forty/agent-site/client";
 import { keylessAgents } from "@forty/keyless";
+import { COMPANIES } from "@forty/protocol";
 import { AgentPanel, Mark, SiteFrame, Weave } from "@forty/ui";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { SAMPLES } from "./applications.ts";
 import { currentJourney, onJourney, openLetter } from "./journey.ts";
+import { caseOf, newCase, type OwnCase } from "./ownCase.ts";
 import type { ReplyKind } from "./replyLetter.ts";
 import { closeRequest, openRequest } from "./request.ts";
+import { CaseScreen } from "./screens/CaseScreen.tsx";
 import { HowItWorks } from "./screens/HowItWorks.tsx";
 import { LetterScreen } from "./screens/LetterScreen.tsx";
 import { ProofPanel } from "./screens/ProofPanel.tsx";
@@ -29,12 +32,6 @@ const DIALOGS = {
   },
 };
 
-const own = () => openRequest("eu", "team");
-const open = (sample: string) => {
-  closeRequest();
-  void openLetter(sample);
-};
-
 export function App() {
   const journey = useSyncExternalStore(onJourney, currentJourney);
   const request = useRequest();
@@ -44,6 +41,9 @@ export function App() {
   const [reply, setReply] = useState<{ kind: ReplyKind; asked: number } | null>(null);
   const [showsProof, setShowsProof] = useState(false);
   const [showsGuide, setShowsGuide] = useState(false);
+  // The visitor's own case stays filled in while they look at something else.
+  const [own, setOwn] = useState(() => newCase(COMPANIES[0]!.id));
+  const [fillsIn, setFillsIn] = useState(false);
   const closeGuide = useCallback(() => setShowsGuide(false), []);
 
   useEffect(() => {
@@ -54,17 +54,32 @@ export function App() {
   // A letter back belongs to the answers it was written from.
   const writing = checked && journey.at === "result" && reply?.asked === journey.asked ? reply.kind : null;
   const inRoom = journey.at === "asking" || journey.at === "result";
-  const screen = request ? "request" : writing ? "reply" : inRoom ? "room" : journey.at;
-  const opened = journey.application.id;
+  const screen = request ? "request" : fillsIn ? "case" : writing ? "reply" : inRoom ? "room" : journey.at;
+  const { application } = journey;
   const asked = "asked" in journey ? journey.asked : 0;
-  // The guide can move the journey on while the request letter lies over it.
-  useEffect(closeRequest, [journey.at, opened, asked]);
+  const cover = () => {
+    closeRequest();
+    setFillsIn(false);
+  };
+  // The guide, or a form that was sent, moves the journey on while something else lies over it.
+  useEffect(cover, [journey.at, application, asked]);
   useEffect(() => {
     if (scrollY) scrollTo(0, 0);
-  }, [screen, opened]);
+  }, [screen, application]);
   useEffect(() => {
     if (screen === "letter" || screen === "room") setSaid((now) => (screen === "room" ? null : now));
   }, [screen]);
+
+  const open = (sample: string) => {
+    cover();
+    void openLetter(sample);
+  };
+  const fillIn = (next: OwnCase) => {
+    setSaid(null);
+    closeRequest();
+    setOwn(next);
+    setFillsIn(true);
+  };
 
   return (
     <SiteFrame
@@ -107,7 +122,9 @@ export function App() {
         />
       )}
       {request ? (
-        <RequestScreen request={request} onBack={closeRequest} onOpen={open} />
+        <RequestScreen request={request} onBack={closeRequest} onOpen={open} onCompany={(company) => fillIn({ ...own, company })} />
+      ) : fillsIn ? (
+        <CaseScreen own={own} onChange={setOwn} onOpen={open} onOther={() => openRequest("eu", "team")} />
       ) : writing && checked ? (
         <ReplyScreen report={checked} kind={writing} onBack={() => setReply(null)} />
       ) : journey.at === "letter" ? (
@@ -116,10 +133,8 @@ export function App() {
           agent={agent}
           said={said}
           onReply={setSaid}
-          onOwn={() => {
-            setSaid(null);
-            own();
-          }}
+          onOwn={() => fillIn(own)}
+          onChangeOwn={() => fillIn(caseOf(application, own))}
         />
       ) : journey.at === "send" ? (
         <SendScreen journey={journey} said={said} />

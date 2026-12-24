@@ -29,8 +29,9 @@ built one milestone at a time, and this page says only what already works.
 - When a company will not take part, the page writes the letter that asks it, for the EU, the US or elsewhere.
 - When the answer could change, or a person should look again, the page writes the letter back, with all forty answers
   and the fingerprint anyone can compare. You send it yourself.
-- **Your own case.** The page's engine takes a form you fill in yourself, sends it for a decision, and makes your own forty.
-  Its form on the page comes next. With an AI key, the agents already fill it in from what you say.
+- **Your own case.** Fill in either company's form yourself, or change a few of a sample's answers. The company's AI
+  decides, and you get your own letter and your own forty.
+  With an AI key, the agents can fill the form in from what you say.
 - You can ask a company to cheat in three ways, or to refuse, and watch the check catch it.
 - **A lender**, whose AI learned from 1,984 real mortgage decisions, and **a job agency**, whose AI learned from
   4,870 applications that researchers sent to real employers under different first names. Kenya is turned down. With each

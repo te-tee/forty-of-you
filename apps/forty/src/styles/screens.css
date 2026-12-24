@@ -1,6 +1,7 @@
 /* The visitor's site. Each part of the journey has a file. */
 @import "./desk.css";
 @import "./letter.css";
+@import "./case.css";
 @import "./room.css";
 @import "./proof.css";
 @import "./under.css";
