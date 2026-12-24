@@ -16,6 +16,12 @@ pub struct Company {
     pub name: String,
     /// The first letters of every letter's number, such as `QB`.
     pub mark: String,
+    /// Made up for a demo, so it decides about anyone and cheats when it is asked to.
+    #[serde(default)]
+    pub invented: bool,
+    /// How many times a day one letter may ask.
+    #[serde(rename = "questionsADay")]
+    pub questions_a_day: u32,
     fields: Vec<Field>,
     features: Vec<Feature>,
 }

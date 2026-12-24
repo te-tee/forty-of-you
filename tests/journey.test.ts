@@ -26,6 +26,7 @@ const realFetch = globalThis.fetch;
 vi.stubGlobal("fetch", (address: string, init?: RequestInit) => {
   const { hostname } = new URL(address);
   if (!hostname.endsWith(".test")) return realFetch(address, init);
+  if (hostname === "busy.test") return Promise.resolve(Response.json({ message: "This letter has asked too often." }, { status: 429 }));
   const seals = lists[hostname.replace(".test", "")];
   return seals ? Promise.resolve(Response.json({ seals })) : Promise.reject(new TypeError("No answer."));
 });
@@ -97,6 +98,12 @@ describe("when a site is down", () => {
   it("blames nobody when the company does not answer", async () => {
     const to = { company: { name: "Quillbrook Home Loans", origin: "http://localhost:4999" }, witnesses: WITNESSES };
     expect((await ask(letters["noor"]!, { to })).outcome).toBe("unreachable");
+  });
+
+  it("blames nobody when a letter has had all of its questions for a day", async () => {
+    const to = { company: { name: "Quillbrook Home Loans", origin: "https://busy.test" }, witnesses: WITNESSES };
+    const report = await ask(letters["noor"]!, { to });
+    expect(report).toMatchObject({ outcome: "unreachable", headline: "This letter has asked too often." });
   });
 
   it("asks nothing of the company when too few witnesses answer", async () => {

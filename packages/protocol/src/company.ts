@@ -14,6 +14,13 @@ export interface Company {
   mark: string;
   /** What a letter is about, after "my": "loan application". */
   application: string;
+  /**
+   * Set for a company made up for this demo. Only such a company decides about anyone who writes to
+   * its server, and cheats when it is asked to, so that people can watch the check catch it.
+   */
+  invented?: true;
+  /** How many times a day one letter may ask. Every answer says a little about the AI. */
+  questionsADay: number;
   /** Whether it decides about credit. Some countries have rules of their own for that. */
   credit: boolean;
   /** What someone asked for, as the letter says it. `{amount}` stands for their answer to that question. */

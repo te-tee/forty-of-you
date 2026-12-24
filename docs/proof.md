@@ -79,7 +79,7 @@ the [company's public file](../packages/protocol/src/companies/quillbrook.json),
 - That a person followed the AI's answer. The letter is the company's own word for that.
 - Anything about large AIs such as chatbots. This works for small scoring models today.
 - Anything at all, if the company will not take part. That refusal is what the visitor then sees.
-- The answers do leak a little: whoever asks often enough learns how the AI behaves. A real company would
-  limit how often one letter may ask.
+- The answers do leak a little: whoever asks often enough learns how the AI behaves. So each letter may ask 12 times a day.
+  [How a company joins](join.md) says what that limit does and does not stop.
 
 We wrote the circuit ourselves and nobody independent has reviewed it. Do not use it for real decisions yet.

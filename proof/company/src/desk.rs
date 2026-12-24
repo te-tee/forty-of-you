@@ -9,6 +9,7 @@ use rand_core::UnwrapErr;
 use serde::{Deserialize, Serialize};
 
 use crate::form::{Company, Form};
+use crate::limit::Limit;
 use crate::letter::{Answer, Letter, Pen, SignedLetter};
 
 const LONGEST_NAME: usize = 60;
@@ -113,6 +114,8 @@ pub enum Refusal {
     NotOurLetter,
     /// The company chose not to answer.
     Refused,
+    /// This letter has had all of its questions for a day.
+    AskedOften(u32),
     /// Something went wrong here.
     Broken,
 }
@@ -122,6 +125,7 @@ impl Refusal {
         match self {
             Refusal::Unclear(_) => 400,
             Refusal::NotOurLetter | Refusal::Refused => 403,
+            Refusal::AskedOften(_) => 429,
             Refusal::Broken => 500,
         }
     }
@@ -131,6 +135,7 @@ impl Refusal {
             Refusal::Unclear(_) => "unclear",
             Refusal::NotOurLetter => "not-our-letter",
             Refusal::Refused => "refused",
+            Refusal::AskedOften(_) => "asked-often",
             Refusal::Broken => "broken",
         }
     }
@@ -142,6 +147,9 @@ impl Refusal {
                 format!("{company} did not sign this letter, or no longer keeps the AI that wrote it.")
             }
             Refusal::Refused => format!("{company} does not answer this."),
+            Refusal::AskedOften(times) => {
+                format!("{company} answers each letter {times} times a day, and this one has asked that often.")
+            }
             Refusal::Broken => format!("{company} could not answer just now."),
         }
     }
@@ -152,6 +160,7 @@ pub struct Desk {
     ais: Vec<Ai>,
     pen: Pen,
     prover: Prover,
+    limit: Limit,
 }
 
 impl Desk {
@@ -164,7 +173,8 @@ impl Desk {
         if ais.is_empty() {
             return Err("the secret holds no AI".into());
         }
-        Ok(Self { company, ais, pen: Pen::new(&secret.signing_key)?, prover: Prover::new() })
+        let limit = Limit::new(company.questions_a_day);
+        Ok(Self { company, ais, pen: Pen::new(&secret.signing_key)?, prover: Prover::new(), limit })
     }
 
     pub fn name(&self) -> &str {
@@ -181,16 +191,23 @@ impl Desk {
         Public { company: self.company.name.clone(), letter_key: self.pen.public_key(), ais: ais.collect() }
     }
 
-    /// Answers one question, given as JSON.
+    /// Answers one question from anyone, given as JSON.
     pub fn answer(&self, question: &[u8]) -> Result<Reply, Refusal> {
         match serde_json::from_slice(question) {
-            Ok(Question::Decide { person, form, ai }) => self.decide(person, form, ai.as_deref()),
+            // A real company decides about people who applied to it, in its own systems.
+            Ok(Question::Decide { .. } | Question::Prove { rehearse: Some(_), .. }) if !self.company.invented => {
+                Err(Refusal::Unclear("Only a company made up for a demo does this."))
+            }
+            Ok(Question::Decide { person, form, ai }) => {
+                self.decide(&person, form, ai.as_deref()).map(|letter| Reply::Decided { letter })
+            }
             Ok(Question::Prove { letter, versions, rehearse }) => self.prove(&letter, versions, rehearse),
             Err(_) => Err(Refusal::Unclear("The question is not in the right form.")),
         }
     }
 
-    fn decide(&self, person: String, form: Form, ai: Option<&str>) -> Result<Reply, Refusal> {
+    /// Decides on an application and signs the letter. The newest AI decides, unless `ai` names another.
+    pub fn decide(&self, person: &str, form: Form, ai: Option<&str>) -> Result<SignedLetter, Refusal> {
         let person = person.trim();
         if person.is_empty() || person.chars().count() > LONGEST_NAME || person.chars().any(char::is_control) {
             return Err(Refusal::Unclear("The name is missing or too long."));
@@ -214,7 +231,7 @@ impl Desk {
             row: row.to_vec(),
             answer: if ai.model.answer(&row) { Answer::Yes } else { Answer::No },
         };
-        Ok(Reply::Decided { letter: self.pen.sign(&letter) })
+        Ok(self.pen.sign(&letter))
     }
 
     fn prove(
@@ -240,6 +257,9 @@ impl Desk {
             Some(Cheat::KinderAi) => model.constant = (model.constant + 512).min(4095),
             Some(Cheat::OtherPeople) => rows[1..].fill([128; FACTS]),
             Some(Cheat::TurnedAnswer) | None => {}
+        }
+        if !self.limit.allows(&letter.id, Instant::now()) {
+            return Err(Refusal::AskedOften(self.company.questions_a_day));
         }
 
         let start = Instant::now();

@@ -4,6 +4,8 @@
   "mark": "QB",
   "name": "Quillbrook Home Loans",
   "application": "loan application",
+  "invented": true,
+  "questionsADay": 12,
   "credit": true,
   "asked": "You asked for {amount} to buy a home for {price}.",
   "lines": [

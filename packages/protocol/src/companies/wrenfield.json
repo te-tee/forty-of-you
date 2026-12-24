@@ -4,6 +4,8 @@
   "mark": "WS",
   "name": "Wrenfield Staffing",
   "application": "job application",
+  "invented": true,
+  "questionsADay": 12,
   "credit": false,
   "asked": "You applied to us for a job: {job}, {industry}.",
   "lines": [

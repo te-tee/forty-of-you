@@ -78,6 +78,39 @@ fn a_company_answers_only_for_letters_it_signed() {
 }
 
 #[test]
+fn a_letter_may_ask_only_so_often() {
+    let few = COMPANIES[0].1.replace(r#""questionsADay": 12"#, r#""questionsADay": 1"#);
+    let desk = Desk::new(&few, SECRETS[0]).unwrap();
+    let form = examples("quillbrook").remove(0).0;
+    let letter = decide(&desk, &form);
+    let versions = vec![vec![0u16; FACTS]; ROWS - 1];
+    let prove = |letter: &Value| ask(&desk, json!({ "ask": "prove", "letter": letter, "versions": versions }));
+    // A question that was not well formed costs nothing.
+    assert!(ask(&desk, json!({ "ask": "prove", "letter": letter, "versions": [] })).is_err());
+    assert!(prove(&letter).is_ok());
+    assert_eq!(prove(&letter).unwrap_err(), Refusal::AskedOften(1));
+    assert!(prove(&decide(&desk, &form)).is_ok());
+}
+
+#[test]
+fn a_real_company_decides_for_nobody_who_just_writes_and_never_cheats() {
+    let real = COMPANIES[0].1.replace(r#""invented": true,"#, "");
+    let desk = Desk::new(&real, SECRETS[0]).unwrap();
+    let form = examples("quillbrook").remove(0).0;
+    let decide = json!({ "ask": "decide", "person": "Test Person", "form": form });
+    assert!(matches!(ask(&desk, decide), Err(Refusal::Unclear(_))));
+
+    // Its own systems decide, and then anyone with the letter can ask.
+    let letter = desk.decide("Test Person", form, None).unwrap();
+    let versions = vec![vec![0u16; FACTS]; ROWS - 1];
+    let prove = |rehearse: Option<&str>| {
+        ask(&desk, json!({ "ask": "prove", "letter": letter, "versions": versions, "rehearse": rehearse }))
+    };
+    assert!(prove(None).is_ok());
+    assert!(matches!(prove(Some("kinder-ai")), Err(Refusal::Unclear(_))));
+}
+
+#[test]
 fn turns_away_what_is_not_a_question() {
     let (desk, examples) = desks().next().unwrap();
     let form = &examples[0].0;

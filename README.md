@@ -35,7 +35,8 @@ built one milestone at a time, and this page says only what already works.
 - **A lender**, whose AI learned from 1,984 real mortgage decisions, and **a job agency**, whose AI learned from
   4,870 applications that researchers sent to real employers under different first names. Kenya is turned down. With each
   of the 18 white names of that study and nothing else changed, the answer is a yes.
-- A company joins with one public file, one secret and one line of code.
+- A company joins with one public file, one secret and one line of code, and each letter may ask it 12 times a day.
+  [How a company joins](docs/join.md) says what it costs and what it gives away.
 - Each AI answers for 81 versions of an application and proves every answer. The proof takes about a second to make and 0.2 seconds to check in Chrome.
   [The AIs and the proof](docs/proof.md) has the figures and the limits.
 

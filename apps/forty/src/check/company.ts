@@ -5,6 +5,8 @@ export type Rehearsal = "kinder-ai" | "turned-answer" | "other-people" | "refuse
 
 /** The company said no to the question, in its own words. */
 export class Refused extends Error {}
+/** This letter has had all of its questions for a day. That says nothing about the AI either. */
+export class AskedOften extends Error {}
 /** The company did not answer. That says nothing about its AI. */
 export class Unreachable extends Error {}
 
@@ -29,7 +31,9 @@ export async function post<T>(origin: string, question: object): Promise<Asked<T
   } catch {
     throw new Unreachable("The company did not answer.");
   }
-  if (response.status === 403) throw new Refused((JSON.parse(text) as { message: string }).message);
+  const said = () => (JSON.parse(text) as { message: string }).message;
+  if (response.status === 403) throw new Refused(said());
+  if (response.status === 429) throw new AskedOften(said());
   if (!response.ok) throw new Unreachable("The company could not answer.");
   return { answer: JSON.parse(text) as T, sentBytes: bytes(body), receivedBytes: bytes(text) };
 }

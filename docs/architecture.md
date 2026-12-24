@@ -91,6 +91,8 @@ whose secrets are public.
 - The visitor's key goes only to the AI provider they choose. The organisers' check confirms it.
 - A strict security policy on every page: no outside scripts, no inline scripts, Trusted Types on.
 - Only `/bridge/` can be framed, because other agent sites load it to read what a site shares.
+- A company answers only letters it signed, and each of them a few times a day. Only the made-up companies decide about
+  anyone who writes, and cheat when they are asked to.
 - Sites share only reads with other agents, and only what their public page already shows.
 
 The headers live in [`scripts/hosting.mjs`](../scripts/hosting.mjs). The local server sends the same ones.

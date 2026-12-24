@@ -20,6 +20,7 @@ import {
   type SignedLetter,
 } from "@forty/protocol";
 import {
+  AskedOften,
   post,
   Refused,
   Unreachable,
@@ -163,6 +164,7 @@ export async function askCompany(options: {
     if (problem instanceof Refused) {
       return { outcome: "refused", letter, steps, headline: `${company} would not answer.` };
     }
+    if (problem instanceof AskedOften) return { outcome: "unreachable", letter, steps, headline: problem.message };
     if (!(problem instanceof Unreachable)) throw problem;
     return {
       outcome: "unreachable",

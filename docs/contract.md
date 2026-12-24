@@ -62,7 +62,8 @@ A person who asks for less motion gets every step as a still picture, and nothin
 
 - `caught`: a check failed, such as the company answering with a kinder AI. No forty are shown.
 - `refused`: the company would not answer. The request letter is the way on.
-- `unreachable`: a site is down. Say that this shows nothing about the AI.
+- `unreachable`: a site is down, or this letter has had its 12 questions for the day, and then the headline says that. Say
+  that this shows nothing about the AI.
 
 ## Two companies
 
