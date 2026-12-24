@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "forty_of_you",
+      "front_man": "guide",
+      "aliases": [
+        "forty_of_you",
+        "guide"
+      ],
+      "url": "forty_of_you"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

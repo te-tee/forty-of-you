@@ -1,0 +1,1 @@
+import{n,t}from"../assets/actions-lPFIY-9a.js";function e(e){e.register(n(t))}export{e as registerActions};

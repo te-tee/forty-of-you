@@ -1,0 +1,1 @@
+import{n,t}from"../assets/actions-X8mHtsT6.js";function e(e){e.register(n(t))}export{e as registerActions};

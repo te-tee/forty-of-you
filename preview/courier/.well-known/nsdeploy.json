@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "dockside_seals",
+      "front_man": "keeper",
+      "aliases": [
+        "dockside_seals",
+        "keeper"
+      ],
+      "url": "dockside_seals"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

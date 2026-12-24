@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "dockside_seals"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

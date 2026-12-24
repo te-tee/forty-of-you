@@ -1,0 +1,74 @@
+{
+  "brand": "The Dockside Courier",
+  "networks": [
+    {
+      "name": "dockside_seals",
+      "front_man": "keeper",
+      "hocon": "./dockside_seals.network.json",
+      "description": "Ask The Dockside Courier which sealed fingerprints it holds, and since when.",
+      "tags": [
+        "forty-of-you"
+      ],
+      "sample_queries": [
+        "Which fingerprints do you hold, and since when?",
+        "What does a witness do?",
+        "Do you know what is inside the AI?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls no partner sites."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "dockside_seals",
+    "front_man": "keeper",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1f1f1f"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "dockside_seals",
+        "front_man": "keeper",
+        "aliases": [
+          "dockside_seals",
+          "keeper"
+        ],
+        "url": "dockside_seals"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "list_seals"
+    ]
+  }
+}

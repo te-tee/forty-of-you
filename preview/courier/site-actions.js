@@ -1,0 +1,1 @@
+import{t}from"./assets/actions-xNc_03nM.js";function e(e){e.register(t)}export{e as registerActions};

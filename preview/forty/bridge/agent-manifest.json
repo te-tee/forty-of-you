@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "forty_of_you"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

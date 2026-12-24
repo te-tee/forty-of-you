@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "borrowers_table_seals",
+      "front_man": "keeper",
+      "aliases": [
+        "borrowers_table_seals",
+        "keeper"
+      ],
+      "url": "borrowers_table_seals"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

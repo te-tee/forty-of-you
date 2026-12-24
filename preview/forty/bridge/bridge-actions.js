@@ -1,0 +1,1 @@
+import{i as e,r,s as n}from"../assets/actions-DaQloGIY.js";function t(t){t.register(n(e)),t.register(n(r))}export{t as registerActions};

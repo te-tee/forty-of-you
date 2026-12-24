@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "borrowers_table_seals"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}
