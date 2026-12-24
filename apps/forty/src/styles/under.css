@@ -1,0 +1,94 @@
+/* Under every screen: how it works, who takes part, and the guide */
+.under {
+  padding: clamp(56px, 7vw, 104px) var(--gutter) clamp(56px, 6vw, 88px);
+  background: var(--page);
+  color: var(--ink);
+  scroll-margin-top: 0;
+}
+.how {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(28px, 4vw, 64px);
+  margin-top: 40px;
+}
+.how h3 {
+  margin-top: 22px;
+}
+.how p {
+  margin-top: 6px;
+  color: var(--soft);
+  max-width: 24em;
+}
+.how-picture {
+  height: 116px;
+  display: flex;
+  align-items: flex-end;
+}
+.how-picture .weave {
+  width: 110px;
+  height: 110px;
+}
+.how-chain .figure {
+  width: 56px;
+  flex: none;
+}
+.how-chain .figure-no path {
+  fill: var(--paper);
+}
+.how-check svg {
+  width: 110px;
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.how-check circle {
+  fill: var(--tint);
+  stroke: none;
+}
+.both-sides {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(28px, 4vw, 64px);
+  margin-top: clamp(48px, 6vw, 80px);
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+.both-sides li {
+  margin-top: 10px;
+  color: var(--soft);
+  line-height: 1.45;
+}
+.both-sides a {
+  font-weight: 500;
+}
+.under .agent {
+  margin-top: clamp(48px, 6vw, 80px);
+}
+.under .agent:not([data-beside]) {
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+.under .agent[data-beside] {
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .how,
+  .both-sides {
+    grid-template-columns: 1fr;
+    gap: 34px;
+  }
+  .how-picture {
+    height: 92px;
+  }
+  .how-picture .weave,
+  .how-check svg {
+    width: 86px;
+    height: 86px;
+  }
+  .how-chain .figure {
+    width: 48px;
+  }
+}

@@ -18,8 +18,16 @@ import { SAMPLES, type Sample } from "./samples.ts";
 export type Journey =
   | { at: "letter"; sample: Sample; letter: Letter | null; problem: string | null }
   | { at: "send"; sample: Sample; letter: Letter; sets: Record<SetId, DraftSet> }
-  | { at: "asking"; sample: Sample; letter: Letter; sets: Record<SetId, DraftSet>; steps: CheckStep[] }
-  | { at: "result"; sample: Sample; letter: Letter; report: Report; worry: Worry; rehearsed: Rehearsal | null };
+  | ({ at: "asking"; sample: Sample; letter: Letter; sets: Record<SetId, DraftSet>; steps: CheckStep[] } & Asked)
+  | ({ at: "result"; sample: Sample; letter: Letter; report: Report; worry: Worry } & Asked);
+
+interface Asked {
+  /** Counts how often a company was asked, so that the page knows a new answer from the last one. */
+  asked: number;
+  /** Straight after another answer, so the page need not tell the whole story again. */
+  again: boolean;
+  rehearsed: Rehearsal | null;
+}
 
 export const PARTIES: Parties = {
   lender: { name: ABOUT.lender.name, origin: ABOUT.lender.page },
@@ -63,19 +71,31 @@ export function prepare(worry: Worry = NO_WORRY): void {
   go({ at: "send", sample, letter, sets: draftVersions(letter.form, letter.answer, worry) });
 }
 
+/** Puts the versions away again. Nothing was sent. */
+export function backToLetter(): void {
+  if (journey.at === "asking") return;
+  const { sample, letter } = journey;
+  go({ at: "letter", sample, letter, problem: null });
+}
+
+let asked = 0;
+
 /** Sends the versions and checks what comes back. Only ever called by the visitor's own press. */
 export async function send(rehearse: Rehearsal | null = null): Promise<void> {
+  const again = journey.at === "result";
   if (journey.at === "result") prepare(journey.worry);
   if (journey.at !== "send") return;
   const { sample, letter, sets } = journey;
   checker ??= new ProofChecker();
-  go({ at: "asking", sample, letter, sets, steps: [] });
+  asked += 1;
+  const question = { asked, again, rehearsed: rehearse };
+  go({ at: "asking", sample, letter, sets, steps: [], ...question });
   const report = await askCompany({
     letter,
     sets,
     parties: PARTIES,
     checker,
-    onStep: (steps) => go({ at: "asking", sample, letter, sets, steps }),
+    onStep: (steps) => go({ at: "asking", sample, letter, sets, steps, ...question }),
     ...(rehearse && { rehearse }),
   }).catch((): Report => {
     // Our own checker failing is not the company's doing, so it must not look like it.
@@ -83,5 +103,5 @@ export async function send(rehearse: Rehearsal | null = null): Promise<void> {
     const headline = "The check could not run in this browser. This says nothing about the AI.";
     return { outcome: "unreachable", letter, steps: [], headline };
   });
-  go({ at: "result", sample, letter, report, worry: sets.who.worry, rehearsed: rehearse });
+  go({ at: "result", sample, letter, report, worry: sets.who.worry, ...question });
 }
