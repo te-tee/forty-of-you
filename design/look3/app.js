@@ -76,7 +76,7 @@ let weaveOnPaper; const paperLook = () => ({ weave: weaveOnPaper ||= weave(SEAL,
 function lay() {
   if (desk.hidden || S.view === 'own') return; const W = root.clientWidth, dpr = Math.min(2, devicePixelRatio || 1);
   line.style.marginTop = '0px'; const phone = small(), under = S.view === 'ask' && !phone ? 58 : 26, free = innerHeight - $('.foot').offsetHeight - line.getBoundingClientRect().top - scrollY;
-  let w = phone ? 56 : clamp((free + 10 - under) / 1.46, 56, 82); F.n = Math.ceil(W / w) + 1; F.w = w; F.top = 46; const h = w * 1.46 + F.top + under;
+  let w = phone ? 56 : clamp((free - 6 - under) / 1.46, 46, 82); F.n = Math.ceil(W / w) + 1; F.w = w; F.top = 46; const h = w * 1.46 + F.top + under;
   line.style.marginTop = phone ? '-22px' : `${Math.max(-(F.top + 30), free - h)}px`; fz.width = W * dpr; fz.height = h * dpr; fz.style.height = h + 'px'; fx.setTransform(dpr, 0, 0, dpr, 0, 0);
   F.x = (W - F.n * w) / 2; F.y = F.top + w * 1.46; F.anchor = clamp(Math.round((sheets.getBoundingClientRect().left + 220 - F.x) / w), 0, F.n - 1); F.look = paperLook();
   $('#ten').innerHTML = S.view === 'ask' && !phone ? Array.from({ length: F.n }, (_, i) => [F.x + (i + .5) * w, i]).slice(Math.floor((F.n - 10) / 2)).slice(0, 10).map(([x], i) => `<li style="left:${x}px;top:${F.y + 10}px">${ten()[i % 10]}</li>`).join('') : ''; stir();
@@ -86,7 +86,7 @@ function wonder(i = F.step++) {
   if (desk.hidden || S.view !== 'letter') return; const own = Object.keys(L().rows), list = wonders.filter(w => S.who === 'sam' ? w[0] !== 'sex' && w[0] !== 'origin' && w[0] !== 'work' : own.length), [key, text] = list[i % list.length];
   const W = root.clientWidth, spots = Array.from({ length: F.n }, (_, c) => c).filter(c => { const x = F.x + (c + .5) * F.w; return x > 100 && x < W - 100; }), c = spots[[2, 5, 3, 6, 1, 4][i % 6] % spots.length];
   whatif.classList.add('off'); F.up = c; F.upAt = now(); stir();
-  timers.push(setTimeout(() => { whatif.textContent = text; whatif.style.left = F.x + (c + .5) * F.w + 'px'; whatif.style.top = F.y - F.w * 1.46 - 12 + 'px'; whatif.classList.remove('off'); mark([key]); }, still.matches ? 0 : 280));
+  timers.push(setTimeout(() => { whatif.textContent = S.who === 'robin' ? text.replace('a woman', 'a man') : text; whatif.style.left = F.x + (c + .5) * F.w + 'px'; whatif.style.top = F.y - F.w * 1.46 - 12 + 'px'; whatif.classList.remove('off'); mark([key]); }, still.matches ? 0 : 280));
 }
 const mark = keys => sheets.querySelectorAll('#letter dd span').forEach(s => s.classList.toggle('on', keys.includes(s.dataset.k)));
 const stir = () => { F.raf ||= requestAnimationFrame(paint); };
