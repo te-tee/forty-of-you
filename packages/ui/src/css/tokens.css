@@ -1,0 +1,43 @@
+/* Quiet neutrals and one colour. On Forty of You, green always means yes, or the thing to press. */
+:root {
+  color-scheme: light;
+
+  --page: #f3f6f4;
+  --floor: #c7d5cd;
+  --paper: #ffffff;
+  --ink: #0f1a18;
+  --soft: #566360;
+  --line: #dbe1df;
+
+  --green: #0f6a53;
+  --green-deep: #0b503f;
+  --tint: #d3ecdf;
+
+  --room: #0f1a18;
+  --room-light: #22322d;
+  --room-soft: #a9b7b2;
+  --room-line: rgb(255 255 255 / 0.14);
+  --yes: #2fbf8a;
+  --yes-text: #7fe3bd;
+
+  /* The product speaks in one voice, and a company's letter in another. */
+  --you: "Instrument Sans", system-ui, sans-serif;
+  --them: "Public Sans", Arial, sans-serif;
+
+  --gutter: max(clamp(20px, 4.6vw, 72px), calc((100vw - 1320px) / 2));
+  --header: 72px;
+  --lift: 0 1px 1px rgb(15 26 24 / 0.05), 0 4px 8px rgb(15 26 24 / 0.05), 0 18px 40px -8px rgb(15 26 24 / 0.14);
+  --settle: cubic-bezier(0.2, 0.85, 0.2, 1);
+}
+
+/* A site can bring its own colour. */
+.site {
+  --accent: var(--green);
+  --accent-deep: color-mix(in srgb, var(--accent) 82%, black);
+}
+
+@media (max-width: 900px) {
+  :root {
+    --header: 60px;
+  }
+}

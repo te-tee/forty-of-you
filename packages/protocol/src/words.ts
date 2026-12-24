@@ -48,6 +48,9 @@ const FIELDS: { [Id in keyof Form]: [group: Fact["group"], label: string, say: (
   selfEmployed: ["stand-in", "Self-employed", yesNo],
 };
 
+/** Every fact on the form, without anyone's answers. */
+export const FORM_FACTS = (Object.keys(FIELDS) as (keyof Form)[]).map((id) => ({ id, group: FIELDS[id][0], label: FIELDS[id][1] }));
+
 export const labelOf = (id: keyof Form): string => FIELDS[id][1];
 
 export function valueOf<Id extends keyof Form>(form: Form, id: Id): string {

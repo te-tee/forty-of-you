@@ -3,6 +3,7 @@ export * from "./form.ts";
 export { encode } from "./recipe.ts";
 export {
   draftVersions,
+  inWords,
   MOST_WORRIES,
   NO_WORRY,
   SHORT,
@@ -15,5 +16,5 @@ export {
 } from "./versions.ts";
 export { fromBase64Url, readLetter, signedBy } from "./letter.ts";
 export { readSeals, type Seal } from "./seals.ts";
-export { resultOf } from "./result.ts";
-export { factsOf } from "./words.ts";
+export { mostTelling, resultOf } from "./result.ts";
+export { dollars, factsOf, FORM_FACTS, neighbourhoodName, originWord, workName } from "./words.ts";

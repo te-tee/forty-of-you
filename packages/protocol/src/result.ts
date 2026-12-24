@@ -34,13 +34,16 @@ function answerAsk(versions: Version[], drafts: Draft[]): string | null {
   return `If ${wished.say}, the answer would ${wished.different ? "have been" : "still have been"} a ${wished.answer}.`;
 }
 
+/** The version that says the most: one change by itself was enough. What someone is comes before how they live. */
+export function mostTelling(versions: Version[]): Version | undefined {
+  const alone = versions.filter(({ different, changes }) => different && changes.length === 1);
+  const about = (fact: string) => alone.find(({ changes }) => changes[0]!.fact === fact);
+  return about("origin") ?? about("sex") ?? about("age") ?? alone[0];
+}
+
 function sayWho(changed: Version[], yours: Answer): Pick<FortyResult, "headline" | "detail"> {
   if (!changed.length) return { headline: "Who you are changed nothing.", detail: null };
-  // One change by itself says the most. What someone is comes before how they live.
-  const alone = ["origin", "sex", "age"]
-    .map((fact) => changed.find(({ changes }) => changes.length === 1 && changes[0]!.fact === fact))
-    .concat(changed.find(({ changes }) => changes.length === 1))
-    .find((version) => version !== undefined);
+  const alone = mostTelling(changed);
   const other = yours === "no" ? "a yes" : "a no";
   return {
     headline: `${changed.length} of the 40 got a different answer.`,

@@ -1,0 +1,29 @@
+/* Both fonts are under the SIL Open Font License, beside them in packages/ui/fonts. */
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("../../fonts/instrument-sans-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0100-02FF, U+1E00-1EFF, U+20A0-20AB, U+20AD-20CF;
+}
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("../../fonts/instrument-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122, U+2190-2193;
+}
+@font-face {
+  font-family: "Public Sans";
+  src: url("../../fonts/public-sans-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0100-02FF, U+1E00-1EFF, U+20A0-20AB, U+20AD-20CF;
+}
+@font-face {
+  font-family: "Public Sans";
+  src: url("../../fonts/public-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122, U+2190-2193;
+}

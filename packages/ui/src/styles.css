@@ -1,68 +1,7 @@
-/* Plain starting styles. The design work replaces this file. */
-:root {
-  --ink: #1b1d22;
-  --muted: #5c6270;
-  --paper: #fbfaf7;
-  --line: #dcd8cd;
-  --accent: #2b4a8b;
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
-  color: var(--ink);
-  background: var(--paper);
-}
-* { box-sizing: border-box; }
-body { margin: 0; }
-main, .site-header, .site-footer { max-width: 60rem; margin-inline: auto; padding: 1.25rem; }
-.site-header { display: flex; gap: 1rem; align-items: baseline; border-bottom: 1px solid var(--line); }
-.site-name { font-weight: 700; color: inherit; text-decoration: none; }
-.site-kind, .site-footer, .agent-note, .agent-status { color: var(--muted); font-size: 0.9rem; }
-h1 { font-size: clamp(1.9rem, 5vw, 3.2rem); line-height: 1.1; max-width: 22ch; }
-a { color: var(--accent); }
-
-#agent-app {
-  --ns-font: inherit;
-  --ns-bg: #fff;
-  --ns-fg: var(--ink);
-  --ns-primary: var(--accent);
-  --ns-accent: var(--accent);
-  --ns-border: var(--line);
-  --ns-panelbg: #fff;
-  --ns-msgbg: #f4f2ec;
-  --ns-muted: var(--muted);
-}
-.agent { margin-top: 3rem; border-top: 1px solid var(--line); }
-.agent-columns { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: 1rem; margin-top: 1rem; }
-#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 34rem; }
-#agent-app .ns-chat { background: var(--ns-bg); }
-#agent-app .ns-header { flex-wrap: wrap; }
-#agent-app .ns-consent { background: #fffbeb; }
-#agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
-#agent-app .ns-msg { overflow-wrap: break-word; }
-#agent-app .ns-consent-actions { flex-wrap: wrap; }
-.agent-dialog { max-width: 32rem; border: 1px solid var(--line); border-radius: 0.75rem; padding: 1.5rem; }
-.agent-dialog dt { color: var(--muted); font-size: 0.9rem; }
-.agent-dialog dd { margin: 0 0 0.5rem; }
-.agent-dialog pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-.agent-dialog-buttons { display: flex; gap: 0.5rem; margin-top: 1rem; }
-.letters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block: 1rem; }
-button { font: inherit; padding: 0.6rem 1rem; border: 1px solid var(--line); border-radius: 0.5rem; background: #fff; color: inherit; cursor: pointer; }
-.letters button { text-align: left; }
-.letters small { display: block; color: var(--muted); }
-button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.main-button { background: var(--accent); color: #fff; font-weight: 600; margin-block: 1rem; }
-.main-button:disabled { opacity: 0.5; cursor: default; }
-.worry label { display: block; font-weight: 600; margin-top: 1.5rem; }
-.worry-line { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-.worry input { flex: 1 1 14rem; min-width: 0; font: inherit; padding: 0.6rem; border: 1px solid var(--line); border-radius: 0.5rem; }
-.request-text { white-space: pre-wrap; font: inherit; background: #fff; border: 1px solid var(--line); padding: 1.5rem; }
-.letter { background: #fff; border: 1px solid var(--line); padding: 1.5rem; }
-.letter-answer { font-size: 1.6rem; font-weight: 600; }
-.letter dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.5rem 1.5rem; }
-.letter dt { color: var(--muted); font-size: 0.85rem; }
-.letter dd { margin: 0; }
-.versions { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.4rem; }
-.versions li { background: #fff; border: 1px solid var(--line); padding: 0.5rem; }
-.versions [data-different="true"] { border: 2px solid var(--accent); }
-.versions strong { display: block; }
-code { overflow-wrap: anywhere; }
-@media (max-width: 45rem) { .agent-columns { grid-template-columns: 1fr; } }
+/* What all five sites share. Each part stands in a file of its own. */
+@import "./css/fonts.css";
+@import "./css/tokens.css";
+@import "./css/base.css";
+@import "./css/site.css";
+@import "./css/paper.css";
+@import "./css/agent.css";
