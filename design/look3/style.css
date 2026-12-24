@@ -196,3 +196,5 @@ fieldset{border:0;margin:0;padding:0}.seg{display:inline-flex;gap:3px;padding:4p
 @media (max-width:900px){#front .key .cap{display:block;top:calc(100% + 5px);max-width:none;font-size:13px;white-space:nowrap}.cap b{display:inline}#youcap{display:block;font-size:13px;margin-top:-6px}#youcap small{display:none}.desk.sheet{padding-top:12px}}
 .desk.own .line{display:none}.desk.own{align-content:center;padding-bottom:56px}
 @media (max-width:900px){.desk.sheet .line{order:3;margin-top:-14px!important}.desk.sheet .sheets{margin-bottom:0}}
+
+#ten li{width:80px;font-size:13px}

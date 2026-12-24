@@ -77,8 +77,8 @@ function person(ctx, f, look) {
   // thickness of the sheet
   ctx.save(); ctx.translate(.9 / Math.max(.3, wide), 1.1); outline(ctx, f.arms); ctx.fillStyle = mix(back ? look.yesEdge : look.edge, look.room, f.fade); ctx.fill(); ctx.restore();
   outline(ctx, f.arms);
-  const base = back ? look.yes : look.paper, lit = f.side ? (back ? look.yesShade : look.shade) : base;
-  const g = ctx.createLinearGradient(-50, 0, 50, 0); g.addColorStop(0, mix(f.side ? lit : mix(base, lit, 0), look.room, f.fade)); g.addColorStop(1, mix(f.side ? mix(lit, base, .55) : mix(base, back ? look.yesShade : look.shade, .5), look.room, f.fade));
+  const white = f.tint ? mix(look.paper, look.tint, f.tint) : look.paper, shade = f.tint ? mix(look.shade, look.tintShade, f.tint) : look.shade, base = back ? look.yes : white, lit = f.side ? (back ? look.yesShade : shade) : base;
+  const g = ctx.createLinearGradient(-50, 0, 50, 0); g.addColorStop(0, mix(f.side ? lit : mix(base, lit, 0), look.room, f.fade)); g.addColorStop(1, mix(f.side ? mix(lit, base, .55) : mix(base, back ? look.yesShade : shade, .5), look.room, f.fade));
   ctx.fillStyle = g; ctx.fill();
   if (f.print || (back && f.fade < .2)) {
     ctx.save(); ctx.clip();
@@ -157,9 +157,9 @@ export function draw(ctx, t, { from, stage, answers, look, since = -1, calm = 0,
   person(ctx, you, look);
 }
 /** A chain standing along the foot of a light page. anchor: the figure that stays put when it folds up. */
-export function frieze(ctx, { n, w, x, y, open, lifts = [], look, anchor = 0, won = () => 0 }) {
+export function frieze(ctx, { n, w, x, y, open, tints = [], look, anchor = 0, won = () => 0 }) {
   const before = open.slice(0, anchor).reduce((a, b) => a + b, 0); let at = x + (anchor - before) * w; const list = [];
-  for (let c = 0; c < n; c++) { list.push({ x: at + open[c] * w / 2, y, w, open: open[c], side: c % 2, turn: ease(won(c)), arms: back(clamp(won(c) * 1.4 - .4)), lift: (lifts[c] || 0) + Math.sin(clamp(won(c)) * Math.PI) * w * .12, fade: 0, state: '' }); at += open[c] * w; }
+  for (let c = 0; c < n; c++) { list.push({ x: at + open[c] * w / 2, y, w, open: open[c], side: c % 2, turn: ease(won(c)), arms: back(clamp(won(c) * 1.4 - .4)), tint: tints[c] || 0, lift: Math.sin(clamp(won(c)) * Math.PI) * w * .12, fade: 0, state: '' }); at += open[c] * w; }
   for (const f of list) if (f.open > .02) ground(ctx, f, look);
   for (const f of list) if (f.open > .02) person(ctx, f, look);
 }

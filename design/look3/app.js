@@ -72,29 +72,29 @@ const tick = () => { raf ||= requestAnimationFrame(frame); };
 
 /* ---------- the chain along the first page ---------- */
 const F = { t0: 0, up: -1, upAt: 0, at: 0, raf: 0, n: 0, w: 0, shut: 0, lifts: [], step: 0 };
-let weaveOnPaper; const paperLook = () => ({ weave: weaveOnPaper ||= weave(SEAL, '#a9dcc6'), paper: '#ffffff', shade: "#e6edea", edge: '#93a39c', room: '#ffffff', yes: css('--green'), yesShade: css('--green-deep'), yesEdge: '#083d30', shadow: 'rgba(18,48,40,.9)', cast: .34, ink: '#000' });
+let weaveOnPaper; const paperLook = () => ({ weave: weaveOnPaper ||= weave(SEAL, '#a9dcc6'), tint: '#a9dcc6', tintShade: '#93cdb4', paper: '#ffffff', shade: '#e6edea', edge: '#93a39c', room: '#ffffff', yes: css('--green'), yesShade: css('--green-deep'), yesEdge: '#083d30', shadow: 'rgba(18,48,40,.9)', cast: .34, ink: '#000' });
 function lay() {
   if (desk.hidden || S.view === 'own') return; const W = root.clientWidth, dpr = Math.min(2, devicePixelRatio || 1);
   line.style.marginTop = '0px'; const phone = small(), under = S.view === 'ask' && !phone ? 58 : 26, free = innerHeight - $('.foot').offsetHeight - line.getBoundingClientRect().top - scrollY;
-  let w = phone ? 78 : clamp((free + 30 - under) / 1.46, 84, 126); F.n = Math.ceil(W / w) + 1; F.w = w; F.top = 46; const h = w * 1.46 + F.top + under;
+  let w = phone ? 56 : clamp((free + 10 - under) / 1.46, 56, 82); F.n = Math.ceil(W / w) + 1; F.w = w; F.top = 46; const h = w * 1.46 + F.top + under;
   line.style.marginTop = phone ? '-22px' : `${Math.max(-(F.top + 30), free - h)}px`; fz.width = W * dpr; fz.height = h * dpr; fz.style.height = h + 'px'; fx.setTransform(dpr, 0, 0, dpr, 0, 0);
   F.x = (W - F.n * w) / 2; F.y = F.top + w * 1.46; F.anchor = clamp(Math.round((sheets.getBoundingClientRect().left + 220 - F.x) / w), 0, F.n - 1); F.look = paperLook();
-  $('#ten').innerHTML = S.view === 'ask' && !phone ? Array.from({ length: F.n }, (_, i) => [F.x + (i + .5) * w, i]).filter(([x]) => x > 50 && x < W - 50).slice(0, 10).map(([x], i) => `<li style="left:${x}px;top:${F.y + 10}px">${ten()[i % 10]}</li>`).join('') : ''; stir();
+  $('#ten').innerHTML = S.view === 'ask' && !phone ? Array.from({ length: F.n }, (_, i) => [F.x + (i + .5) * w, i]).slice(Math.floor((F.n - 10) / 2)).slice(0, 10).map(([x], i) => `<li style="left:${x}px;top:${F.y + 10}px">${ten()[i % 10]}</li>`).join('') : ''; stir();
 }
 const ten = () => who()[S.wonder ? { sex: 1, origin: 2, home: 3, work: 3 }[S.wonder] || 0 : 0].items.map(x => x.v);
 function wonder(i = F.step++) {
   if (desk.hidden || S.view !== 'letter') return; const own = Object.keys(L().rows), list = wonders.filter(w => S.who === 'sam' ? w[0] !== 'sex' && w[0] !== 'origin' && w[0] !== 'work' : own.length), [key, text] = list[i % list.length];
   const W = root.clientWidth, spots = Array.from({ length: F.n }, (_, c) => c).filter(c => { const x = F.x + (c + .5) * F.w; return x > 100 && x < W - 100; }), c = spots[[2, 5, 3, 6, 1, 4][i % 6] % spots.length];
   whatif.classList.add('off'); F.up = c; F.upAt = now(); stir();
-  timers.push(setTimeout(() => { whatif.textContent = text; whatif.style.left = F.x + (c + .5) * F.w + 'px'; whatif.style.top = F.y - F.w * 1.46 - F.w * .1 - 13 + 'px'; whatif.classList.remove('off'); mark([key]); }, still.matches ? 0 : 280));
+  timers.push(setTimeout(() => { whatif.textContent = text; whatif.style.left = F.x + (c + .5) * F.w + 'px'; whatif.style.top = F.y - F.w * 1.46 - 12 + 'px'; whatif.classList.remove('off'); mark([key]); }, still.matches ? 0 : 280));
 }
 const mark = keys => sheets.querySelectorAll('#letter dd span').forEach(s => s.classList.toggle('on', keys.includes(s.dataset.k)));
 const stir = () => { F.raf ||= requestAnimationFrame(paint); };
 function paint() {
   F.raf = 0; if (desk.hidden || !F.look) return; const n = now(), W = root.clientWidth; let busy = false;
   const open = Array.from({ length: F.n }, (_, c) => { const far = Math.abs(c - F.anchor); if (still.matches) return 1; if (F.shut) { const v = clamp((n - F.shut - (F.n - far) * .012) / .34); busy ||= v < 1; return 1 - ease(v); } const v = clamp((n - F.t0 - .1 - far * .06) / .7); busy ||= v < 1; return back(v); });
-  for (let c = 0; c < F.n; c++) { const goal = c === F.up && !F.shut ? F.w * .1 : 0, was = F.lifts[c] || 0; F.lifts[c] = still.matches ? goal : was + (goal - was) * .14; if (Math.abs(F.lifts[c] - goal) > .2) busy = true; else F.lifts[c] = goal; }
-  fx.clearRect(0, 0, 9999, 999); frieze(fx, { n: F.n, w: F.w, x: F.x, y: F.y, open, lifts: F.lifts, look: F.look, anchor: F.anchor, won: c => { if (!F.won || c < 2) return 0; if (still.matches) return 1; const v = clamp((n - F.t0 - 1.1 - c * .05) / .6); busy ||= v < 1; return v; } }); if (busy) stir();
+  for (let c = 0; c < F.n; c++) { const goal = c === F.up && !F.shut ? 1 : 0, was = F.lifts[c] || 0; F.lifts[c] = still.matches ? goal : was + (goal - was) * .14; if (Math.abs(F.lifts[c] - goal) > .01) busy = true; else F.lifts[c] = goal; }
+  fx.clearRect(0, 0, 9999, 999); frieze(fx, { n: F.n, w: F.w, x: F.x, y: F.y, open, tints: F.lifts, look: F.look, anchor: F.anchor, won: c => { if (!F.won || c < 2) return 0; if (still.matches) return 1; const v = clamp((n - F.t0 - 1.1 - c * .05) / .6); busy ||= v < 1; return v; } }); if (busy) stir();
 }
 setInterval(() => { if (!still.matches && !document.hidden && !hold) wonder(); }, 3600); let hold = false;
 
