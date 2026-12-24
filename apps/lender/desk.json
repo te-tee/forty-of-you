@@ -1,0 +1,52 @@
+{
+  "site": "lender",
+  "company": "quillbrook",
+  "name": "Quillbrook Home Loans",
+  "short": "Quillbrook",
+  "kind": "An invented lender",
+  "network": "quillbrook_desk",
+  "color": "#23395d",
+  "invented": "Quillbrook is an invented lender. It lends no money and holds no real customers.",
+  "ai": "A small scoring model that reads an application form and answers yes or no.",
+  "reads": "The AI in use, Quillbrook Two, reads the loan and the money: the amount, the price of the home, income, debts, savings and how bills were paid. The earlier one, Quillbrook One, read everything on the form, such as sex, origin, age, family and neighbourhood.",
+  "hidden": "The numbers inside the AI are never published. A sealed fingerprint of them is held by three other sites.",
+  "checking": "Take your decision letter to Forty of You. It asks this AI what it would have answered if things had been different, and checks the proof.",
+  "cannot": "This site cannot show the AI's numbers, lend real money or change a decision.",
+  "title": "We let you check our AI.",
+  "ais": [
+    {
+      "name": "Quillbrook Two",
+      "reads": [
+        "ask",
+        "money"
+      ]
+    },
+    {
+      "name": "Quillbrook One",
+      "reads": [
+        "ask",
+        "money",
+        "who",
+        "stand-in"
+      ]
+    }
+  ],
+  "readsLead": "Quillbrook Two, the one we use now, reads the loan and the money. Quillbrook One, the one before, read everything on the form.",
+  "again": {
+    "title": "Why we changed it",
+    "lead": "Both learned from 1,984 real mortgage decisions made in Boston in 1990. We asked each one again about the Black applicants it refused, with only their origin changed to White.",
+    "each": 1,
+    "report": {
+      "Quillbrook One": [
+        "whole-form",
+        "black_applicants_refused",
+        "of_those_a_yes_with_only_origin_changed_to_white"
+      ],
+      "Quillbrook Two": [
+        "money-only",
+        "black_applicants_refused",
+        "of_those_a_yes_with_only_origin_changed_to_white"
+      ]
+    }
+  }
+}

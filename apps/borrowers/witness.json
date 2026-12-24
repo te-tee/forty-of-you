@@ -1,0 +1,7 @@
+{
+  "site": "borrowers",
+  "name": "Borrowers' Table",
+  "network": "borrowers_table_seals",
+  "kind": "A borrowers' group",
+  "color": "#7a3b69"
+}

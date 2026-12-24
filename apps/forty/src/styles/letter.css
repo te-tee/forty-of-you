@@ -1,0 +1,223 @@
+/* The company's voice */
+.letter {
+  position: relative;
+  width: 100%;
+  padding: clamp(24px, 2.4vw, 34px) clamp(24px, 2.8vw, 40px) 14px;
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--lift);
+  font: 400 14px/1.5 var(--them);
+}
+.letter header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 12px;
+  margin-bottom: 18px;
+  font-size: 12.5px;
+  color: var(--soft);
+}
+.letter header b {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.letter p + p {
+  margin-top: 10px;
+}
+.letter .letter-answer {
+  margin: 14px 0 12px;
+  font-size: clamp(30px, 2.9vw, 38px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.letter dl {
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.letter dl div {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+}
+.letter dt,
+.letter dd {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.letter dt {
+  color: var(--soft);
+}
+.letter dd {
+  font-weight: 500;
+}
+.letter details dl {
+  margin: 0 0 14px;
+}
+.letter details dl div {
+  grid-template-columns: 1.3fr 1fr;
+}
+.letter summary {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--soft);
+}
+.letter-coming {
+  min-height: 470px;
+  color: var(--soft);
+}
+.letter-coming .side-button {
+  margin-top: 14px;
+}
+.letter-other {
+  margin: 4px 0 0 2px;
+}
+
+/* A line that the page points to */
+.pointed {
+  margin-left: -6px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: linear-gradient(var(--tint), var(--tint)) 0 50% / 0 100% no-repeat;
+  transition: background-size 0.5s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+p .pointed {
+  margin: 0 -3px;
+  padding: 2px 3px;
+}
+.pointed[data-on="true"] {
+  background-size: 100% 100%;
+}
+
+.letter-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 0 6px;
+}
+.letter-tabs button {
+  margin-top: 4px;
+  min-height: 40px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 9px 9px 0 0;
+  background: rgb(255 255 255 / 0.46);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--soft);
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.letter-tabs button:hover {
+  background: rgb(255 255 255 / 0.8);
+  color: var(--ink);
+}
+.letter-tabs [aria-pressed="true"] {
+  margin-top: 0;
+  min-height: 44px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 -6px 14px -8px rgb(15 26 24 / 0.16);
+}
+
+/* The visitor's voice */
+.letter-reply {
+  padding: 38px 42px 26px;
+  font: 400 16px/1.55 var(--you);
+}
+.letter-reply p + p {
+  margin-top: 13px;
+}
+.letter-reply pre {
+  margin: 0;
+  font: 400 15px/1.5 var(--you);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.letter-law {
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--soft);
+}
+.strip {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  margin: 24px -4px 0;
+}
+.strip small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--soft);
+  white-space: nowrap;
+  text-align: center;
+  translate: -50% 0;
+  margin-left: 50%;
+  width: max-content;
+  min-height: 1.2em;
+}
+/* The words under the first and the last stay on the sheet. */
+.strip span:first-child small {
+  translate: none;
+  margin-left: 0;
+}
+.strip span:last-child small {
+  translate: none;
+  margin-left: auto;
+  float: right;
+}
+.letter-proof {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--soft);
+}
+.letter-proof .weave {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+.letter-proof p {
+  overflow-wrap: anywhere;
+}
+.only-on-paper {
+  display: none;
+}
+
+@media (max-height: 820px) and (min-width: 901px) {
+  .letter:not(.letter-reply) {
+    font-size: 13.5px;
+    padding-top: 22px;
+  }
+  .letter header {
+    margin-bottom: 12px;
+  }
+  .letter dt,
+  .letter dd {
+    padding: 4px 0;
+  }
+  .letter-coming {
+    min-height: 420px;
+  }
+}
+@media (max-width: 900px) {
+  .letter dl div {
+    grid-template-columns: 84px 1fr;
+  }
+  .letter-tabs button {
+    padding: 0 9.5px;
+    white-space: nowrap;
+  }
+  .letter-reply {
+    padding: 28px 24px 22px;
+  }
+}

@@ -1,0 +1,204 @@
+/* The visitor's own form, on the company's paper. */
+.desk-case {
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
+  align-items: start;
+}
+.desk-case .desk-sheets {
+  width: min(100%, 620px);
+  margin-bottom: 44px;
+}
+.desk-case .desk-words {
+  padding-top: clamp(16px, 9vh, 90px);
+}
+.case-note {
+  margin-top: 24px;
+  max-width: 34em;
+  font-size: 15px;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.case-form {
+  padding-bottom: 24px;
+}
+.case-form .main-button {
+  width: 100%;
+  margin-top: 14px;
+  font-family: var(--you);
+}
+.asks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  gap: 16px 18px;
+  margin-top: 16px;
+}
+.case-form details {
+  margin-top: 8px;
+}
+.case-form details .asks {
+  margin: 2px 0 20px;
+}
+
+/* One question */
+.ask > label,
+.ask > legend {
+  display: block;
+  padding: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.ask-hint,
+.ask-problem {
+  display: block;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--soft);
+}
+.ask-problem {
+  position: relative;
+  margin-top: 2px;
+  padding-left: 20px;
+  font-weight: 500;
+  color: var(--wrong);
+}
+.ask-problem::before {
+  content: "!";
+  position: absolute;
+  left: 0;
+  top: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--wrong);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+}
+.ask-line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-top: 6px;
+  border-radius: 6px;
+  background: var(--page);
+  box-shadow: inset 0 0 0 1px #7d8b86;
+}
+.ask-line:has([aria-invalid]) {
+  box-shadow: inset 0 0 0 2px var(--wrong);
+}
+.ask-line:focus-within {
+  outline: 2px solid var(--green);
+  outline-offset: 1px;
+}
+.ask-line input,
+.ask-line select {
+  flex: 1;
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 0;
+  outline: 0;
+  background: none;
+  /* Smaller than this, a phone zooms in on it. */
+  font: 500 16px/1 var(--them);
+  font-variant-numeric: tabular-nums;
+}
+.ask-line i {
+  font-style: normal;
+  color: var(--soft);
+}
+.ask-line i:first-child {
+  margin-right: -8px;
+  padding-left: 12px;
+}
+.ask-line i:last-child {
+  padding-right: 12px;
+}
+.ask-line select {
+  appearance: none;
+  padding-right: 34px;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.ask-pick::after {
+  content: "";
+  position: absolute;
+  right: 15px;
+  top: 17px;
+  width: 7px;
+  height: 7px;
+  border: solid var(--soft);
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+  pointer-events: none;
+}
+.ask-side {
+  display: flex;
+  gap: 2px;
+  margin-top: 6px;
+  padding: 3px;
+  border-radius: 8px;
+  background: #e6ecea;
+}
+.ask-side label {
+  position: relative;
+  flex: 1;
+  cursor: pointer;
+}
+.ask-side input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.ask-side span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  border-radius: 6px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--soft);
+}
+.ask-side input:hover + span {
+  color: var(--ink);
+}
+.ask-side input:checked + span {
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow:
+    0 0 0 1.5px var(--green),
+    0 2px 5px rgb(15 26 24 / 0.12);
+}
+.ask-side input:focus-visible + span {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .desk-case {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Answers side by side and long hints need the whole width here. */
+  fieldset.ask,
+  .ask:has(.ask-hint) {
+    grid-column: 1 / -1;
+  }
+  .desk-case .desk-words {
+    padding-top: 0;
+  }
+}
+@media (forced-colors: active) {
+  .ask-line {
+    border: 1px solid;
+  }
+  .ask-side input:checked + span {
+    outline: 2px solid Highlight;
+  }
+}

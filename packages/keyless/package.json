@@ -1,0 +1,13 @@
+{
+  "name": "@forty/keyless",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Plays the agents with plain word matching, for visitors without an AI key.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@forty/protocol": "*"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "brand": "Forty of You",
+  "networks": [
+    {
+      "name": "forty_of_you",
+      "front_man": "guide",
+      "hocon": "./forty_of_you.network.json",
+      "description": "Shows what a company's AI would have answered if things had been different, and checks the proof in your browser.",
+      "tags": [
+        "forty-of-you"
+      ],
+      "sample_queries": [
+        "I think it was because of where I live.",
+        "What if I had asked for $280,000 and my brother signed too?",
+        "Since when has the library held the fingerprints?",
+        "Is this company fair?",
+        "Write a letter to a company that refuses. I live in the EU."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "@origin:lender@",
+    "@origin:agency@",
+    "@origin:library@",
+    "@origin:courier@",
+    "@origin:borrowers@"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the two companies and the three witnesses in allowed_peers, after the visitor agrees."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "forty_of_you",
+    "front_man": "guide",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0f6a53"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "forty_of_you",
+        "front_man": "guide",
+        "aliases": [
+          "forty_of_you",
+          "guide"
+        ],
+        "url": "forty_of_you"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "read_about",
+      "read_page",
+      "list_changeable_facts",
+      "choose_worry",
+      "ask_company",
+      "list_form_questions",
+      "apply",
+      "write_request"
+    ]
+  }
+}

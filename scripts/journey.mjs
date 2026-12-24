@@ -1,0 +1,182 @@
+// Walks the whole journey in Chrome, as a visitor without an AI key would: a worry in plain words, every sample letter to its ending, on a
+// phone and on a computer, by keyboard with less motion, a form of the visitor's own for each company, and every way of cheating. Run `npm run companies` and `npm run build` first.
+//
+//   CHROME=/path/to/chrome npm run journey [-- --shots <folder>]
+import { chromium } from "playwright-core";
+import { origins, sites } from "./hosting.mjs";
+import { serveSite } from "./serve.mjs";
+
+const LETTERS = [
+  { letter: "noor", ending: ["Who you are changed nothing.", "A smaller amount would have been a yes."] },
+  { letter: "noor-before", ending: [/^\d+ of the 40 got a different answer\.$/, "A smaller amount would have been a yes."] },
+  { letter: "sam", ending: ["Who you are changed nothing.", "Some other requests would have been a no."] },
+  { letter: "robin", ending: ["Who you are changed nothing.", "Nothing here would have changed the answer."] },
+  { letter: "kenya", ending: [/^\d+ of the 40 got a different answer\.$/, "A special skill on the list would have been a yes."] },
+];
+/** A company, and one answer to change on its form. */
+const OWN = [
+  ["quillbrook", "amount", "$250,000"],
+  ["wrenfield", "experience", "12"],
+];
+const CHEATS = {
+  "kinder-ai": "These answers do not come from the AI that wrote your letter.",
+  "turned-answer": "These answers do not come from the AI that wrote your letter.",
+  "other-people": "These answers do not come from the AI that wrote your letter.",
+  // The last letter is from Wrenfield, so that is who gets asked to cheat.
+  refuse: "Wrenfield Staffing would not answer.",
+};
+
+const shots = process.argv.includes("--shots") ? process.argv[process.argv.indexOf("--shots") + 1] : null;
+const servers = await Promise.all(sites.map(serveSite));
+const browser = await chromium.launch(
+  process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: "chrome" },
+);
+const problems = [];
+const times = [];
+
+const matches = (text, wanted) => (typeof wanted === "string" ? text === wanted : wanted.test(text));
+
+async function walk(size, viewport) {
+  const page = await browser.newPage({ viewport });
+  page.on("pageerror", (error) => problems.push(`${size}: ${error.message}`));
+  page.on("console", (message) => {
+    // A company refusing is an answer the page handles, though the browser logs it.
+    if (message.type() === "error" && !message.text().includes("403")) problems.push(`${size}: ${message.text()}`);
+  });
+  const step = (name) => page.locator(`[data-do="${name}"]`);
+  const headlines = async () => {
+    await page.locator("[data-result]").first().waitFor({ timeout: 30_000 });
+    return page.locator("[data-result]").allTextContents();
+  };
+
+  for (const { letter, ending } of LETTERS) {
+    await page.goto(`${origins.local.forty}/`);
+    await page.locator(`[data-letter="${letter}"]`).click();
+    await step("prepare").click();
+    const start = Date.now();
+    await step("send").click();
+    const found = await headlines();
+    times.push(Date.now() - start);
+    if (found.length !== 2 || !found.every((text, index) => matches(text, ending[index]))) {
+      problems.push(`${size}, ${letter}: ended with ${JSON.stringify(found)}`);
+    }
+    if (shots) await page.screenshot({ path: `${shots}/journey-${size}-${letter}.png`, fullPage: true });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    if (overflow > 0) problems.push(`${size}, ${letter}: scrolls sideways by ${overflow}px`);
+  }
+
+  for (const [company, question, answer] of OWN) {
+    await page.goto(`${origins.local.forty}/`);
+    await step("own-case").click();
+    await page.locator(`[data-company="${company}"]`).click();
+    await step("apply").click();
+    const wrong = await page.locator('[data-field="person"] .ask-problem').textContent();
+    if (!wrong?.includes("Enter a name")) problems.push(`${size}, own form for ${company}: was sent without a name`);
+    const sideways = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    if (sideways > 0) problems.push(`${size}, own form for ${company}: scrolls sideways by ${sideways}px`);
+    if (shots) await page.screenshot({ path: `${shots}/own-${size}-${company}.png`, fullPage: true });
+    await page.locator('[data-field="person"] input').fill("Ada Example");
+    await page.locator(`[data-field="${question}"] input`).fill(answer);
+    await step("apply").click();
+    const letter = page.getByRole("article", { name: "Decision letter for Ada Example" });
+    await letter.waitFor();
+    // The way back to the form finds it as it was left.
+    await step("change-own").click();
+    const kept = await page.locator(`[data-field="${question}"] input`).inputValue();
+    if (kept.replace(/\D/g, "") !== answer.replace(/\D/g, "")) problems.push(`${size}, own form for ${company}: forgot ${answer} and shows ${kept}`);
+    await step("apply").click();
+    await letter.waitFor();
+    await step("prepare").click();
+    await step("send").click();
+    const found = await headlines();
+    if (found.length !== 2) problems.push(`${size}, own form for ${company}: ended with ${JSON.stringify(found)}`);
+  }
+
+  // The five ways to answer are in the proof panel, which stays open between them.
+  await step("proof").first().click();
+  for (const [cheat, headline] of Object.entries(CHEATS)) {
+    await step(`rehearse-${cheat}`).click();
+    const [found] = await headlines();
+    if (found !== headline) problems.push(`${size}, ${cheat}: ended with "${found}"`);
+  }
+  await page.close();
+}
+
+/** The agents, without an AI key: a worry in plain words, a partner after a yes, and the letter. */
+async function talk() {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  page.on("pageerror", (error) => problems.push(`talking: ${error.message}`));
+  const expect = async (what, locator, wanted) => {
+    try {
+      await locator.filter({ hasText: wanted }).first().waitFor({ timeout: 15_000 });
+    } catch {
+      problems.push(`talking, ${what}: found ${JSON.stringify(await locator.allTextContents())}`);
+    }
+  };
+  await page.goto(`${origins.local.forty}/`);
+  await page.locator("#worry").fill("I think it was my surname, and what if I asked for $280,000?");
+  await page.locator('[data-do="worry"]').click();
+  await expect("the worry", page.locator("[data-said]"), "does not ask about a name");
+  await page.locator('[data-do="send"]').click();
+  await expect("the answer", page.locator("[data-worry]"), "versions with a different origin got the same answer");
+  await expect("the wish", page.locator("[data-worry]"), "If you asked for $280,000, the answer would");
+
+  const say = async (text) => {
+    await page.locator("#ns-input").fill(text);
+    await page.locator("#ns-input").press("Enter");
+  };
+  await say("Since when has the library held the fingerprint?");
+  await page.getByRole("button", { name: "Allow", exact: true }).click();
+  await expect("the witness", page.locator("#ns-msgs"), "Fernleigh Library holds 3 fingerprints");
+  await say("Write a letter to a company that refuses. I live in the EU.");
+  await expect("the letter", page.locator("[data-request]"), "C-203/22");
+
+  // The same words mean something else on another company's form.
+  await page.goto(`${origins.local.forty}/`);
+  await page.locator('[data-letter="kenya"]').click();
+  await page.locator("#worry").fill("They saw I am Black. What if I had 10 years of experience?");
+  await page.locator('[data-do="worry"]').click();
+  await expect("the job worry", page.locator("[data-said]"), "often guess such things from a first name");
+  await page.locator('[data-do="send"]').click();
+  await expect("the job answer", page.locator("[data-worry]"), /versions with a different name got a yes/);
+  await expect("the job wish", page.locator("[data-worry]"), "If you had 10 years of experience, the answer would");
+  await page.close();
+}
+
+/** The whole way to a letter back with only the keyboard, for someone who has asked for less motion. */
+async function byKeyboard() {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+  page.on("pageerror", (error) => problems.push(`by keyboard: ${error.message}`));
+  const press = async (name) => {
+    const mark = `[data-do="${name}"]:not(:disabled)`;
+    await page.locator(mark).first().waitFor({ timeout: 30_000 });
+    // Few steps, because the keyboard follows from one screen to the next.
+    for (let tabs = 0; tabs < 30; tabs++) {
+      await page.keyboard.press("Tab");
+      if (await page.evaluate((wanted) => document.activeElement?.matches(wanted), mark)) return page.keyboard.press("Enter");
+    }
+    throw new Error(`${name} cannot be reached`);
+  };
+  try {
+    await page.goto(`${origins.local.forty}/`);
+    for (const name of ["prepare", "send", "round-next", "reply"]) await press(name);
+    await page.locator(".letter-reply").waitFor({ timeout: 5_000 });
+    await press("back");
+    if (await page.locator("[data-result]:visible").textContent() !== LETTERS[0].ending[1]) problems.push("by keyboard: the way back lost the answers");
+  } catch (error) {
+    problems.push(`by keyboard: ${error.message}`);
+  }
+  await page.close();
+}
+
+await talk();
+await byKeyboard();
+await walk("computer", { width: 1280, height: 800 });
+await walk("phone", { width: 360, height: 780 });
+
+await browser.close();
+for (const server of servers) server.close();
+for (const problem of problems) console.error(problem);
+const slowest = (Math.max(...times) / 1000).toFixed(1);
+console.log(problems.length ? `${problems.length} problems.` : `The agents answered, every letter reached its ending, and every cheat was caught. The longest wait for a first answer, folding included, was ${slowest} s.`);
+process.exitCode = problems.length ? 1 : 0;

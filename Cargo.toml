@@ -1,0 +1,28 @@
+[workspace]
+resolver = "3"
+members = ["proof/circuit", "proof/checker", "proof/company", "apps/lender", "apps/agency"]
+
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
+license = "Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+forty-circuit = { path = "proof/circuit", default-features = false }
+forty-company = { path = "proof/company" }
+getrandom = { version = "0.4", features = ["sys_rng"] }
+rand_core = "0.10"
+ff = "0.14"
+group = "0.14"
+halo2_gadgets = "0.6"
+halo2_poseidon = "0.2"
+halo2_proofs = { version = "0.4.2", default-features = false }
+pasta_curves = "0.6.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1

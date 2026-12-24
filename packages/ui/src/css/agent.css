@@ -1,0 +1,261 @@
+/* The site's assistant. The organisers' runtime fills the slots, and this dresses them. */
+.agent {
+  position: relative;
+}
+.agent-intro {
+  margin-top: 10px;
+  color: var(--soft);
+  max-width: 34em;
+}
+.agent-status,
+.agent-note {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--soft);
+  max-width: 46em;
+}
+.agent-note {
+  margin-top: 16px;
+}
+.agent-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 17rem;
+  gap: 16px;
+  margin: 18px 0 14px;
+}
+
+#agent-app {
+  --ns-font: var(--you);
+  --ns-bg: var(--paper);
+  --ns-fg: var(--ink);
+  --ns-primary: var(--accent);
+  --ns-accent: var(--accent);
+  --ns-border: var(--line);
+  --ns-panelbg: transparent;
+  --ns-msgbg: var(--page);
+  --ns-user-bg: var(--ink);
+  --ns-muted: var(--soft);
+  --ns-radius: 14px;
+  color: var(--ink);
+}
+#agent-app.ns-composed-app [data-ns-slot="chat"] {
+  height: 30rem;
+}
+#agent-app .ns-chat {
+  background: var(--paper);
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px var(--line), 0 14px 34px -20px rgb(15 26 24 / 0.24);
+}
+#agent-app .ns-header {
+  flex-wrap: wrap;
+  border: 0;
+  padding: 16px 0 0;
+}
+#agent-app .ns-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+#agent-app .ns-llmbadge {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--soft);
+  background: rgb(15 26 24 / 0.06);
+  border: 0;
+}
+#agent-app .ns-devtoggle {
+  min-height: 32px;
+  font-size: 13px;
+}
+#agent-app .ns-msgs {
+  padding: 18px;
+}
+#agent-app .ns-msg {
+  font-size: 16px;
+  line-height: 1.5;
+  padding: 11px 15px;
+  overflow-wrap: break-word;
+}
+#agent-app .ns-msg.user {
+  border-bottom-right-radius: 4px;
+}
+#agent-app .ns-msg.bot {
+  border-bottom-left-radius: 4px;
+}
+#agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status {
+  display: none;
+}
+#agent-app .ns-consent {
+  background: var(--paper);
+  border: 0;
+  box-shadow: 0 0 0 1px var(--line), 0 12px 30px -16px rgb(15 26 24 / 0.3);
+  max-width: 100%;
+  padding: 16px 18px;
+}
+#agent-app .ns-consent-title {
+  font-size: 16px;
+}
+#agent-app .ns-consent-sub,
+#agent-app .ns-consent-req {
+  font: 400 14px/1.45 var(--you);
+  color: var(--soft);
+}
+#agent-app .ns-consent-actions {
+  flex-wrap: wrap;
+}
+#agent-app .ns-consent-actions button,
+#agent-app .ns-inputbar button {
+  min-height: 44px;
+  font-size: 15px;
+  border-radius: 10px;
+}
+#agent-app .ns-consent-actions button.ghost {
+  color: var(--ink);
+  border: 1px solid rgb(15 26 24 / 0.34);
+}
+#agent-app .ns-inputbar input {
+  min-height: 44px;
+  font-size: 16px;
+  border-radius: 10px;
+  border-color: rgb(15 26 24 / 0.24);
+}
+#agent-app .ns-agents {
+  border: 0;
+  padding: 4px 0 0;
+}
+#agent-app .ns-agents h3 {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 14px;
+  color: var(--soft);
+}
+#agent-app .ns-anode {
+  border-radius: 12px;
+}
+#agent-app .ns-aname {
+  font-size: 14px;
+}
+#agent-app :is(.ns-arole, .ns-aaddr) {
+  font-size: 12.5px;
+}
+
+/* Beside the page, for talking and looking at the same time. */
+.agent[data-beside] {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 30;
+  width: min(100%, 460px);
+  margin: 0;
+  padding: 22px 24px 24px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: -30px 0 80px rgb(8 14 13 / 0.28);
+  animation: beside 0.45s var(--settle);
+}
+@keyframes beside {
+  from {
+    transform: translateX(60px);
+    opacity: 0;
+  }
+}
+.agent[data-beside] h2 {
+  font-size: 26px;
+}
+.agent[data-beside] .agent-intro {
+  font-size: 15px;
+}
+.agent[data-beside] .agent-columns {
+  grid-template-columns: minmax(0, 1fr);
+}
+.agent[data-beside] #agent-app.ns-composed-app [data-ns-slot="chat"] {
+  height: max(24rem, calc(100svh - 21rem));
+}
+.agent-close {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--soft);
+}
+.agent-close:hover {
+  background: var(--page);
+  color: var(--ink);
+}
+
+/* What the site itself asks before a step that cannot be taken back. */
+.agent-dialog {
+  width: min(calc(100% - 32px), 30rem);
+  padding: 26px 28px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 40px 100px -20px rgb(8 14 13 / 0.5);
+}
+.agent-dialog::backdrop {
+  background: rgb(8 14 13 / 0.55);
+}
+.agent-dialog h2 {
+  font-size: 26px;
+}
+.agent-dialog p {
+  margin-top: 8px;
+  color: var(--soft);
+}
+.agent-dialog dt {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--soft);
+}
+.agent-dialog summary {
+  margin-top: 8px;
+  font-size: 15px;
+  color: var(--soft);
+}
+.agent-dialog pre {
+  margin: 0;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--page);
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.agent-dialog-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+.agent-dialog-buttons button {
+  min-height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.agent-dialog-confirm {
+  background: var(--green);
+  color: #fff;
+}
+.agent-dialog-decline {
+  background: none;
+  box-shadow: inset 0 0 0 1px rgb(15 26 24 / 0.34);
+}
+
+@media (max-width: 900px) {
+  .agent-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #agent-app .ns-msg {
+    max-width: 92%;
+  }
+}

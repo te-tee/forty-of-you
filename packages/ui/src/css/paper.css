@@ -1,0 +1,98 @@
+.figure {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.figure path {
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}
+.figure-yes path {
+  fill: var(--green);
+}
+.figure-no path {
+  fill: #fff;
+  stroke: #7f8f89;
+}
+[data-tone="dark"] .figure-yes path {
+  fill: var(--yes);
+}
+[data-tone="dark"] .figure-no path {
+  fill: #e9efec;
+  stroke: none;
+}
+.weave {
+  display: block;
+  border-radius: 50%;
+}
+
+.frieze {
+  position: relative;
+  pointer-events: none;
+  z-index: 2;
+}
+.frieze canvas {
+  display: block;
+  width: 100%;
+}
+.frieze-says {
+  position: absolute;
+  z-index: 4;
+  translate: -50% -100%;
+  padding: 10px 14px;
+  border-radius: 9px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1;
+  white-space: nowrap;
+  animation: say 0.4s var(--settle);
+}
+.frieze-says::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 11px;
+  height: 11px;
+  margin-left: -5.5px;
+  background: inherit;
+  rotate: 45deg;
+  border-radius: 2px;
+}
+@keyframes say {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.frieze-captions li {
+  position: absolute;
+  translate: -50% 0;
+  font-size: 13px;
+  line-height: 1.25;
+  color: #3f4c48;
+  text-align: center;
+}
+@media (max-width: 900px) {
+  .frieze-captions {
+    display: none;
+  }
+}
+
+.crowd-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+@media (forced-colors: active) {
+  .frieze canvas,
+  .crowd-canvas,
+  .figure,
+  .weave {
+    forced-color-adjust: none;
+  }
+}

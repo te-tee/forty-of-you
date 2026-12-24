@@ -1,0 +1,46 @@
+name: check
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  sites:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: sites-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+      - run: npm ci
+      - run: npm run companies
+      - run: npm run check
+      - run: npm run pages
+      - run: npm run journey
+      - run: npm run conformance
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: proof-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+      - run: npm run proof:test
+      # The published checker must be what this source makes, byte for byte.
+      - run: npm run checker && git diff --exit-code packages/checker/checker.wasm

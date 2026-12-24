@@ -1,0 +1,1 @@
+import "@forty/desk/app";

@@ -1,0 +1,13 @@
+[package]
+name = "forty-checker"
+description = "The proof checker, as WebAssembly for the visitor's browser."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+forty-circuit.workspace = true

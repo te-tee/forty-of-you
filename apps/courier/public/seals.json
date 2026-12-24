@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "seals": [
+    {
+      "company": "Quillbrook Home Loans",
+      "ai": "Quillbrook One",
+      "fingerprint": "e6c0dcd3f646053dd816b142caded41e8657495bf7653b954bc46bf6c47fc83c",
+      "letterKey": "BGSYXam47HnU8-R1bmU5vsTts6b0UXPCrVPQBlEsV2RL8fPvVKKiDOfR943VZukJT9Ss6OLWkI5tKMLm-kLWfM0",
+      "lodgedAt": "2026-12-23T14:55:35Z"
+    },
+    {
+      "company": "Quillbrook Home Loans",
+      "ai": "Quillbrook Two",
+      "fingerprint": "abeea682c3d9aaf76995d557ed4fa8620a761372b662b147c7250d6c6b71b305",
+      "letterKey": "BGSYXam47HnU8-R1bmU5vsTts6b0UXPCrVPQBlEsV2RL8fPvVKKiDOfR943VZukJT9Ss6OLWkI5tKMLm-kLWfM0",
+      "lodgedAt": "2026-12-23T14:55:35Z"
+    },
+    {
+      "company": "Wrenfield Staffing",
+      "ai": "Wrenfield Ranker",
+      "fingerprint": "c2f9733c0c71ce331cdc4d4e71c248aea58dd3eb4581108a072810accf71f13c",
+      "letterKey": "BOOERVAu_F6ROLOoXCiWF936P9IOVkIQZaUXsQrUZjSGydWVFCLfGRsD56xGHsKwgBK9UpmE-dWz-WjkMW1-TIg",
+      "lodgedAt": "2026-12-24T07:33:38Z"
+    }
+  ]
+}

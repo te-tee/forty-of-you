@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/cognizant-ai-labs/agentic-web",
+  "commit": "6d14439f0e3c311e83b48ed84ba0fb6fae1d0fb4",
+  "parts": [
+    "LICENSE",
+    "conformance",
+    "skills/agentify-website/runtime",
+    "skills/agentify-website/scripts",
+    "skills/agentify-website/templates"
+  ]
+}
