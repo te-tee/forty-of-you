@@ -27,7 +27,8 @@
     "proof:test": "cargo test --release --locked",
     "hosting": "node scripts/hosting.mjs",
     "journey": "node scripts/journey.mjs",
-    "pages": "node scripts/pages.mjs"
+    "pages": "node scripts/pages.mjs",
+    "preview": "node scripts/preview.mjs"
   },
   "devDependencies": {
     "@types/node": "^22",

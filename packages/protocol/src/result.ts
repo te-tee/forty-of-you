@@ -14,11 +14,14 @@ export function resultOf(company: Company, drafted: DraftSet, yours: Answer, ans
   const shared = { set, versions, rows, different: changed.length };
   const outcome = changed.length ? ("changed" as const) : ("nothing-changed" as const);
   if (set === "who") {
-    const words = sayWho(company, changed, yours);
+    const words = sayWho(company, changed, yours, worry.facts.length > 0);
     return { ...shared, outcome, ...words, worry: answerWho(company, versions, worry.facts, yours), nearest: null };
   }
   const nearest = yours === "no" ? smallest(changed, drafts) : null;
-  return { ...shared, outcome, ...sayAsk(company, changed, nearest), worry: answerAsk(versions, drafts), nearest };
+  const words = sayAsk(company, changed, nearest);
+  // When their own wish is the smallest change that worked, the answer to it has said so already.
+  if (nearest && drafts[nearest.index]!.wished) words.detail = "No smaller change here would have been enough.";
+  return { ...shared, outcome, ...words, worry: answerAsk(versions, drafts), nearest };
 }
 
 function answerWho(company: Company, versions: Version[], facts: string[], yours: Answer): string | null {
@@ -49,14 +52,16 @@ export function mostTelling(company: Company, versions: Version[]): Version | nu
     .reduce<Version | null>((best, next) => (best && rank(best) >= rank(next) ? best : next), null);
 }
 
-function sayWho(company: Company, changed: Version[], yours: Answer): Pick<FortyResult, "headline" | "detail"> {
+function sayWho(company: Company, changed: Version[], yours: Answer, worried: boolean): Pick<FortyResult, "headline" | "detail"> {
   if (!changed.length) return { headline: "Who you are changed nothing.", detail: null };
+  const count = `${changed.length} of the 40 got a different answer.`;
   const alone = mostTelling(company, changed);
+  if (!alone) return { headline: count, detail: null };
+  // A worry has a count of its own, and two counts side by side read like a mistake.
+  const nothingElse = "Nothing else was changed in that one.";
   return {
-    headline: `${changed.length} of the 40 got a different answer.`,
-    detail: alone
-      ? `If ${alone.say} and nothing else were different, the answer would have been a ${yours === "no" ? "yes" : "no"}.`
-      : null,
+    headline: `If ${alone.say}, it would have been a ${yours === "no" ? "yes" : "no"}.`,
+    detail: worried ? nothingElse : `${nothingElse} In all, ${count}`,
   };
 }
 

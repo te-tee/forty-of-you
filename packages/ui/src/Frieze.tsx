@@ -17,7 +17,7 @@ export interface FriezeProps {
   onQuestion?(id: string | null): void;
   /** True while the visitor is busy, so that nobody interrupts. */
   quiet?: boolean;
-  /** Ten short texts under the ten figures in the middle. */
+  /** Ten short texts under the ten figures in the middle. Where the figures are small, only some of them fit. */
   captions?: string[];
   /** They turn to a yes, one after another. */
   cheering?: boolean;
@@ -30,6 +30,8 @@ const LARGEST = 82;
 const SMALLEST = 46;
 const ON_A_PHONE = 56;
 const EVERY = 3.6;
+/** A caption narrower than this breaks into a line for every word. */
+const CAPTION = 92;
 /** Places a question comes from, one after another, so that it wanders. */
 const WANDER = [2, 5, 3, 6, 1, 4];
 
@@ -202,6 +204,7 @@ export function Frieze({ questions, onQuestion, quiet, captions, cheering, finge
   }, [line, cheering, fingerprint, asking]);
 
   const middle = line && Math.floor((line.count - 10) / 2);
+  const every = line ? Math.ceil(CAPTION / line.width) : 1;
   return (
     <div className="frieze" ref={root} aria-hidden="true">
       <canvas ref={canvas} />
@@ -212,14 +215,17 @@ export function Frieze({ questions, onQuestion, quiet, captions, cheering, finge
       )}
       {line && middle !== null && middle >= 0 && captions && (
         <ol className="frieze-captions">
-          {captions.slice(0, 10).map((caption, index) => (
-            <li
-              key={index}
-              style={{ left: line.left + (middle + index + 0.5) * line.width, top: line.feet + 10, width: line.width - 4 }}
-            >
-              {caption}
-            </li>
-          ))}
+          {captions.slice(0, 10).map(
+            (caption, index) =>
+              index % every === 0 && (
+                <li
+                  key={index}
+                  style={{ left: line.left + (middle + index + 0.5) * line.width, top: line.feet + 10, width: every * line.width - 8 }}
+                >
+                  {caption}
+                </li>
+              ),
+          )}
         </ol>
       )}
     </div>

@@ -86,7 +86,7 @@ const answersSchema = (description: string) => ({
 export const chooseWorry: SiteAction = {
   name: "choose_worry",
   description:
-    "Put what the visitor is worried about first among the versions, and show them on the page. Give the fact ids for who they are, and exact values for what they would ask for instead. Nothing leaves the browser.",
+    "Put what the visitor is worried about first among the versions, and show them on the page. Give the fact ids for who they are, and exact values for what they would ask for instead. With neither, every fact gets its turn. Nothing leaves the browser.",
   effect: "write",
   inputSchema: {
     type: "object",
@@ -105,7 +105,6 @@ export const chooseWorry: SiteAction = {
     const journey = currentJourney();
     if (!journey.letter) return refuse("No letter is open yet. The visitor picks one on the page.");
     if (journey.at === "asking") return refuse("The company is being asked right now. Wait for the result.");
-    if (!facts.length && !instead.length) return refuse("Name at least one fact or one thing to ask for.");
     const company = openCompany();
     const known = (fields: { id: string }[], ids: string[]) => ids.find((id) => !fields.some((field) => field.id === id));
     const unknown = known(whoFields(company), facts) ?? known(askFields(company), instead.map(({ question }) => question));
@@ -113,20 +112,21 @@ export const chooseWorry: SiteAction = {
     const { form: wish, problems } = readAnswers(company, instead);
     if (problems.length) return refuse(problems.join(" "));
     const { form } = journey.letter;
-    if (!facts.length && Object.entries(wish).every(([id, value]) => form[id] === value)) {
+    if (!facts.length && instead.length && Object.entries(wish).every(([id, value]) => form[id] === value)) {
       return refuse("That is already on the form, so nothing would change.");
     }
     prepare({ facts, wish });
     const next = currentJourney();
     if (next.at !== "send") return refuse("The versions could not be made.");
     const { who, ask } = next.sets;
+    // The clearest three: the first ten that change only one thing, if there are any.
+    const alone = who.drafts.slice(0, 10).filter(({ changes }) => changes.length === 1);
     return {
       ok: true,
-      firstRows: [facts.length ? who : null, instead.length ? ask : null].flatMap((set) => {
-        const at = set ? Math.max(0, set.drafts.findIndex(({ wished }) => wished)) : 0;
-        const row = set?.rows[Math.floor(at / 10)];
-        return set && row ? [{ lead: row.lead, versions: set.drafts.slice(Math.floor(at / 10) * 10).slice(0, 3).map(({ title }) => title) }] : [];
-      }),
+      first: {
+        who: facts.length ? (alone.length ? alone : who.drafts).slice(0, 3).map(({ title }) => title) : [],
+        ask: ask.drafts.filter(({ wished }) => wished).map(({ title }) => title),
+      },
       next: "Nothing has been sent. The visitor can press the button on the page, or you can call website_ask_company.",
     };
   },

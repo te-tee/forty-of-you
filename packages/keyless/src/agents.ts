@@ -1,4 +1,4 @@
-import { companyCalled, fieldOf, listed, MOST_WORRIES, type Company } from "@forty/protocol";
+import { companyCalled, fieldOf, listed, MOST_WORRIES, type Company, type Form } from "@forty/protocol";
 import { resultOf, type Rules, type Turn } from "./model.ts";
 import { readWorry } from "./worry/index.ts";
 
@@ -13,11 +13,16 @@ interface OpenLetter {
   facts: { id: string; value: string }[];
 }
 
-const amountsOn = ({ facts }: OpenLetter) =>
-  Object.fromEntries(facts.filter(({ value }) => value.startsWith("$")).map(({ id, value }) => [id, Number(value.replace(/\D/g, ""))]));
-
-const examples = ({ fields }: Company) =>
-  fields.filter(({ first, group }) => first && group !== "money").slice(-3).map(({ short }) => `your ${short}`);
+/** What the letter says is on the form, as numbers, yes and no. */
+function formOn(company: Company, { facts }: OpenLetter): Form {
+  const form: Form = {};
+  for (const { id, value } of facts) {
+    const field = company.fields.find((one) => one.id === id);
+    if (field?.kind === "number") form[id] = Number(value.replace(/\D/g, ""));
+    if (field?.kind === "yes-no") form[id] = value === field.yes.label;
+  }
+  return form;
+}
 
 /** Why another fact comes first than the one they named. */
 function standIn(facts: string[], named: string[]): string {
@@ -27,6 +32,10 @@ function standIn(facts: string[], named: string[]): string {
   const guessed = named.some((name) => ["sex", "origin", "an accent", "a last name"].includes(name));
   return guessed && facts.includes("name") ? "But people often guess such things from a first name, so your name comes first." : "";
 }
+
+const UNCLEAR = "I could not tell which fact you mean.";
+/** True on the page and in the chat, so it reads right in both. */
+const SENDS = "The button on the page sends them.";
 
 /** Turns a worry into facts to change. */
 export const twinMaker: Rules = {
@@ -39,31 +48,46 @@ export const twinMaker: Rules = {
     const letter = page.value?.letter as OpenLetter | null | undefined;
     if (!letter) return { say: "No letter is open yet. Pick one on the page first, and tell me again." };
     const company = companyCalled(letter.company);
-    const { facts, wish, notOnTheForm } = readWorry(company.id, turn.request, amountsOn(letter));
+    const { facts, wish, notOnTheForm, leftAsItIs } = readWorry(company.id, turn.request, formOn(company, letter));
+    const clear = facts.length > 0 || Object.keys(wish).length > 0;
     const missing = notOnTheForm.length
       ? `${company.name} does not ask about ${listed(notOnTheForm, "or")}, so its AI never read that.`
+      : "";
+    const left = leftAsItIs.length
+      ? `${company.name.split(" ")[0]}’s AI did read your ${listed(leftAsItIs)}. This page leaves that as it is, and changes who you are and what you ask for.`
       : "";
 
     const chosen = resultOf(turn, "choose_worry");
     if (!chosen) {
-      if (!facts.length && !Object.keys(wish).length) {
-        return {
-          say:
-            missing ||
-            `I could not tell which fact you mean. Try naming one, such as ${listed(examples(company), "or")}.`,
-        };
-      }
+      // Someone who has only just opened a letter goes on either way. Nobody is pulled away from a result.
+      if (!clear && page.value?.at !== "letter") return { say: missing || left || UNCLEAR };
       const instead = Object.entries(wish).map(([question, value]) => ({ question, value: String(value) }));
       return { call: "choose_worry", with: { facts: facts.slice(0, MOST_WORRIES), instead } };
     }
     const problem = reason(chosen.value, "The versions could not be made.");
     if (problem) return { say: problem };
-    const rows = (chosen.value!.firstRows as { lead: string; versions: string[] }[]).map(
-      ({ lead, versions }) => `${lead}: ${versions.join("; ")}, and more.`,
-    );
-    const left = facts.slice(MOST_WORRIES).map((id) => fieldOf(company, id).short);
-    const later = left.length ? `Three facts at a time are easier to follow, so your ${listed(left)} can come next.` : "";
-    return { say: [missing, missing && standIn(facts, notOnTheForm), ...rows, later].filter(Boolean).join(" ") };
+    const { who = [], ask = [] } = chosen.value!.first as { who?: string[]; ask?: string[] };
+    const shorts = facts.map((id) => fieldOf(company, id).short);
+    const together = shorts.slice(0, MOST_WORRIES);
+    const rows = [
+      together.length === 1 && `The first ten change your ${together[0]}: ${who.join(", ")}, and more.`,
+      together.length > 1 && `The first ten change your ${listed(together)} together.`,
+      ask.length > 0 && `${together.length ? "Then comes" : "First comes"} what you wonder about: ${ask.join(", ")}.`,
+      !clear && `${missing || left ? "Each" : `${UNCLEAR} So each`} of them gets its turn.`,
+    ];
+    const later = shorts.slice(MOST_WORRIES);
+    return {
+      say: [
+        missing,
+        missing && standIn(facts, notOnTheForm),
+        left,
+        ...rows,
+        later.length > 0 && `Three facts at a time are easier to follow, so your ${listed(later)} can come next.`,
+        SENDS,
+      ]
+        .filter(Boolean)
+        .join(" "),
+    };
   },
 };
 
@@ -78,14 +102,13 @@ export const guide: Rules = {
     if (about(/\b(fingerprints?|seal(ed|s)?|witness(es)?|library|courier|borrowers)\b/)) return witness(turn, asked);
     if (about(/\b(quillbrook|wrenfield|lender|agency|company|its ai|the ai)\b.*\b(read|reads|real|invented|facts|know|hidden|work)\b|\bis the (lender|agency)\b/)) return deskOf(turn, asked);
     if (about(/\bmy own (case|form|application|details)\b/)) return { say: "Without an AI key I can't fill in a form from your words. Every question on it can be answered on the page." };
-    if (about(/\b(un)?fair\b|\bwhat (can|does|is) (this|you|it)\b|\bhow does (this|it) work\b|\bhelp\b/)) return describe(turn, about(/\b(un)?fair\b/));
+    if (about(/\b(un)?fair\b|\bwhat (can|does|is) (this|you|it)\b|\bhow does (this|it) work\b|\bhelp\b|^\s*(hello|hi|hey|thanks?)\b/)) return describe(turn, about(/\b(un)?fair\b/));
     if (about(/^\s*(yes|ok(ay)?|go( ahead)?|do it|send( it)?|ask (them|it|the (lender|agency|company)|quillbrook|wrenfield)|check it|show me)\b/)) return ask(turn);
     if (about(/\b(result|what happened|what does (this|that) mean|explain)\b/)) return explain(turn);
 
     const made = resultOf(turn, "twin_maker");
     if (!made) return { call: "twin_maker", with: { request: turn.request } };
-    const sets = made.text.includes(", and more.");
-    return { say: sets ? `${made.text} Nothing has been sent yet. Press the button on the page, or say "go ahead".` : made.text };
+    return { say: made.text };
   },
 };
 

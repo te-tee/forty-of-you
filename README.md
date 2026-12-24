@@ -36,7 +36,8 @@ built one milestone at a time, and this page says only what already works.
   five checks in your browser. On the live sites the answers are in and checked after about 2.7 seconds, and the
   animation shows them after about 7.5. Five letters show five different endings.
 - You can say what worries you in your own words, such as "I think it was my surname". The agents put the versions
-  that answer it first, and say what the company's form never asked.
+  that answer it first, and say what the company's form never asked. Words they cannot place lead on too, with every
+  fact taking its turn.
 - **No AI key is needed.** Without one, plain rules in the page play the agents on the same agent network. With your
   own key, a real model does.
 - When a company will not take part, the page writes the letter that asks it, for the EU, the US or elsewhere.
@@ -76,6 +77,7 @@ npm run check         # types, tests and all six builds
 npm run proof:test    # the circuit and the companies' server, and every way we know to cheat
 npm run conformance   # the organisers' own check, in Chrome, on every site
 npm run journey       # every letter to its ending, and every cheat caught, on phone, computer and by keyboard
+                      # also what people type in a hurry, such as "bad credit"
 npm run pages         # every page on phone and computer: no errors, no sideways scroll
 ```
 

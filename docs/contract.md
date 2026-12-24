@@ -52,7 +52,7 @@ it on, and `apps/forty/src/screens/` draws every step and ending, one file for e
 | The paper people | `packages/ui/src/paper/` | Shapes, folding and cutting, drawn on a canvas. `Crowd` plays the way from the letter to the forty, and `Frieze` is the chain along the foot of a page |
 | A fingerprint | `Weave` in `packages/ui` | The pattern of an AI, made from its fingerprint alone. The same AI has the same pattern on all six sites |
 | The proof | `screens/ProofPanel.tsx` | Two halves of one figure that fit, or don't. The five ways to answer (`rehearse-…`) are here |
-| The worry | `screens/WorryBox.tsx` | One line for plain words, and three ready worries. What the guide answers appears in `[data-said]`, and stays there when the page moves on to the versions |
+| The worry | `screens/WorryBox.tsx` | One line for plain words, and three ready worries. What the guide answers appears in `[data-said]`, and stays there when the page moves on to the versions. Words it cannot place, and a worry about something the page leaves as it is ("my income"), move on too, with every fact taking its turn |
 | The answer to a worry | `FortyResult.worry` | Such as "All 10 versions with a different origin got the same answer as you." It stands right under the headline |
 | Your own letter | `screens/RequestScreen.tsx`, `requestLetter.ts` | The letter to a company that will not answer or has not joined, for three places |
 
@@ -127,7 +127,8 @@ Each of these has its screen. The first one is the one an honest demo shows most
 | Set | Outcome | Headline |
 | --- | --- | --- |
 | who | `nothing-changed` | Who you are changed nothing. |
-| who | `changed` | 25 of the 40 got a different answer. `detail`: If you were White and nothing else were different, the answer would have been a yes. |
+| who | `changed`, by one change alone | If you were White, it would have been a yes. `detail`: Nothing else was changed in that one. In all, 23 of the 40 got a different answer. |
+| who | `changed`, only by several together | 4 of the 40 got a different answer. |
 | ask | `changed`, letter says no | A smaller amount would have been a yes. |
 | ask | `nothing-changed` | Nothing here would have changed the answer. |
 | ask | `changed`, letter says yes | Some other requests would have been a no. |
