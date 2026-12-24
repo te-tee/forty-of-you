@@ -143,6 +143,28 @@ async function talk() {
   await page.close();
 }
 
+/** On a slow connection someone can ask before the agents are there. Their words are kept, or they hear that nobody came. */
+async function askEarly() {
+  const cases = [
+    ["late", async (route) => { await new Promise((resolve) => setTimeout(resolve, 3_000)); await route.continue(); }, "does not ask about a name"],
+    ["missing", (route) => route.abort(), "The guide could not answer just now."],
+  ];
+  await Promise.all(cases.map(async ([agents, handle, wanted]) => {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    page.on("pageerror", (error) => problems.push(`agents ${agents}: ${error.message}`));
+    await page.route("**/runtime/index.js", handle);
+    try {
+      await page.goto(`${origins.local.forty}/`);
+      await page.locator("#worry").fill("I think it was my surname");
+      await page.locator('[data-do="worry"]').click();
+      await page.locator("[data-said]").filter({ hasText: wanted }).waitFor({ timeout: 25_000 });
+    } catch {
+      problems.push(`agents ${agents}: found ${JSON.stringify(await page.locator("[data-said]").allTextContents())}`);
+    }
+    await page.close();
+  }));
+}
+
 /** The whole way to a letter back with only the keyboard, for someone who has asked for less motion. */
 async function byKeyboard() {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
@@ -170,6 +192,7 @@ async function byKeyboard() {
 }
 
 await talk();
+await askEarly();
 await byKeyboard();
 await walk("computer", { width: 1280, height: 800 });
 await walk("phone", { width: 360, height: 780 });
