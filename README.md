@@ -2,6 +2,8 @@
 
 **See exactly what this AI would have answered if things had been different.**
 
+**Try it: [forty-of-you.vercel.app](https://forty-of-you.vercel.app).** It needs no account and no AI key.
+
 A company's AI turns you down. You bring its decision letter here, and forty versions of you appear:
 first with a different sex, age, origin, neighbourhood or first name, then asking for something else. Each one
 shows the answer the company's own AI gives, and your browser checks the proof. The company never
@@ -17,11 +19,22 @@ built one milestone at a time, and this page says only what already works.
 
 ## What works now
 
-- Six separate sites, each with its own agents: the visitor's page, two invented companies and three witnesses.
+- Six separate sites, each with its own agents. All six are live, and everyone on them is invented:
+
+  | Site | What it is |
+  |---|---|
+  | [Forty of You](https://forty-of-you.vercel.app) | The visitor's page. Start here. |
+  | [Quillbrook Home Loans](https://quillbrook-home-loans.vercel.app) | A lender, with an AI that decides |
+  | [Wrenfield Staffing](https://wrenfield-staffing.vercel.app) | A job agency, with an AI that decides |
+  | [Fernleigh Library](https://fernleigh-library.vercel.app) | A witness: it keeps the fingerprints of the companies' AIs |
+  | [The Dockside Courier](https://dockside-courier.vercel.app) | A witness |
+  | [Borrowers' Table](https://borrowers-table.vercel.app) | A witness |
+
 - Each one passes the organisers' full check in Chrome, apart from the one request to a real AI model,
   which needs a key.
 - The journey from a signed decision letter to forty answers for who you are and forty for what you ask for, with
-  five checks in your browser. It takes about 1.5 seconds on our test computer. Five letters show five different endings.
+  five checks in your browser. On the live sites the answers are in and checked after about 2.7 seconds, and the
+  animation shows them after about 7.5. Five letters show five different endings.
 - You can say what worries you in your own words, such as "I think it was my surname". The agents put the versions
   that answer it first, and say what the company's form never asked.
 - **No AI key is needed.** Without one, plain rules in the page play the agents on the same agent network. With your
@@ -38,7 +51,8 @@ built one milestone at a time, and this page says only what already works.
   of the 18 white names of that study and nothing else changed, the answer is a yes.
 - A company joins with one public file, one secret and one line of code, and each letter may ask it 12 times a day.
   [How a company joins](docs/join.md) says what it costs and what it gives away.
-- Each AI answers for 81 versions of an application and proves every answer. The proof takes about a second to make and 0.2 seconds to check in Chrome.
+- Each AI answers for 81 versions of an application and proves every answer. The proof takes about 2.3 seconds to make
+  on the live servers, about one on our test computer, and 0.2 seconds to check in Chrome.
   [The AIs and the proof](docs/proof.md) has the figures and the limits.
 
 ## Run it
