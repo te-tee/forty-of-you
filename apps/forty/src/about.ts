@@ -13,8 +13,8 @@ export const ABOUT = {
   ],
   /** The companies that have joined. `id` finds their public file with `companyWithId`. */
   companies: [
-    { id: "quillbrook", name: "Quillbrook Home Loans", page: origins.lender, invented: true },
-    { id: "wrenfield", name: "Wrenfield Staffing", page: origins.agency, invented: true },
+    { id: "quillbrook", name: "Quillbrook Home Loans", page: origins.lender, kind: "a lender", invented: true },
+    { id: "wrenfield", name: "Wrenfield Staffing", page: origins.agency, kind: "a job agency", invented: true },
   ],
   witnesses: [
     { name: "Fernleigh Library", page: origins.library },

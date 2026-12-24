@@ -232,7 +232,7 @@ class Maker {
   }
 }
 
-function wordsFor(field: Field, value: Value): Words {
+export function wordsFor(field: Field, value: Value): Words {
   if (field.kind === "yes-no") return value ? field.yes : field.no;
   if (field.kind === "choice") {
     const { title, say } = field.options.find(({ id }) => id === value)!;
@@ -245,7 +245,7 @@ function wordsFor(field: Field, value: Value): Words {
 }
 
 /** A title in the middle of another: "a woman" and "in Chicago", but still "White" and "Harbour Side". */
-function lowered(title: string): string {
+export function lowered(title: string): string {
   const [first] = title.split(" ");
   const small = /^(A|An|Aged|As|College|In|Married|No|Not|Self-employed|Signing|Someone|With|Without)$/.test(first!);
   return small ? title[0]!.toLowerCase() + title.slice(1) : title;
@@ -267,6 +267,18 @@ function mostTelling(parts: Part[], form: Form): Part | undefined {
     return typeof now === "number" ? Math.abs(Number(different[field]) - now) : 0;
   };
   return parts.reduce<Part | undefined>((best, part) => (best && distance(best) >= distance(part) ? best : part), undefined);
+}
+
+/**
+ * Another value of a field, to wonder about. A number goes far, to cross any line there may be. An
+ * amount takes a small step down after a no, and a large one up after a yes.
+ */
+export function anotherValue(field: Field, now: Value, answer: Answer): Value {
+  if (field.kind === "yes-no") return !now;
+  if (field.kind === "choice") return field.options.find(({ id }) => id !== now)!.id;
+  const { values = [], percents } = field.other ?? {};
+  if (percents) return moved(Number(now), answer === "no" ? -percents[2]! : percents.at(-3)!);
+  return values.reduce((best, next) => (Math.abs(next - Number(now)) > Math.abs(best - Number(now)) ? next : best), Number(now));
 }
 
 /** At most `count` parts, taken fairly from each field and spread over its values. */

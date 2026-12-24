@@ -1,0 +1,123 @@
+/* A company speaks in its own letter's type, and in its own colour. */
+.company,
+.company h1,
+.company h2,
+.company h3 {
+  font-family: var(--them);
+}
+.company h1,
+.company h2 {
+  font-weight: 600;
+}
+.company-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(40px, 7vw, 120px);
+  align-items: end;
+}
+.company-top .main-button {
+  margin-top: 28px;
+}
+.company-facts {
+  border-top: 2px solid var(--accent);
+}
+.company-facts div {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.company-facts dt {
+  font-size: 15px;
+  font-weight: 600;
+}
+.company-facts dd {
+  color: var(--soft);
+}
+
+.reads {
+  width: 100%;
+  margin-top: 32px;
+  border-collapse: collapse;
+  text-align: left;
+}
+.reads :is(th, td) {
+  padding: 18px 16px 18px 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.reads thead th {
+  padding-block: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--soft);
+}
+.reads tbody th {
+  font-weight: 600;
+}
+.reads th small {
+  display: block;
+  margin-top: 3px;
+  max-width: 44em;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--soft);
+}
+.reads :is(td, thead th:not(:first-child)) {
+  width: 21%;
+}
+.reads td::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.reads td[data-reads="false"] {
+  color: var(--soft);
+}
+.reads td[data-reads="false"]::before {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--soft);
+}
+
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(32px, 6vw, 96px);
+  margin-top: 36px;
+}
+.compare p {
+  margin-top: 4px;
+  color: var(--soft);
+}
+.compare strong {
+  color: var(--ink);
+  font-size: 1.2em;
+}
+.compare-people {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 8px 0;
+  margin-top: 22px;
+}
+.compare .figure-yes path {
+  fill: var(--accent);
+}
+
+@media (max-width: 900px) {
+  .company-top,
+  .compare {
+    grid-template-columns: 1fr;
+  }
+  .reads :is(th, td) {
+    padding-right: 10px;
+  }
+  .reads td {
+    font-size: 15px;
+  }
+  .reads td::before {
+    display: block;
+    margin-bottom: 6px;
+  }
+}

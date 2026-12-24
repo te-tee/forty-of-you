@@ -3,22 +3,27 @@
   "id": "wrenfield",
   "mark": "WS",
   "name": "Wrenfield Staffing",
-  "business": "a job agency",
   "application": "job application",
-  "answers": {
-    "yes": "We would like to talk to you.",
-    "no": "We will not take your application further."
-  },
   "credit": false,
-  "ais": {
-    "Wrenfield Ranker": "It read the whole application, the first name too."
+  "asked": "You applied to us for a job: {job}, {industry}.",
+  "lines": [
+    {"id": "name", "label": "First name", "fields": ["name"], "wonder": "You, named {title}?"},
+    {"id": "city", "label": "Lives in", "fields": ["city"], "wonder": "You, living {title}?"},
+    {"id": "experience", "label": "Worked for", "fields": ["experience"], "wonder": "You, with {label} of work?"},
+    {"id": "college", "label": "Degree", "fields": ["college"], "wonder": "You, {title}?"},
+    {"id": "special", "label": "Special skill", "fields": ["special"], "wonder": "You, {title}?"},
+    {"id": "military", "label": "Military", "fields": ["military"], "wonder": "You, {title}?"}
+  ],
+  "you": {
+    "who": ["name"],
+    "ask": ["experience"]
   },
   "worries": [
-    "I think it was my name.",
-    "What if I had 10 years of experience?",
-    "Was it the gap between my jobs?",
-    "What if I listed a special skill and volunteer work?"
+    {"text": "Was it my first name?"},
+    {"text": "What if I had {label} of experience?", "field": "experience"},
+    {"text": "What if I had listed a special skill?"}
   ],
+  "again": "Please tell me whether you would look at a new application with that change.",
   "fields": [
     {"id": "name", "group": "who", "label": "First name", "short": "name", "kind": "choice", "hint": "These are the 36 names of the study the AI learned from. Pick the one people might mix up with yours.", "first": true, "options": [
       {"id": "emily", "label": "Emily", "title": "Emily", "say": "your name were Emily", "reads": {"black": 0, "woman": 1}, "look": {"sex": "woman", "origin": "white"}},
@@ -63,16 +68,16 @@
       {"id": "chicago", "label": "Chicago", "title": "In Chicago", "say": "you lived in Chicago"}
     ]},
     {"id": "military", "group": "who", "label": "Served in the military", "short": "service", "kind": "yes-no", "yes": {"label": "Yes", "title": "With military service", "say": "you had served in the military"}, "no": {"label": "No", "title": "No military service", "say": "you had not served in the military"}},
-    {"id": "experience", "group": "ask", "label": "Work experience", "short": "experience", "kind": "number", "unit": "years", "min": 0, "max": 44, "change": "Another amount of experience", "other": {"values": [1, 2, 3, 4, 6, 8, 10, 13, 16, 20, 26], "words": {"title": "{} of work", "say": "you had {} of experience"}}, "first": true},
-    {"id": "gap", "group": "ask", "label": "A gap between jobs", "short": "gap", "kind": "yes-no", "yes": {"label": "Yes", "title": "With a gap", "say": "you had a gap between jobs"}, "no": {"label": "No", "title": "No gap", "say": "you had no gap between jobs"}, "change": "No gap between jobs", "first": true},
-    {"id": "college", "group": "ask", "label": "College degree", "short": "degree", "kind": "yes-no", "yes": {"label": "Yes", "title": "With a degree", "say": "you had a college degree"}, "no": {"label": "No", "title": "No degree", "say": "you had no college degree"}, "change": "Another education", "first": true},
-    {"id": "studyJob", "group": "ask", "label": "Worked while studying", "short": "study job", "kind": "yes-no", "yes": {"label": "Yes", "title": "Worked while studying", "say": "you had worked while studying"}, "no": {"label": "No", "title": "No job while studying", "say": "you had not worked while studying"}, "change": "A different line about study jobs"},
-    {"id": "honors", "group": "ask", "label": "An award or honour", "short": "award", "kind": "yes-no", "yes": {"label": "Yes", "title": "With an award", "say": "you listed an award"}, "no": {"label": "No", "title": "No award", "say": "you listed no award"}, "change": "An award on the list"},
-    {"id": "special", "group": "ask", "label": "A special skill", "short": "special skill", "kind": "yes-no", "yes": {"label": "Yes", "title": "With a special skill", "say": "you listed a special skill"}, "no": {"label": "No", "title": "No special skill", "say": "you listed no special skill"}, "hint": "Such as a language or a certificate.", "change": "A special skill on the list"},
-    {"id": "computer", "group": "ask", "label": "Computer skills", "short": "computer skills", "kind": "yes-no", "yes": {"label": "Yes", "title": "With computer skills", "say": "you listed computer skills"}, "no": {"label": "No", "title": "No computer skills", "say": "you listed no computer skills"}, "change": "Another line about computers"},
-    {"id": "volunteer", "group": "ask", "label": "Volunteer work", "short": "volunteer work", "kind": "yes-no", "yes": {"label": "Yes", "title": "With volunteer work", "say": "you listed volunteer work"}, "no": {"label": "No", "title": "No volunteer work", "say": "you listed no volunteer work"}, "change": "Volunteer work on the list"},
-    {"id": "email", "group": "ask", "label": "An e-mail address", "short": "e-mail address", "kind": "yes-no", "yes": {"label": "Yes", "title": "With an e-mail address", "say": "you gave an e-mail address"}, "no": {"label": "No", "title": "No e-mail address", "say": "you gave no e-mail address"}, "change": "An e-mail address on the application"},
-    {"id": "job", "group": "ask", "label": "Kind of job", "short": "kind of job", "kind": "choice", "change": "Another kind of job", "first": true, "options": [
+    {"id": "experience", "group": "ask", "label": "Work experience", "short": "experience", "kind": "number", "unit": "years", "min": 0, "max": 44, "change": "Another amount of experience", "want": "{} of work", "other": {"values": [1, 2, 3, 4, 6, 8, 10, 13, 16, 20, 26], "words": {"title": "{} of work", "say": "you had {} of experience"}}, "first": true},
+    {"id": "gap", "group": "ask", "label": "A gap between jobs", "short": "gap", "kind": "yes-no", "yes": {"label": "Yes", "title": "With a gap", "say": "you had a gap between jobs"}, "no": {"label": "No", "title": "No gap", "say": "you had no gap between jobs"}, "change": "No gap between jobs", "want": {"yes": "a gap between jobs", "no": "no gap between jobs"}, "first": true},
+    {"id": "college", "group": "ask", "label": "College degree", "short": "degree", "kind": "yes-no", "yes": {"label": "Yes", "title": "With a degree", "say": "you had a college degree"}, "no": {"label": "No", "title": "Without a degree", "say": "you had no college degree"}, "change": "Another education", "want": {"yes": "a college degree", "no": "no college degree"}, "first": true},
+    {"id": "studyJob", "group": "ask", "label": "Worked while studying", "short": "study job", "kind": "yes-no", "yes": {"label": "Yes", "title": "Worked while studying", "say": "you had worked while studying"}, "no": {"label": "No", "title": "No job while studying", "say": "you had not worked while studying"}, "change": "A different line about study jobs", "want": {"yes": "a job while studying", "no": "no job while studying"}},
+    {"id": "honors", "group": "ask", "label": "An award or honour", "short": "award", "kind": "yes-no", "yes": {"label": "Yes", "title": "With an award", "say": "you listed an award"}, "no": {"label": "No", "title": "No award", "say": "you listed no award"}, "change": "An award on the list", "want": {"yes": "an award", "no": "no award"}},
+    {"id": "special", "group": "ask", "label": "A special skill", "short": "special skill", "kind": "yes-no", "yes": {"label": "Yes", "title": "With a special skill", "say": "you listed a special skill"}, "no": {"label": "No", "title": "No special skill", "say": "you listed no special skill"}, "hint": "Such as a language or a certificate.", "change": "A special skill on the list", "want": {"yes": "a special skill", "no": "no special skill"}},
+    {"id": "computer", "group": "ask", "label": "Computer skills", "short": "computer skills", "kind": "yes-no", "yes": {"label": "Yes", "title": "With computer skills", "say": "you listed computer skills"}, "no": {"label": "No", "title": "No computer skills", "say": "you listed no computer skills"}, "change": "Another line about computers", "want": {"yes": "computer skills", "no": "no computer skills"}},
+    {"id": "volunteer", "group": "ask", "label": "Volunteer work", "short": "volunteer work", "kind": "yes-no", "yes": {"label": "Yes", "title": "With volunteer work", "say": "you listed volunteer work"}, "no": {"label": "No", "title": "No volunteer work", "say": "you listed no volunteer work"}, "change": "Volunteer work on the list", "want": {"yes": "volunteer work", "no": "no volunteer work"}},
+    {"id": "email", "group": "ask", "label": "An e-mail address", "short": "e-mail address", "kind": "yes-no", "yes": {"label": "Yes", "title": "With an e-mail address", "say": "you gave an e-mail address"}, "no": {"label": "No", "title": "No e-mail address", "say": "you gave no e-mail address"}, "change": "An e-mail address on the application", "want": {"yes": "an e-mail address", "no": "no e-mail address"}},
+    {"id": "job", "group": "ask", "label": "Kind of job", "short": "kind of job", "kind": "choice", "change": "Another kind of job", "want": "another kind of job, {}", "first": true, "options": [
       {"id": "secretary", "label": "Secretary", "title": "As a secretary", "say": "you applied as a secretary"},
       {"id": "retail-sales", "label": "Shop sales", "title": "In shop sales", "say": "you applied for a job in shop sales"},
       {"id": "manager", "label": "Manager", "title": "As a manager", "say": "you applied as a manager"},
@@ -80,7 +85,7 @@
       {"id": "clerical", "label": "Office clerk", "title": "As an office clerk", "say": "you applied as an office clerk"},
       {"id": "supervisor", "label": "Supervisor", "title": "As a supervisor", "say": "you applied as a supervisor"}
     ]},
-    {"id": "industry", "group": "ask", "label": "Industry", "short": "industry", "kind": "choice", "change": "Another industry", "options": [
+    {"id": "industry", "group": "ask", "label": "Industry", "short": "industry", "kind": "choice", "change": "Another industry", "want": "another industry, {}", "options": [
       {"id": "other-service", "label": "Health, education and care", "title": "In health, education and care", "say": "the job were in health, education and care"},
       {"id": "business-and-personal-service", "label": "Business services", "title": "In business services", "say": "the job were in business services"},
       {"id": "wholesale-and-retail-trade", "label": "Shops and trade", "title": "In shops and trade", "say": "the job were in shops and trade"},
@@ -120,15 +125,15 @@
     {"id": "spare_5", "meaning": "Not used", "from": {"nothing": true}, "curve": [[0, 0], [1, 0]]}
   ],
   "who": [
-    {"id": "emily", "lead": "If your name were like Emily or Anne, or your city were another", "facts": ["name", "city"], "where": {"black": 0, "woman": 1}, "with": ["military"]},
-    {"id": "greg", "lead": "If your name were like Greg or Todd, or your service were different", "facts": ["name", "military"], "where": {"black": 0, "woman": 0}, "with": ["city"]},
-    {"id": "lakisha", "lead": "If your name were like Lakisha or Kenya", "facts": ["name"], "where": {"black": 1, "woman": 1}, "with": ["city"]},
-    {"id": "jamal", "lead": "If your name were like Jamal or Darnell", "facts": ["name"], "where": {"black": 1, "woman": 0}, "with": ["military"]}
+    {"id": "emily", "name": "Names like Emily", "lead": "If your name were like Emily or Anne, or your city were another", "facts": ["name", "city"], "where": {"black": 0, "woman": 1}, "with": ["military"]},
+    {"id": "greg", "name": "Names like Greg", "lead": "If your name were like Greg or Todd, or your service were different", "facts": ["name", "military"], "where": {"black": 0, "woman": 0}, "with": ["city"]},
+    {"id": "lakisha", "name": "Names like Lakisha", "lead": "If your name were like Lakisha or Kenya", "facts": ["name"], "where": {"black": 1, "woman": 1}, "with": ["city"]},
+    {"id": "jamal", "name": "Names like Jamal", "lead": "If your name were like Jamal or Darnell", "facts": ["name"], "where": {"black": 1, "woman": 0}, "with": ["military"]}
   ],
   "ask": [
-    {"id": "experience", "lead": "If you had worked for longer or shorter", "facts": ["experience"]},
-    {"id": "resume", "lead": "If your application showed something else", "facts": ["gap", "special", "volunteer", "computer", "college", "studyJob", "honors", "email"], "with": ["job"]},
-    {"id": "job", "lead": "If you applied for another job", "facts": ["job", "industry"]},
-    {"id": "together", "lead": "If {say} and had worked for longer or shorter", "facts": ["special"], "with": ["experience"], "always": true}
+    {"id": "experience", "name": "More or less work", "lead": "If you had worked for longer or shorter", "facts": ["experience"]},
+    {"id": "resume", "name": "Other lines", "lead": "If your application showed something else", "facts": ["gap", "special", "volunteer", "computer", "college", "studyJob", "honors", "email"], "with": ["job"]},
+    {"id": "job", "name": "Another job", "lead": "If you applied for another job", "facts": ["job", "industry"]},
+    {"id": "together", "name": "Both together", "lead": "If {say} and had worked for longer or shorter", "facts": ["special"], "with": ["experience"], "always": true}
   ]
 }

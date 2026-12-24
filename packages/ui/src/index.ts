@@ -1,2 +1,11 @@
 export { AgentPanel, type AgentPanelProps } from "./AgentPanel.tsx";
+export { Crowd, takePrint, type CrowdLayout, type CrowdProps, type LetterPrint, type Moment } from "./Crowd.tsx";
+export { Figure, Mark } from "./Figures.tsx";
+export { Frieze, type FriezeProps, type Question } from "./Frieze.tsx";
 export { SiteFrame, type SiteFrameProps } from "./SiteFrame.tsx";
+export { Weave, type WeaveProps } from "./Weave.tsx";
+export { placeOf } from "./paper/crowd.ts";
+export { clamp, ease, isStill, seconds, spring, useStill } from "./paper/motion.ts";
+export { trace } from "./paper/shape.ts";
+export { useNarrow } from "./useNarrow.ts";
+export { newCanvas, weaveFor } from "./paper/weave.ts";

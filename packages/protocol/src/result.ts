@@ -36,17 +36,22 @@ function answerAsk(versions: Version[], drafts: Draft[]): string | null {
   return `If ${wished.say}, the answer would ${wished.different ? "have been" : "still have been"} a ${wished.answer}.`;
 }
 
+/** The version that says the most: one change by itself was enough. What someone is comes before how they live. */
+export function mostTelling(company: Company, versions: Version[]): Version | null {
+  const rank = ({ changes: [change] }: Version) => {
+    const field = fieldOf(company, change!.fact);
+    if (field.kind === "number") return field.look ? 1 : 0;
+    if (field.kind === "choice" && field.options.some(({ look }) => look?.origin)) return 3;
+    return field.group === "who" ? 2 : 0;
+  };
+  return versions
+    .filter(({ different, changes }) => different && changes.length === 1)
+    .reduce<Version | null>((best, next) => (best && rank(best) >= rank(next) ? best : next), null);
+}
+
 function sayWho(company: Company, changed: Version[], yours: Answer): Pick<FortyResult, "headline" | "detail"> {
   if (!changed.length) return { headline: "Who you are changed nothing.", detail: null };
-  // One change by itself says the most, and what a face shows comes before how someone lives.
-  const single = changed.filter(({ changes }) => changes.length === 1);
-  const shown = (fact: string) => {
-    const field = fieldOf(company, fact);
-    if (field.kind === "number") return field.look ? 1 : 0;
-    return field.kind === "choice" && field.options.some(({ look }) => look?.origin) ? 3 : field.group === "who" ? 2 : 0;
-  };
-  const rank = ({ changes: [change] }: Version) => shown(change!.fact);
-  const alone = single.reduce<Version | null>((best, next) => (best && rank(best) >= rank(next) ? best : next), null);
+  const alone = mostTelling(company, changed);
   return {
     headline: `${changed.length} of the 40 got a different answer.`,
     detail: alone

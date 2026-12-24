@@ -27,8 +27,10 @@ built one milestone at a time, and this page says only what already works.
 - **No AI key is needed.** Without one, plain rules in the page play the agents on the same agent network. With your
   own key, a real model does.
 - When a company will not take part, the page writes the letter that asks it, for the EU, the US or elsewhere.
+- When the answer could change, or a person should look again, the page writes the letter back, with all forty answers
+  and the fingerprint anyone can compare. You send it yourself.
 - **Your own case.** The page's engine takes a form you fill in yourself, sends it for a decision, and makes your own forty.
-  Its screens come with the design. With an AI key, the agents already fill in the form from what you say.
+  Its form on the page comes next. With an AI key, the agents already fill it in from what you say.
 - You can ask a company to cheat in three ways, or to refuse, and watch the check catch it.
 - **A lender**, whose AI learned from 1,984 real mortgage decisions, and **a job agency**, whose AI learned from
   4,870 applications that researchers sent to real employers under different first names. Kenya is turned down. With each
@@ -57,7 +59,7 @@ AIs whose secrets are public, so their fingerprints are not the live ones.
 npm run check         # types, tests and all six builds
 npm run proof:test    # the circuit and the companies' server, and every way we know to cheat
 npm run conformance   # the organisers' own check, in Chrome, on every site
-npm run journey       # every letter to its ending, and every cheat caught, on phone and computer
+npm run journey       # every letter to its ending, and every cheat caught, on phone, computer and by keyboard
 npm run pages         # every page on phone and computer: no errors, no sideways scroll
 ```
 

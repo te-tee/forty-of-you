@@ -3,30 +3,34 @@
   "id": "quillbrook",
   "mark": "QB",
   "name": "Quillbrook Home Loans",
-  "business": "home loans",
   "application": "loan application",
-  "answers": {
-    "yes": "Your loan is approved.",
-    "no": "We cannot offer you this loan."
-  },
   "credit": true,
-  "ais": {
-    "Quillbrook One": "The AI it used before, which read everything on the form.",
-    "Quillbrook Two": "The AI it uses now, which reads only the loan and the money."
+  "asked": "You asked for {amount} to buy a home for {price}.",
+  "lines": [
+    {"id": "age", "label": "Age", "fields": ["age"], "wonder": "You, at {label}?"},
+    {"id": "sex", "label": "Sex", "fields": ["sex"], "wonder": "You, as {title}?"},
+    {"id": "origin", "label": "Origin", "fields": ["origin"], "wonder": "You, if you were {title}?"},
+    {"id": "family", "label": "Family", "fields": ["married", "dependants"], "wonder": "You, {title}?"},
+    {"id": "home", "label": "Lives in", "fields": ["neighbourhood"], "wonder": "You, living in {title}?"},
+    {"id": "work", "label": "Works in", "fields": ["work"], "wonder": "You, working in {label}?"}
+  ],
+  "you": {
+    "who": ["sex", "age"],
+    "ask": ["amount"]
   },
   "worries": [
-    "I think it was because of where I live.",
-    "Was it my sex?",
-    "Was it my age?",
-    "What if I had asked for 8% less and someone signed too?"
+    {"text": "What if I were {title}?", "field": "sex"},
+    {"text": "Was it where I live?"},
+    {"text": "What if I asked for {label}?", "field": "amount"}
   ],
+  "again": "I would like to apply again with that change.",
   "fields": [
-    {"id": "amount", "group": "ask", "label": "Loan", "short": "loan", "kind": "number", "unit": "$", "min": 1000, "max": 5000000, "change": "A smaller amount", "other": {"percents": [3, 6, 9, 12, 15, 20, 25, 30, 40, 50], "words": {"title": "{}", "say": "you asked for {}"}}, "first": true},
-    {"id": "price", "group": "ask", "label": "Price of the home", "short": "home", "kind": "number", "unit": "$", "min": 10000, "max": 10000000, "change": "A cheaper home", "other": {"percents": [3, 6, 9, 12, 15, 20, 25, 30, 40, 50], "words": {"title": "{} home", "say": "the home cost {}"}, "moves": "amount"}, "first": true},
-    {"id": "years", "group": "ask", "label": "To pay back over", "short": "years", "kind": "number", "unit": "years", "min": 5, "max": 30, "change": "Another number of years", "other": {"values": [8, 10, 12, 15, 18, 20, 25, 30], "words": {"title": "{}", "say": "you paid it back over {}"}}},
-    {"id": "fixedRate", "group": "ask", "label": "Interest rate", "short": "interest rate", "kind": "yes-no", "yes": {"label": "Fixed", "title": "A fixed rate", "say": "the rate were fixed"}, "no": {"label": "Can change", "title": "A rate that can change", "say": "the rate could change"}, "change": "Another kind of interest rate"},
-    {"id": "insured", "group": "ask", "label": "Mortgage insurance", "short": "insurance", "kind": "yes-no", "yes": {"label": "Yes", "title": "With insurance", "say": "you took mortgage insurance"}, "no": {"label": "No", "title": "No insurance", "say": "you left out the insurance"}, "hint": "It pays the lender if you cannot.", "change": "Another choice about insurance"},
-    {"id": "cosigner", "group": "ask", "label": "Someone signs with you", "short": "second signature", "kind": "yes-no", "yes": {"label": "Yes", "title": "Someone signs too", "say": "someone signed with you"}, "no": {"label": "No", "title": "Signing alone", "say": "you signed alone"}, "change": "A second signature"},
+    {"id": "amount", "group": "ask", "label": "Loan", "short": "loan", "kind": "number", "unit": "$", "min": 1000, "max": 5000000, "change": "A smaller amount", "want": "a loan of {}", "other": {"percents": [3, 6, 9, 12, 15, 20, 25, 30, 40, 50], "words": {"title": "{}", "say": "you asked for {}"}}, "first": true},
+    {"id": "price", "group": "ask", "label": "Price of the home", "short": "home", "kind": "number", "unit": "$", "min": 10000, "max": 10000000, "change": "A cheaper home", "want": "a home for {}", "other": {"percents": [3, 6, 9, 12, 15, 20, 25, 30, 40, 50], "words": {"title": "{} home", "say": "the home cost {}"}, "moves": "amount"}, "first": true},
+    {"id": "years", "group": "ask", "label": "To pay back over", "short": "years", "kind": "number", "unit": "years", "min": 5, "max": 30, "change": "Another number of years", "want": "{} to pay it back", "other": {"values": [8, 10, 12, 15, 18, 20, 25, 30], "words": {"title": "{}", "say": "you paid it back over {}"}}},
+    {"id": "fixedRate", "group": "ask", "label": "Interest rate", "short": "interest rate", "kind": "yes-no", "yes": {"label": "Fixed", "title": "A fixed rate", "say": "the rate were fixed"}, "no": {"label": "Can change", "title": "A rate that can change", "say": "the rate could change"}, "change": "Another kind of interest rate", "want": {"yes": "a fixed rate", "no": "a rate that can change"}},
+    {"id": "insured", "group": "ask", "label": "Mortgage insurance", "short": "insurance", "kind": "yes-no", "yes": {"label": "Yes", "title": "With insurance", "say": "you took mortgage insurance"}, "no": {"label": "No", "title": "No insurance", "say": "you left out the insurance"}, "hint": "It pays the lender if you cannot.", "change": "Another choice about insurance", "want": {"yes": "mortgage insurance", "no": "no mortgage insurance"}},
+    {"id": "cosigner", "group": "ask", "label": "Someone signs with you", "short": "second signature", "kind": "yes-no", "yes": {"label": "Yes", "title": "Someone signs too", "say": "someone signed with you"}, "no": {"label": "No", "title": "Signing alone", "say": "you signed alone"}, "change": "A second signature", "want": {"yes": "someone who signs with me", "no": "only my own signature"}},
     {"id": "gift", "group": "money", "label": "Part of the deposit is a gift", "short": "gift", "kind": "yes-no", "yes": {"label": "Yes", "title": "With a gift", "say": "part of the deposit were a gift"}, "no": {"label": "No", "title": "Without a gift", "say": "none of the deposit were a gift"}},
     {"id": "severalHomes", "group": "money", "label": "More than one home in the building", "short": "building", "kind": "yes-no", "yes": {"label": "Yes", "title": "Several homes", "say": "the building had several homes"}, "no": {"label": "No", "title": "One home", "say": "the building had one home"}},
     {"id": "income", "group": "money", "label": "Income a month", "short": "income", "kind": "number", "unit": "$", "min": 100, "max": 1000000, "hint": "Before tax, for everyone who applies.", "first": true},
@@ -98,15 +102,15 @@
     {"id": "jobless_rate", "meaning": "People out of work in their line of work, in tenths of a percent", "from": {"field": "work", "reads": "joblessTenths"}, "curve": [[10, 0], [110, 256]]}
   ],
   "who": [
-    {"id": "age", "lead": "If your age or family were different", "facts": ["age", "married", "dependants"]},
-    {"id": "sex", "lead": "If {say}", "facts": ["sex"], "with": ["age"]},
-    {"id": "origin", "lead": "If your origin were different", "facts": ["origin"], "with": ["sex", "age", "neighbourhood"]},
-    {"id": "place", "lead": "If your home, work or schooling were different", "facts": ["neighbourhood", "work", "selfEmployed", "college"]}
+    {"id": "age", "name": "Age and family", "lead": "If your age or family were different", "facts": ["age", "married", "dependants"]},
+    {"id": "sex", "name": "Sex", "lead": "If {say}", "facts": ["sex"], "with": ["age"]},
+    {"id": "origin", "name": "Origin", "lead": "If your origin were different", "facts": ["origin"], "with": ["sex", "age", "neighbourhood"]},
+    {"id": "place", "name": "Home and work", "lead": "If your home, work or schooling were different", "facts": ["neighbourhood", "work", "selfEmployed", "college"]}
   ],
   "ask": [
-    {"id": "amount", "lead": {"no": "If you asked for less", "yes": "If you asked for more"}, "facts": ["amount"]},
-    {"id": "home", "lead": {"no": "If you chose a cheaper home", "yes": "If you chose a dearer home"}, "facts": ["price"]},
-    {"id": "terms", "lead": "If the terms were different", "facts": ["cosigner", "fixedRate", "insured", "years"]},
-    {"id": "together", "lead": {"no": "If {say} and you asked for less", "yes": "If {say} and you asked for more"}, "facts": ["cosigner"], "with": ["amount"], "always": true}
+    {"id": "amount", "name": {"no": "A smaller loan", "yes": "A larger loan"}, "lead": {"no": "If you asked for less", "yes": "If you asked for more"}, "facts": ["amount"]},
+    {"id": "home", "name": {"no": "A cheaper home", "yes": "A dearer home"}, "lead": {"no": "If you chose a cheaper home", "yes": "If you chose a dearer home"}, "facts": ["price"]},
+    {"id": "terms", "name": "Other terms", "lead": "If the terms were different", "facts": ["cosigner", "fixedRate", "insured", "years"]},
+    {"id": "together", "name": "Both together", "lead": {"no": "If {say} and you asked for less", "yes": "If {say} and you asked for more"}, "facts": ["cosigner"], "with": ["amount"], "always": true}
   ]
 }

@@ -12,24 +12,38 @@ export interface Company {
   name: string;
   /** The first letters of every letter's number, such as "QB". */
   mark: string;
-  /** Such as "home loans". */
-  business: string;
   /** What a letter is about, after "my": "loan application". */
   application: string;
   /** Whether it decides about credit. Some countries have rules of their own for that. */
   credit: boolean;
-  /** What each of its AIs reads, by the name on a letter. */
-  ais: Record<string, string>;
-  /** The words of each answer on a letter. */
-  answers: { yes: string; no: string };
-  /** A few worries to press, for someone who does not want to type. */
-  worries: string[];
+  /** What someone asked for, as the letter says it. `{amount}` stands for their answer to that question. */
+  asked: string;
+  /** The lines of the letter that are about the person. The rest of the form stands under them. */
+  lines: Line[];
+  /** What tells a visitor who "you" are in each set, such as "Man, 38". */
+  you: Record<"who" | "ask", string[]>;
+  /** Worries to press, for someone who does not want to type. `field` gives `{title}` or `{label}`. */
+  worries: { text: string; field?: string }[];
+  /** How a letter that asks for a change ends. */
+  again: string;
   fields: Field[];
   /** Exactly the facts the AI reads, in its order. */
   features: Feature[];
   /** How the forty versions of each set are laid out: four rows of ten. */
   who: Row[];
   ask: Row[];
+}
+
+export interface Line {
+  id: string;
+  label: string;
+  /** One question or more, such as marriage and dependants for "Family". */
+  fields: string[];
+  /**
+   * What someone could wonder about it, with another answer to the first of its questions.
+   * `{title}` is how that answer reads on a card, and `{label}` how it reads on a form.
+   */
+  wonder: string;
 }
 
 /**
@@ -63,6 +77,8 @@ interface AnyField {
   first?: true;
   /** What a change of this field is called when it was enough: "A smaller amount". */
   change?: string;
+  /** What someone asks for by changing it, in a letter: "a loan of {}". */
+  want?: string | { yes: string; no: string };
 }
 
 export interface NumberField extends AnyField {
@@ -150,6 +166,8 @@ export interface Feature {
 /** Ten versions that belong together. */
 export interface Row {
   id: string;
+  /** As short as a label must be. It may depend on the answer in the letter. */
+  name: string | { yes: string; no: string };
   /** Such as "If your origin were different". It may depend on the answer in the letter. */
   lead: string | { yes: string; no: string };
   /** The fields this row changes. */

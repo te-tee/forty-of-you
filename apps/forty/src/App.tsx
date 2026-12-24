@@ -1,12 +1,18 @@
-import { AgentPanel, SiteFrame } from "@forty/ui";
-import { useEffect, useState, useSyncExternalStore } from "react";
 import type { AgentHandle } from "@forty/agent-site/client";
 import { keylessAgents } from "@forty/keyless";
-import { ABOUT } from "./about.ts";
-import { currentJourney, onJourney, openLetter } from "./journey.ts";
-import { RequestLetter } from "./RequestLetter.tsx";
-import { JourneyScreen } from "./screens.tsx";
+import { AgentPanel, Mark, SiteFrame, Weave } from "@forty/ui";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { SAMPLES } from "./applications.ts";
+import { currentJourney, onJourney, openLetter } from "./journey.ts";
+import type { ReplyKind } from "./replyLetter.ts";
+import { closeRequest, openRequest } from "./request.ts";
+import { HowItWorks } from "./screens/HowItWorks.tsx";
+import { LetterScreen } from "./screens/LetterScreen.tsx";
+import { ProofPanel } from "./screens/ProofPanel.tsx";
+import { ReplyScreen } from "./screens/ReplyScreen.tsx";
+import { RequestScreen, useRequest } from "./screens/RequestScreen.tsx";
+import { Room } from "./screens/Room.tsx";
+import { SendScreen } from "./screens/SendScreen.tsx";
 
 const DIALOGS = {
   ask_company: {
@@ -23,51 +29,115 @@ const DIALOGS = {
   },
 };
 
+const own = () => openRequest("eu", "team");
+const open = (sample: string) => {
+  closeRequest();
+  void openLetter(sample);
+};
+
 export function App() {
   const journey = useSyncExternalStore(onJourney, currentJourney);
+  const request = useRequest();
   const [agent, setAgent] = useState<AgentHandle | null>(null);
+  // What the guide said stays in view when its answer moves the page on.
+  const [said, setSaid] = useState<string | null>(null);
+  const [reply, setReply] = useState<{ kind: ReplyKind; asked: number } | null>(null);
+  const [showsProof, setShowsProof] = useState(false);
+  const [showsGuide, setShowsGuide] = useState(false);
+  const closeGuide = useCallback(() => setShowsGuide(false), []);
+
   useEffect(() => {
     void openLetter(SAMPLES[0]!.id);
   }, []);
 
+  const checked = journey.at === "result" && journey.report.outcome === "checked" ? journey.report : null;
+  // A letter back belongs to the answers it was written from.
+  const writing = checked && journey.at === "result" && reply?.asked === journey.asked ? reply.kind : null;
+  const inRoom = journey.at === "asking" || journey.at === "result";
+  const screen = request ? "request" : writing ? "reply" : inRoom ? "room" : journey.at;
+  const opened = journey.application.id;
+  const asked = "asked" in journey ? journey.asked : 0;
+  // The guide can move the journey on while the request letter lies over it.
+  useEffect(closeRequest, [journey.at, opened, asked]);
+  useEffect(() => {
+    if (scrollY) scrollTo(0, 0);
+  }, [screen, opened]);
+  useEffect(() => {
+    if (screen === "letter" || screen === "room") setSaid((now) => (screen === "room" ? null : now));
+  }, [screen]);
+
   return (
-    <SiteFrame name="Forty of You" kind="An independent check">
-      <h1>See exactly what this AI would have answered if things had been different.</h1>
-      <JourneyScreen journey={journey} agent={agent} />
-      <RequestLetter />
-      <h2>What it does</h2>
-      <ul>
-        {ABOUT.does.map((line) => (
-          <li key={line}>{line}</li>
-        ))}
-      </ul>
-      <h2>What it can’t do</h2>
-      <ul>
-        {ABOUT.doesNot.map((line) => (
-          <li key={line}>{line}</li>
-        ))}
-      </ul>
-      <p>
-        Two invented companies have joined: <Links to={ABOUT.companies} />. Three other sites each hold a fingerprint of
-        their AIs: <Links to={ABOUT.witnesses} />.
-      </p>
-      <AgentPanel
-        heading="Ask the guide"
-        intro="Say what worries you about a decision, in your own words."
-        withoutKey={keylessAgents}
-        onReady={setAgent}
-        dialogs={DIALOGS}
-        greeting="Tell me what worries you about the decision, and I'll say what we could change to test it."
-      />
+    <SiteFrame
+      name="Forty of You"
+      kind="An independent check"
+      mark={<Mark />}
+      tone={screen === "room" ? "dark" : "light"}
+      onHome={() => {
+        setSaid(null);
+        open(SAMPLES[0]!.id);
+      }}
+      actions={
+        <>
+          <button type="button" data-do="proof" onClick={() => setShowsProof(true)}>
+            {checked ? (
+              <span className="checked-seal">
+                <Weave fingerprint={checked.letter.fingerprint} colour="#2fbf8a" thread="#0d5a40" size={78} />
+                <span>
+                  Checked<span className="where-wide">: same AI</span>
+                </span>
+              </span>
+            ) : (
+              "How we know"
+            )}
+          </button>
+          <button type="button" data-do="guide" aria-expanded={showsGuide} onClick={() => setShowsGuide(!showsGuide)}>
+            Guide
+          </button>
+        </>
+      }
+    >
+      {inRoom && (
+        <Room
+          key={journey.asked}
+          journey={journey}
+          away={screen !== "room"}
+          onReply={(kind) => setReply({ kind, asked: journey.asked })}
+          onRequest={() => openRequest("eu")}
+          onProof={() => setShowsProof(true)}
+        />
+      )}
+      {request ? (
+        <RequestScreen request={request} onBack={closeRequest} onOpen={open} />
+      ) : writing && checked ? (
+        <ReplyScreen report={checked} kind={writing} onBack={() => setReply(null)} />
+      ) : journey.at === "letter" ? (
+        <LetterScreen
+          journey={journey}
+          agent={agent}
+          said={said}
+          onReply={setSaid}
+          onOwn={() => {
+            setSaid(null);
+            own();
+          }}
+        />
+      ) : journey.at === "send" ? (
+        <SendScreen journey={journey} said={said} />
+      ) : null}
+
+      <HowItWorks letter={journey.letter}>
+        <AgentPanel
+          heading="Ask the guide"
+          intro="Say what worries you about a decision, in your own words. The guide can also ask the companies’ and the witnesses’ own assistants for you."
+          withoutKey={keylessAgents}
+          onReady={setAgent}
+          dialogs={DIALOGS}
+          greeting="Tell me what worries you about the decision, and I'll say what we could change to test it."
+          beside={showsGuide}
+          onClose={closeGuide}
+        />
+      </HowItWorks>
+      {showsProof && <ProofPanel journey={journey} onClose={() => setShowsProof(false)} />}
     </SiteFrame>
   );
-}
-
-function Links({ to }: { to: { name: string; page: string }[] }) {
-  return to.map(({ name, page }, index) => (
-    <span key={name}>
-      {index > 0 && ", "}
-      <a href={page}>{name}</a>
-    </span>
-  ));
 }

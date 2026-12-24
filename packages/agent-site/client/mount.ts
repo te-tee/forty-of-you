@@ -99,6 +99,9 @@ function standIn(root: HTMLElement, engine: Engine, model: StandInModel, hasKey:
   };
   engine.top.llm = model;
   engine.mockLLM = true;
+  // Nobody needs a key yet, so the form for one waits behind its own heading.
+  const settings = root.querySelector<HTMLDetailsElement>(".ns-settings");
+  if (settings) settings.open = false;
   const badge = root.querySelector(".ns-llmbadge");
   if (badge) {
     badge.className = "ns-llmbadge";

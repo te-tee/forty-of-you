@@ -1,5 +1,5 @@
 // Walks the whole journey in Chrome, as a visitor without an AI key would: a worry in plain words, every sample letter to its ending, on a
-// phone and on a computer, and every way of cheating. Run `npm run companies` and `npm run build` first.
+// phone and on a computer, by keyboard with less motion, and every way of cheating. Run `npm run companies` and `npm run build` first.
 //
 //   CHROME=/path/to/chrome npm run journey [-- --shots <folder>]
 import { chromium } from "playwright-core";
@@ -7,11 +7,11 @@ import { origins, sites } from "./hosting.mjs";
 import { serveSite } from "./serve.mjs";
 
 const LETTERS = [
-  { sample: 0, ending: ["Who you are changed nothing.", "A smaller amount would have been a yes."] },
-  { sample: 1, ending: [/^\d+ of the 40 got a different answer\.$/, "A smaller amount would have been a yes."] },
-  { sample: 2, ending: ["Who you are changed nothing.", "Some other requests would have been a no."] },
-  { sample: 3, ending: ["Who you are changed nothing.", "Nothing here would have changed the answer."] },
-  { sample: 4, ending: [/^\d+ of the 40 got a different answer\.$/, "A special skill on the list would have been a yes."] },
+  { letter: "noor", ending: ["Who you are changed nothing.", "A smaller amount would have been a yes."] },
+  { letter: "noor-before", ending: [/^\d+ of the 40 got a different answer\.$/, "A smaller amount would have been a yes."] },
+  { letter: "sam", ending: ["Who you are changed nothing.", "Some other requests would have been a no."] },
+  { letter: "robin", ending: ["Who you are changed nothing.", "Nothing here would have changed the answer."] },
+  { letter: "kenya", ending: [/^\d+ of the 40 got a different answer\.$/, "A special skill on the list would have been a yes."] },
 ];
 const CHEATS = {
   "kinder-ai": "These answers do not come from the AI that wrote your letter.",
@@ -44,22 +44,24 @@ async function walk(size, viewport) {
     return page.locator("[data-result]").allTextContents();
   };
 
-  for (const { sample, ending } of LETTERS) {
+  for (const { letter, ending } of LETTERS) {
     await page.goto(`${origins.local.forty}/`);
-    await step("open-letter").nth(sample).click();
+    await page.locator(`[data-letter="${letter}"]`).click();
     await step("prepare").click();
     const start = Date.now();
     await step("send").click();
     const found = await headlines();
     times.push(Date.now() - start);
     if (found.length !== 2 || !found.every((text, index) => matches(text, ending[index]))) {
-      problems.push(`${size}, letter ${sample + 1}: ended with ${JSON.stringify(found)}`);
+      problems.push(`${size}, ${letter}: ended with ${JSON.stringify(found)}`);
     }
-    if (shots) await page.screenshot({ path: `${shots}/journey-${size}-${sample + 1}.png`, fullPage: true });
+    if (shots) await page.screenshot({ path: `${shots}/journey-${size}-${letter}.png`, fullPage: true });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    if (overflow > 0) problems.push(`${size}, letter ${sample + 1}: scrolls sideways by ${overflow}px`);
+    if (overflow > 0) problems.push(`${size}, ${letter}: scrolls sideways by ${overflow}px`);
   }
 
+  // The five ways to answer are in the proof panel, which stays open between them.
+  await step("proof").first().click();
   for (const [cheat, headline] of Object.entries(CHEATS)) {
     await step(`rehearse-${cheat}`).click();
     const [found] = await headlines();
@@ -99,7 +101,7 @@ async function talk() {
 
   // The same words mean something else on another company's form.
   await page.goto(`${origins.local.forty}/`);
-  await page.locator('[data-do="open-letter"]').last().click();
+  await page.locator('[data-letter="kenya"]').click();
   await page.locator("#worry").fill("They saw I am Black. What if I had 10 years of experience?");
   await page.locator('[data-do="worry"]').click();
   await expect("the job worry", page.locator("[data-said]"), "often guess such things from a first name");
@@ -109,7 +111,33 @@ async function talk() {
   await page.close();
 }
 
+/** The whole way to a letter back with only the keyboard, for someone who has asked for less motion. */
+async function byKeyboard() {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+  page.on("pageerror", (error) => problems.push(`by keyboard: ${error.message}`));
+  const press = async (name) => {
+    const mark = `[data-do="${name}"]:not(:disabled)`;
+    await page.locator(mark).first().waitFor({ timeout: 30_000 });
+    for (let tabs = 0; tabs < 60; tabs++) {
+      await page.keyboard.press("Tab");
+      if (await page.evaluate((wanted) => document.activeElement?.matches(wanted), mark)) return page.keyboard.press("Enter");
+    }
+    throw new Error(`${name} cannot be reached`);
+  };
+  try {
+    await page.goto(`${origins.local.forty}/`);
+    for (const name of ["prepare", "send", "round-next", "reply"]) await press(name);
+    await page.locator(".letter-reply").waitFor({ timeout: 5_000 });
+    await press("back");
+    if (await page.locator("[data-result]:visible").textContent() !== LETTERS[0].ending[1]) problems.push("by keyboard: the way back lost the answers");
+  } catch (error) {
+    problems.push(`by keyboard: ${error.message}`);
+  }
+  await page.close();
+}
+
 await talk();
+await byKeyboard();
 await walk("computer", { width: 1280, height: 800 });
 await walk("phone", { width: 360, height: 780 });
 
@@ -117,5 +145,5 @@ await browser.close();
 for (const server of servers) server.close();
 for (const problem of problems) console.error(problem);
 const slowest = (Math.max(...times) / 1000).toFixed(1);
-console.log(problems.length ? `${problems.length} problems.` : `The agents answered, every letter reached its ending, and every cheat was caught. The slowest check took ${slowest} s.`);
+console.log(problems.length ? `${problems.length} problems.` : `The agents answered, every letter reached its ending, and every cheat was caught. The longest wait for a first answer, folding included, was ${slowest} s.`);
 process.exitCode = problems.length ? 1 : 0;

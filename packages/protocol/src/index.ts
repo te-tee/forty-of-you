@@ -15,4 +15,5 @@ export {
 } from "./versions.ts";
 export { fromBase64Url, readLetter, signedBy } from "./letter.ts";
 export { readSeals, type Seal } from "./seals.ts";
-export { resultOf } from "./result.ts";
+export { askedOn, linesOn, rowNames, wantedBy, wondersOn, worriesFor, youIn } from "./phrases.ts";
+export { mostTelling, resultOf } from "./result.ts";
