@@ -1,11 +1,11 @@
 # How it is put together
 
-## Five sites, because one would not be enough
+## Six sites, because one would not be enough
 
 ```mermaid
 flowchart LR
   V["Your browser<br>on Forty of You"]
-  L["Quillbrook Home Loans<br>invented lender, hidden AI"]
+  L["A company<br>Quillbrook Home Loans or Wrenfield Staffing<br>both invented, hidden AI"]
   W1["Fernleigh Library"]
   W2["The Dockside Courier"]
   W3["Borrowers' Table"]
@@ -16,17 +16,17 @@ flowchart LR
   W1 & W2 & W3 -- "the fingerprint they hold" --> V
 ```
 
-A company cannot vouch for itself. If the lender's own page said "this is the same AI", it could simply
-say so. So the check runs on a site the lender does not control, and the fingerprint comes from three
-others. In this demo one team runs all five, and the pages say so.
+A company cannot vouch for itself. If its own page said "this is the same AI", it could simply
+say so. So the check runs on a site the company does not control, and the fingerprint comes from three
+others. In this demo one team runs all six, and the pages say so.
 
 ## Asking, step by step
 
 [`apps/forty/src/check/ask.ts`](../apps/forty/src/check/ask.ts) does this in the visitor's browser, in this order.
 It stops at the first check that fails, and then it shows no answers at all.
 
-1. **The letter.** The three witnesses also hold the key the lender signs with. The signature must fit the letter.
-   Until it does, nothing is sent to the lender.
+1. **The letter.** The three witnesses also hold the key the company signs with. The signature must fit the letter.
+   Until it does, nothing is sent to the company.
 2. **The seal.** Every witness that answers must hold the fingerprint on the letter, from before the letter was
    written. At least two must answer.
 3. **About you.** The browser turns the form into numbers itself, and compares them with what the AI read.
@@ -42,8 +42,8 @@ on the visitor's own AI key.
 
 | Site | Agents | What they can do |
 | --- | --- | --- |
-| Forty of You | `guide`, `twin_maker` | Turn a worry into the versions that answer it, ask the lender once you confirm, explain the result, write the request letter, and call the four partners |
-| Quillbrook | `desk` | Say what its AI reads and how to check a letter |
+| Forty of You | `guide`, `twin_maker`, `clerk` | Turn a worry into the versions that answer it, fill in your own form from your words, ask the company once you confirm, explain the result, write the request letter, and call the five partners |
+| Each company | `desk` | Say what its AI reads and how to check a letter |
 | Each witness | `keeper` | Say which fingerprints it holds and since when |
 
 **Without a key** the same networks still run. [`packages/keyless`](../packages/keyless) stands in for the AI model
@@ -51,7 +51,7 @@ only: plain rules read the request and choose the next tool, and the organisers'
 such as the tools, the limits and asking before a partner is contacted. It understands simple sentences, and says
 so when it does not understand. A visitor's own key and model always take over.
 
-Asking the lender is marked irreversible, so an agent can never send anything without the visitor's press.
+Sending a form and asking a company are marked irreversible, so an agent can never send anything without the visitor's press.
 
 The agents talk, and plain code decides. No agent ever computes, reports or judges a check.
 
@@ -66,14 +66,25 @@ The agents talk, and plain code decides. No agent ever computes, reports or judg
 
 The page and the agent's actions import the same modules, so an agent can only do what the page does.
 
-## The lender's server
+## One file describes a company
 
-One small Rust program, [`apps/lender/api/lender.rs`](../apps/lender/api/lender.rs). It decides and signs a letter,
-and later proves what the same AI answers for eighty versions of it. Both share one address, so the prover
-is ready by the time someone has read their letter. It keeps nothing: the signed letter carries all it needs.
+[`quillbrook.json`](../packages/protocol/src/companies/quillbrook.json) and
+[`wrenfield.json`](../packages/protocol/src/companies/wrenfield.json) say which questions a form asks, what else each
+answer could be, how a form becomes the 28 numbers the AI reads, and how the forty are laid out. Nothing else in the
+code knows what a loan or a job is, apart from the plain rules that stand in for an AI model.
 
-Its secret (the two AIs, their salts and the signing key) is one environment variable, `QUILLBROOK_SECRET`.
-Locally and in tests it runs a [test lender](../apps/lender/test-lender/README.md) whose secret is public.
+The browser and the company's server each read that file with their own code, in TypeScript and in Rust.
+240 forms per company, in `recipe.examples.json`, keep the two equal, and your browser checks it again on every letter.
+
+## A company's server
+
+One small Rust library, [`proof/company`](../proof/company/src/lib.rs), serves every company. It decides and signs a
+letter, and later proves what the same AI answers for eighty versions of it. Both share one address, `/api/ask`, so the
+prover is ready by the time someone has read their letter. It keeps nothing: the signed letter carries all it needs.
+
+A company's secret (its AIs, their salts and the signing key) is one environment variable: `QUILLBROOK_SECRET` and
+`WRENFIELD_SECRET`. Locally and in tests they run [test](../apps/lender/test/README.md) [AIs](../apps/agency/test/README.md)
+whose secrets are public.
 
 ## Security
 

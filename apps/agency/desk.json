@@ -1,0 +1,14 @@
+{
+  "site": "agency",
+  "name": "Wrenfield Staffing",
+  "short": "Wrenfield",
+  "kind": "An invented job agency",
+  "network": "wrenfield_desk",
+  "color": "#7a3b1d",
+  "invented": "Wrenfield is an invented job agency. It has no jobs to give and holds no real applications.",
+  "ai": "A small scoring model that ranks job applications. Wrenfield talks to the best 30 in 100.",
+  "reads": "The AI, Wrenfield Ranker, reads the whole application: the first name, the city, years of work, gaps, schooling, skills, the kind of job and the industry. It learned from 4,870 invented applications that researchers sent to real employers in 2001 and 2002, and from which of them were called back.",
+  "hidden": "The numbers inside the AI are never published. A sealed fingerprint of them is held by three other sites.",
+  "checking": "Take your decision letter to Forty of You. It asks this AI what it would have answered if things had been different, and checks the proof.",
+  "cannot": "This site cannot show the AI's numbers, give anyone a job or change a decision."
+}

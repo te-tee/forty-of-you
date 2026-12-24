@@ -20,8 +20,8 @@ export function SiteFrame({ name, kind, children }: SiteFrameProps) {
       <main>{children}</main>
       <footer className="site-footer">
         <p>
-          Made for the Open Agentic Web Challenge. The lender, the witnesses and the people are invented, and all five
-          sites are run by the same team.
+          Made for the Open Agentic Web Challenge. The companies, the witnesses and the people are invented, and all
+          six sites are run by the same team.
         </p>
       </footer>
     </>

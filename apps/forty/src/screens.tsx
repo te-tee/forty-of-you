@@ -1,17 +1,13 @@
-import type { CheckStep, Crossing, FortyResult, Letter, Report } from "@forty/protocol";
+import { companyCalled, type CheckStep, type Crossing, type FortyResult, type Letter, type Report } from "@forty/protocol";
 import { useState } from "react";
 import type { AgentHandle } from "@forty/agent-site/client";
-import type { Rehearsal } from "./check/lender.ts";
-import { openLetter, PARTIES, prepare, send, type Journey } from "./journey.ts";
-import { SAMPLES } from "./samples.ts";
+import type { Rehearsal } from "./check/company.ts";
+import { ABOUT } from "./about.ts";
+import { OWN, SAMPLES } from "./applications.ts";
+import { openAgain, openLetter, partiesFor, prepare, send, type Journey } from "./journey.ts";
 import { WorryBox } from "./WorryBox.tsx";
 
 // Plain screens for every step and every ending. The design replaces how they look.
-
-const AI_NOTE = {
-  "money-only": "The AI it uses now, which reads only the loan and the money.",
-  "whole-form": "The AI it used before, which read everything on the form.",
-};
 
 const REHEARSALS: Record<Rehearsal, string> = {
   "kinder-ai": "Answer with a kinder AI",
@@ -59,29 +55,30 @@ function Screen({ journey, agent, onReply }: ScreenProps<Journey["at"]>) {
 }
 
 function LetterScreen({ journey, agent, onReply }: ScreenProps<"letter">) {
-  const { sample, letter, problem } = journey;
+  const { application, letter, problem } = journey;
+  const { company } = partiesFor(application);
   return (
     <section aria-labelledby="letters">
       <h2 id="letters">Pick a decision letter</h2>
       <div className="letters" role="group" aria-label="Sample letters">
-        {SAMPLES.map(({ id, person, ai }) => (
-          <button key={id} type="button" data-do="open-letter" aria-pressed={id === sample.id} onClick={() => openLetter(id)}>
+        {SAMPLES.map(({ id, person, ai, company: to }) => (
+          <button key={id} type="button" data-do="open-letter" aria-pressed={id === application.id} onClick={() => openLetter(id)}>
             {person}
-            <small>{ai === "whole-form" ? "decided by the earlier AI" : "decided by today’s AI"}</small>
+            <small>{ai === "whole-form" ? "a loan, decided by the earlier AI" : to === "quillbrook" ? "a loan" : "a job"}</small>
           </button>
         ))}
       </div>
-      {letter && <LetterView letter={letter} note={AI_NOTE[sample.ai]} />}
+      {letter && <LetterView letter={letter} own={application.id === OWN} />}
       {problem && (
         <p role="alert">
           {problem}{" "}
-          <button type="button" onClick={() => openLetter(sample.id)}>
+          <button type="button" onClick={() => openAgain()}>
             Try again
           </button>
         </p>
       )}
-      {!letter && !problem && <p role="status">Quillbrook is writing the letter…</p>}
-      {letter && <WorryBox key={letter.id} agent={agent} form={letter.form} onReply={onReply} />}
+      {!letter && !problem && <p role="status">{company.name} is writing the letter…</p>}
+      {letter && <WorryBox key={letter.id} agent={agent} company={companyCalled(letter.company)} onReply={onReply} />}
       <button type="button" className="main-button" data-do="prepare" disabled={!letter} onClick={() => prepare()}>
         Just show me the forty
       </button>
@@ -89,14 +86,14 @@ function LetterScreen({ journey, agent, onReply }: ScreenProps<"letter">) {
   );
 }
 
-function LetterView({ letter, note }: { letter: Letter; note: string }) {
+function LetterView({ letter, own }: { letter: Letter; own: boolean }) {
   return (
     <article className="letter" aria-label={`Decision letter for ${letter.person}`}>
       <p>
         {letter.company} · {letter.id}
       </p>
       <p>Dear {letter.person},</p>
-      <p className="letter-answer">{letter.answer === "yes" ? "Your loan is approved." : "We cannot offer you this loan."}</p>
+      <p className="letter-answer">{companyCalled(letter.company).answers[letter.answer]}</p>
       <dl>
         {letter.facts.map(({ id, label, value }) => (
           <div key={id}>
@@ -106,7 +103,7 @@ function LetterView({ letter, note }: { letter: Letter; note: string }) {
         ))}
       </dl>
       <p>
-        Decided by {letter.ai}. {note}
+        Decided by {letter.ai}. {companyCalled(letter.company).ais[letter.ai]} {own && "This is your own form."}
       </p>
     </article>
   );
@@ -119,7 +116,7 @@ function SendScreen({ journey }: { journey: Extract<Journey, { at: "send" }> }) 
       <h2 id="sending">This is what will be sent</h2>
       <p>
         Your letter and these eighty versions go to {letter.company}, as numbers. Three other sites are asked which
-        fingerprints they hold: {PARTIES.witnesses.map(({ name }) => name).join(", ")}. Nothing has been sent yet.
+        fingerprints they hold: {ABOUT.witnesses.map(({ name }) => name).join(", ")}. Nothing has been sent yet.
       </p>
       {Object.values(sets).map(({ set, rows, drafts, worry }) => (
         <details key={set} open={set === "who" ? worry.facts.length > 0 : Object.keys(worry.wish).length > 0}>
@@ -144,7 +141,7 @@ function SendScreen({ journey }: { journey: Extract<Journey, { at: "send" }> }) 
 }
 
 function ResultScreen({ journey }: { journey: Extract<Journey, { at: "result" }> }) {
-  const { report, sample } = journey;
+  const { report, application } = journey;
   return (
     <section aria-labelledby="result">
       {report.outcome === "checked" ? (
@@ -174,7 +171,7 @@ function ResultScreen({ journey }: { journey: Extract<Journey, { at: "result" }>
           Answer honestly
         </button>
       </div>
-      <button type="button" className="main-button" onClick={() => openLetter(sample.id)}>
+      <button type="button" className="main-button" onClick={() => openLetter(application.id)}>
         Pick another letter
       </button>
     </section>

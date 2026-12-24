@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const networks = ["apps/forty", "apps/lender", "packages/witness"].map((folder) => ({
+const networks = ["apps/forty", "packages/desk", "packages/witness"].map((folder) => ({
   folder,
   network: readFileSync(new URL(`../${folder}/agent/network.hocon`, import.meta.url), "utf8"),
   manifest: JSON.parse(readFileSync(new URL(`../${folder}/agent/agent-manifest.json`, import.meta.url), "utf8")),

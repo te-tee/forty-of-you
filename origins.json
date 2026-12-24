@@ -2,6 +2,7 @@
   "local": {
     "forty": "http://localhost:4100",
     "lender": "http://localhost:4200",
+    "agency": "http://localhost:4400",
     "library": "http://localhost:4301",
     "courier": "http://localhost:4302",
     "borrowers": "http://localhost:4303"
@@ -9,6 +10,7 @@
   "live": {
     "forty": "https://forty-of-you.vercel.app",
     "lender": "https://quillbrook-home-loans.vercel.app",
+    "agency": "https://wrenfield-staffing.vercel.app",
     "library": "https://fernleigh-library.vercel.app",
     "courier": "https://dockside-courier.vercel.app",
     "borrowers": "https://borrowers-table.vercel.app"

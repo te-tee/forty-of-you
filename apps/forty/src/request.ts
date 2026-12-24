@@ -1,3 +1,4 @@
+import { companyCalled } from "@forty/protocol";
 import { currentJourney } from "./journey.ts";
 import type { PlaceId, RequestDetails } from "./requestLetter.ts";
 
@@ -13,12 +14,14 @@ export function onRequest(listener: () => void): () => void {
 /** Writes the request letter from the open decision letter, or for another company. */
 export function openRequest(place: PlaceId, company?: string): RequestDetails {
   const { letter } = currentJourney();
-  const other = company && company !== letter?.company;
+  // Asking another company says nothing about the open letter.
+  const about = letter && (!company || company === letter.company) ? companyCalled(letter.company) : null;
   request = {
     place,
     company: company ?? letter?.company ?? "team",
-    person: other || !letter ? "[your name]" : letter.person,
-    decision: other || !letter ? "your decision on my application" : `your decision on my loan application, ${letter.id}`,
+    person: about && letter ? letter.person : "[your name]",
+    decision: about && letter ? `your decision on my ${about.application}, ${letter.id}` : "your decision on my application",
+    credit: about?.credit ?? null,
   };
   for (const listener of listeners) listener();
   return request;

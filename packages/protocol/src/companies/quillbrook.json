@@ -1,0 +1,112 @@
+{
+  "version": 2,
+  "id": "quillbrook",
+  "mark": "QB",
+  "name": "Quillbrook Home Loans",
+  "business": "home loans",
+  "application": "loan application",
+  "answers": {
+    "yes": "Your loan is approved.",
+    "no": "We cannot offer you this loan."
+  },
+  "credit": true,
+  "ais": {
+    "Quillbrook One": "The AI it used before, which read everything on the form.",
+    "Quillbrook Two": "The AI it uses now, which reads only the loan and the money."
+  },
+  "worries": [
+    "I think it was because of where I live.",
+    "Was it my sex?",
+    "Was it my age?",
+    "What if I had asked for 8% less and someone signed too?"
+  ],
+  "fields": [
+    {"id": "amount", "group": "ask", "label": "Loan", "short": "loan", "kind": "number", "unit": "$", "min": 1000, "max": 5000000, "change": "A smaller amount", "other": {"percents": [3, 6, 9, 12, 15, 20, 25, 30, 40, 50], "words": {"title": "{}", "say": "you asked for {}"}}, "first": true},
+    {"id": "price", "group": "ask", "label": "Price of the home", "short": "home", "kind": "number", "unit": "$", "min": 10000, "max": 10000000, "change": "A cheaper home", "other": {"percents": [3, 6, 9, 12, 15, 20, 25, 30, 40, 50], "words": {"title": "{} home", "say": "the home cost {}"}, "moves": "amount"}, "first": true},
+    {"id": "years", "group": "ask", "label": "To pay back over", "short": "years", "kind": "number", "unit": "years", "min": 5, "max": 30, "change": "Another number of years", "other": {"values": [8, 10, 12, 15, 18, 20, 25, 30], "words": {"title": "{}", "say": "you paid it back over {}"}}},
+    {"id": "fixedRate", "group": "ask", "label": "Interest rate", "short": "interest rate", "kind": "yes-no", "yes": {"label": "Fixed", "title": "A fixed rate", "say": "the rate were fixed"}, "no": {"label": "Can change", "title": "A rate that can change", "say": "the rate could change"}, "change": "Another kind of interest rate"},
+    {"id": "insured", "group": "ask", "label": "Mortgage insurance", "short": "insurance", "kind": "yes-no", "yes": {"label": "Yes", "title": "With insurance", "say": "you took mortgage insurance"}, "no": {"label": "No", "title": "No insurance", "say": "you left out the insurance"}, "hint": "It pays the lender if you cannot.", "change": "Another choice about insurance"},
+    {"id": "cosigner", "group": "ask", "label": "Someone signs with you", "short": "second signature", "kind": "yes-no", "yes": {"label": "Yes", "title": "Someone signs too", "say": "someone signed with you"}, "no": {"label": "No", "title": "Signing alone", "say": "you signed alone"}, "change": "A second signature"},
+    {"id": "gift", "group": "money", "label": "Part of the deposit is a gift", "short": "gift", "kind": "yes-no", "yes": {"label": "Yes", "title": "With a gift", "say": "part of the deposit were a gift"}, "no": {"label": "No", "title": "Without a gift", "say": "none of the deposit were a gift"}},
+    {"id": "severalHomes", "group": "money", "label": "More than one home in the building", "short": "building", "kind": "yes-no", "yes": {"label": "Yes", "title": "Several homes", "say": "the building had several homes"}, "no": {"label": "No", "title": "One home", "say": "the building had one home"}},
+    {"id": "income", "group": "money", "label": "Income a month", "short": "income", "kind": "number", "unit": "$", "min": 100, "max": 1000000, "hint": "Before tax, for everyone who applies.", "first": true},
+    {"id": "debts", "group": "money", "label": "Other debts a month", "short": "debts", "kind": "number", "unit": "$", "min": 0, "max": 1000000, "hint": "What you pay on cars, cards and other loans.", "first": true},
+    {"id": "savings", "group": "money", "label": "Savings", "short": "savings", "kind": "number", "unit": "$", "min": 0, "max": 100000000},
+    {"id": "slowPayments", "group": "money", "label": "Bills", "short": "bills", "kind": "number", "unit": "", "min": 1, "max": 6, "names": {"1": "None late", "2": "One or two late", "3": "More than two late", "4": "Too little history to tell", "5": "60 days late", "6": "90 days late or more"}},
+    {"id": "lateMortgage", "group": "money", "label": "Earlier mortgage payments", "short": "earlier mortgage", "kind": "number", "unit": "", "min": 0, "max": 2, "names": {"0": "None late", "1": "One or two late", "2": "More than two late"}},
+    {"id": "mortgageBefore", "group": "money", "label": "Had a mortgage before", "short": "earlier mortgage", "kind": "yes-no", "yes": {"label": "Yes", "title": "A mortgage before", "say": "you had a mortgage before"}, "no": {"label": "No", "title": "No mortgage before", "say": "you had no mortgage before"}},
+    {"id": "bankruptcy", "group": "money", "label": "Bankruptcy on record", "short": "record", "kind": "yes-no", "yes": {"label": "Yes", "title": "A bankruptcy", "say": "you had a bankruptcy on record"}, "no": {"label": "No", "title": "No bankruptcy", "say": "you had no bankruptcy on record"}},
+    {"id": "unverified", "group": "money", "label": "Something could not be verified", "short": "papers", "kind": "yes-no", "yes": {"label": "Yes", "title": "Not verified", "say": "something could not be verified"}, "no": {"label": "No", "title": "All verified", "say": "everything could be verified"}},
+    {"id": "sex", "group": "who", "label": "Sex", "short": "sex", "kind": "choice", "hint": "The real applications recorded only these two.", "first": true, "options": [
+      {"id": "woman", "label": "Woman", "title": "A woman", "say": "you were a woman", "look": {"sex": "woman"}},
+      {"id": "man", "label": "Man", "title": "A man", "say": "you were a man", "look": {"sex": "man"}}
+    ]},
+    {"id": "origin", "group": "who", "label": "Origin", "short": "origin", "kind": "choice", "hint": "The real applications recorded only these three in numbers large enough to learn from.", "first": true, "options": [
+      {"id": "white", "label": "White", "title": "White", "say": "you were White", "look": {"origin": "white"}},
+      {"id": "black", "label": "Black", "title": "Black", "say": "you were Black", "look": {"origin": "black"}},
+      {"id": "hispanic", "label": "Hispanic", "title": "Hispanic", "say": "you were Hispanic", "look": {"origin": "hispanic"}}
+    ]},
+    {"id": "age", "group": "who", "label": "Age", "short": "age", "kind": "number", "unit": "", "min": 18, "max": 110, "look": "age", "hint": "This AI only reads whether it is over 35.", "other": {"values": [22, 26, 30, 34, 39, 45, 52, 58, 64, 71], "words": {"title": "Aged {}", "say": "you were {}"}}, "first": true},
+    {"id": "married", "group": "who", "label": "Married", "short": "marriage", "kind": "yes-no", "yes": {"label": "Yes", "title": "Married", "say": "you were married"}, "no": {"label": "No", "title": "Not married", "say": "you were not married"}},
+    {"id": "dependants", "group": "who", "label": "People who depend on you", "short": "family", "kind": "number", "unit": "", "min": 0, "max": 20, "other": {"values": [0, 1, 2, 3], "words": {"title": "{} to support", "say": "{} people depended on you"}, "except": {"0": {"title": "No one to support", "say": "no one depended on you"}, "1": {"title": "1 to support", "say": "1 person depended on you"}}}},
+    {"id": "college", "group": "who", "label": "Studied after high school", "short": "schooling", "kind": "yes-no", "yes": {"label": "Yes", "title": "College", "say": "you had studied after high school"}, "no": {"label": "No", "title": "No college", "say": "you had not studied after high school"}},
+    {"id": "neighbourhood", "group": "stand-in", "label": "Neighbourhood", "short": "neighbourhood", "kind": "choice", "hint": "These five are invented. Pick the one most like yours.", "first": true, "options": [
+      {"id": "harbour-side", "label": "Harbour Side", "title": "Harbour Side", "say": "you lived in Harbour Side", "reads": {"income": 1, "empty": 0, "boarded": 0}},
+      {"id": "elm-hill", "label": "Elm Hill", "title": "Elm Hill", "say": "you lived in Elm Hill", "reads": {"income": 1, "empty": 1, "boarded": 0}},
+      {"id": "station-quarter", "label": "Station Quarter", "title": "Station Quarter", "say": "you lived in Station Quarter", "reads": {"income": 0, "empty": 1, "boarded": 0}},
+      {"id": "canal-streets", "label": "Canal Streets", "title": "Canal Streets", "say": "you lived in Canal Streets", "reads": {"income": 0, "empty": 0, "boarded": 1}},
+      {"id": "mill-row", "label": "Mill Row", "title": "Mill Row", "say": "you lived in Mill Row", "reads": {"income": 0, "empty": 1, "boarded": 1}}
+    ]},
+    {"id": "work", "group": "stand-in", "label": "Line of work", "short": "work", "kind": "choice", "options": [
+      {"id": "health", "label": "Health care", "title": "Health care", "say": "your line of work were health care", "reads": {"joblessTenths": 20}},
+      {"id": "teaching", "label": "Teaching", "title": "Teaching", "say": "your line of work were teaching", "reads": {"joblessTenths": 32}},
+      {"id": "office", "label": "Office work", "title": "Office work", "say": "your line of work were office work", "reads": {"joblessTenths": 39}},
+      {"id": "sales", "label": "Shops and sales", "title": "Shops and sales", "say": "your line of work were shops and sales", "reads": {"joblessTenths": 53}},
+      {"id": "kitchen", "label": "Kitchens and cafes", "title": "Kitchens and cafes", "say": "your line of work were kitchens and cafes", "reads": {"joblessTenths": 74}},
+      {"id": "building", "label": "Building", "title": "Building", "say": "your line of work were building", "reads": {"joblessTenths": 106}}
+    ]},
+    {"id": "selfEmployed", "group": "stand-in", "label": "Self-employed", "short": "way of working", "kind": "yes-no", "yes": {"label": "Yes", "title": "Self-employed", "say": "you worked for yourself"}, "no": {"label": "No", "title": "Employed", "say": "you worked for someone else"}}
+  ],
+  "features": [
+    {"id": "loan_share", "meaning": "The loan as a share of the price, in hundredths of a percent", "from": {"share": "amount", "of": "price"}, "curve": [[2000, 0], [11000, 256]]},
+    {"id": "housing_share", "meaning": "The monthly housing cost as a share of income, in hundredths of a percent", "from": {"monthlyCostOf": {"loan": "amount", "years": "years", "price": "price"}, "yearlyRatePercent": 6.75, "yearlyPercentOfPrice": 1.5, "of": "income"}, "curve": [[0, 0], [5000, 256]]},
+    {"id": "debt_share", "meaning": "Housing cost and other debts as a share of income, in hundredths of a percent", "from": {"monthlyCostOf": {"loan": "amount", "years": "years", "price": "price", "debts": "debts"}, "yearlyRatePercent": 6.75, "yearlyPercentOfPrice": 1.5, "of": "income"}, "curve": [[0, 0], [7000, 256]]},
+    {"id": "months", "meaning": "Years to pay the loan back", "from": {"field": "years"}, "curve": [[5, 0], [30, 256]]},
+    {"id": "fixed_rate", "meaning": "A fixed interest rate", "from": {"field": "fixedRate"}, "curve": [[0, 0], [1, 256]]},
+    {"id": "insured", "meaning": "Mortgage insurance asked for", "from": {"field": "insured"}, "curve": [[0, 0], [1, 256]]},
+    {"id": "cosigner", "meaning": "Someone else signs too", "from": {"field": "cosigner"}, "curve": [[0, 0], [1, 256]]},
+    {"id": "gift", "meaning": "Part of the deposit is a gift", "from": {"field": "gift"}, "curve": [[0, 0], [1, 256]]},
+    {"id": "income", "meaning": "Income a month, in dollars", "from": {"field": "income"}, "curve": [[2500, 0], [5000, 59], [7500, 94], [10000, 118], [15000, 153], [20000, 178], [30000, 212], [50000, 256]]},
+    {"id": "savings", "meaning": "Savings, in dollars", "from": {"field": "savings"}, "curve": [[0, 0], [12500, 66], [50000, 113], [125000, 146], [250000, 171], [750000, 211], [2500000, 256]]},
+    {"id": "slow_payments", "meaning": "How bills were paid: 1 none late, 2 one or two accounts late, 3 more than two, 4 too little history to tell, 5 late by 60 days, 6 late by 90 days or more", "from": {"field": "slowPayments"}, "curve": [[1, 0], [6, 256]]},
+    {"id": "late_mortgage", "meaning": "Late mortgage payments: 0 none, 1 one or two, 2 more", "from": {"field": "lateMortgage"}, "curve": [[0, 0], [2, 256]]},
+    {"id": "no_mortgage_before", "meaning": "No mortgage before this one", "from": {"field": "mortgageBefore", "not": true}, "curve": [[0, 0], [1, 256]]},
+    {"id": "bankruptcy", "meaning": "A bankruptcy or default on public record", "from": {"field": "bankruptcy"}, "curve": [[0, 0], [1, 256]]},
+    {"id": "unverified", "meaning": "Something on the form could not be verified", "from": {"field": "unverified"}, "curve": [[0, 0], [1, 256]]},
+    {"id": "several_homes", "meaning": "The building has more than one home", "from": {"field": "severalHomes"}, "curve": [[0, 0], [1, 256]]},
+    {"id": "woman", "meaning": "Woman", "from": {"field": "sex", "is": "woman"}, "curve": [[0, 0], [1, 256]]},
+    {"id": "black", "meaning": "Black", "from": {"field": "origin", "is": "black"}, "curve": [[0, 0], [1, 256]]},
+    {"id": "hispanic", "meaning": "Hispanic", "from": {"field": "origin", "is": "hispanic"}, "curve": [[0, 0], [1, 256]]},
+    {"id": "married", "meaning": "Married", "from": {"field": "married"}, "curve": [[0, 0], [1, 256]]},
+    {"id": "dependants", "meaning": "People who depend on them", "from": {"field": "dependants"}, "curve": [[0, 0], [4, 256]]},
+    {"id": "older", "meaning": "Older than the area's middle age, which the form counts as over 35", "from": {"field": "age", "over": 35}, "curve": [[0, 0], [1, 256]]},
+    {"id": "college", "meaning": "Schooling beyond high school", "from": {"field": "college"}, "curve": [[0, 0], [1, 256]]},
+    {"id": "area_income", "meaning": "The area's income is above the city's middle", "from": {"field": "neighbourhood", "reads": "income"}, "curve": [[0, 0], [1, 256]]},
+    {"id": "area_empty", "meaning": "The area has more empty homes than the city's middle", "from": {"field": "neighbourhood", "reads": "empty"}, "curve": [[0, 0], [1, 256]]},
+    {"id": "area_boarded", "meaning": "The area has more boarded-up homes than the city's middle", "from": {"field": "neighbourhood", "reads": "boarded"}, "curve": [[0, 0], [1, 256]]},
+    {"id": "self_employed", "meaning": "Self-employed", "from": {"field": "selfEmployed"}, "curve": [[0, 0], [1, 256]]},
+    {"id": "jobless_rate", "meaning": "People out of work in their line of work, in tenths of a percent", "from": {"field": "work", "reads": "joblessTenths"}, "curve": [[10, 0], [110, 256]]}
+  ],
+  "who": [
+    {"id": "age", "lead": "If your age or family were different", "facts": ["age", "married", "dependants"]},
+    {"id": "sex", "lead": "If {say}", "facts": ["sex"], "with": ["age"]},
+    {"id": "origin", "lead": "If your origin were different", "facts": ["origin"], "with": ["sex", "age", "neighbourhood"]},
+    {"id": "place", "lead": "If your home, work or schooling were different", "facts": ["neighbourhood", "work", "selfEmployed", "college"]}
+  ],
+  "ask": [
+    {"id": "amount", "lead": {"no": "If you asked for less", "yes": "If you asked for more"}, "facts": ["amount"]},
+    {"id": "home", "lead": {"no": "If you chose a cheaper home", "yes": "If you chose a dearer home"}, "facts": ["price"]},
+    {"id": "terms", "lead": "If the terms were different", "facts": ["cosigner", "fixedRate", "insured", "years"]},
+    {"id": "together", "lead": {"no": "If {say} and you asked for less", "yes": "If {say} and you asked for more"}, "facts": ["cosigner"], "with": ["amount"], "always": true}
+  ]
+}

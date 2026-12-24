@@ -1,29 +1,31 @@
+import { fieldOf, lookOf, type Company } from "./company.ts";
 import type { Answer, FortyResult, Version } from "./types.ts";
-import { inWords, SHORT, type Draft, type DraftSet, type WhoFact } from "./versions.ts";
+import { listed, type Draft, type DraftSet } from "./versions.ts";
 
 /** Puts the proved answers and the forty versions together, and says what they show. */
-export function resultOf({ set, rows, drafts, worry }: DraftSet, yours: Answer, answers: Answer[]): FortyResult {
+export function resultOf(company: Company, drafted: DraftSet, yours: Answer, answers: Answer[]): FortyResult {
+  const { set, rows, drafts, worry } = drafted;
   const versions = drafts.map(({ changes, title, say, form }, index): Version => {
     const answer = answers[index];
     if (!answer) throw new Error("There is no answer for this version.");
-    const { sex, origin, age } = form;
-    return { index, changes, title, say, answer, different: answer !== yours, look: { sex, origin, age } };
+    return { index, changes, title, say, answer, different: answer !== yours, look: lookOf(company, form) };
   });
   const changed = versions.filter(({ different }) => different);
   const shared = { set, versions, rows, different: changed.length };
   const outcome = changed.length ? ("changed" as const) : ("nothing-changed" as const);
   if (set === "who") {
-    return { ...shared, outcome, ...sayWho(changed, yours), worry: answerWho(versions, worry.facts, yours), nearest: null };
+    const words = sayWho(company, changed, yours);
+    return { ...shared, outcome, ...words, worry: answerWho(company, versions, worry.facts, yours), nearest: null };
   }
   const nearest = yours === "no" ? smallest(changed, drafts) : null;
-  return { ...shared, outcome, ...sayAsk(changed, yours, nearest), worry: answerAsk(versions, drafts), nearest };
+  return { ...shared, outcome, ...sayAsk(company, changed, nearest), worry: answerAsk(versions, drafts), nearest };
 }
 
-function answerWho(versions: Version[], facts: WhoFact[], yours: Answer): string | null {
+function answerWho(company: Company, versions: Version[], facts: string[], yours: Answer): string | null {
   if (!facts.length) return null;
-  const about = versions.filter(({ changes }) => changes.some(({ fact }) => (facts as string[]).includes(fact)));
+  const about = versions.filter(({ changes }) => changes.some(({ fact }) => facts.includes(fact)));
   const different = about.filter((version) => version.different).length;
-  const changed = `with a different ${inWords(facts.map((fact) => SHORT[fact]), "or")}`;
+  const changed = `with a different ${listed(facts.map((fact) => fieldOf(company, fact).short), "or")}`;
   if (!different) return `All ${about.length} versions ${changed} got the same answer as you.`;
   return `${different} of the ${about.length} versions ${changed} got a ${yours === "no" ? "yes" : "no"}.`;
 }
@@ -34,42 +36,42 @@ function answerAsk(versions: Version[], drafts: Draft[]): string | null {
   return `If ${wished.say}, the answer would ${wished.different ? "have been" : "still have been"} a ${wished.answer}.`;
 }
 
-function sayWho(changed: Version[], yours: Answer): Pick<FortyResult, "headline" | "detail"> {
+function sayWho(company: Company, changed: Version[], yours: Answer): Pick<FortyResult, "headline" | "detail"> {
   if (!changed.length) return { headline: "Who you are changed nothing.", detail: null };
-  // One change by itself says the most. What someone is comes before how they live.
-  const alone = ["origin", "sex", "age"]
-    .map((fact) => changed.find(({ changes }) => changes.length === 1 && changes[0]!.fact === fact))
-    .concat(changed.find(({ changes }) => changes.length === 1))
-    .find((version) => version !== undefined);
-  const other = yours === "no" ? "a yes" : "a no";
+  // One change by itself says the most, and what a face shows comes before how someone lives.
+  const single = changed.filter(({ changes }) => changes.length === 1);
+  const shown = (fact: string) => {
+    const field = fieldOf(company, fact);
+    if (field.kind === "number") return field.look ? 1 : 0;
+    return field.kind === "choice" && field.options.some(({ look }) => look?.origin) ? 3 : field.group === "who" ? 2 : 0;
+  };
+  const rank = ({ changes: [change] }: Version) => shown(change!.fact);
+  const alone = single.reduce<Version | null>((best, next) => (best && rank(best) >= rank(next) ? best : next), null);
   return {
     headline: `${changed.length} of the 40 got a different answer.`,
-    detail: alone ? `If ${alone.say} and nothing else were different, the answer would have been ${other}.` : null,
+    detail: alone
+      ? `If ${alone.say} and nothing else were different, the answer would have been a ${yours === "no" ? "yes" : "no"}.`
+      : null,
   };
 }
 
-function sayAsk(changed: Version[], yours: Answer, nearest: Version | null): Pick<FortyResult, "headline" | "detail"> {
+function sayAsk(company: Company, changed: Version[], nearest: Version | null): Pick<FortyResult, "headline" | "detail"> {
   if (!changed.length) return { headline: "Nothing here would have changed the answer.", detail: null };
-  if (yours === "yes") {
-    return { headline: "Some other requests would have been a no.", detail: `For one: if ${changed[0]!.say}, the answer would have been a no.` };
+  if (!nearest) {
+    return {
+      headline: "Some other requests would have been a no.",
+      detail: `For one: if ${changed[0]!.say}, the answer would have been a no.`,
+    };
   }
+  // A dearer or cheaper home moves the loan along, so what was chosen comes first.
+  const fields = nearest.changes.map(({ fact }) => fieldOf(company, fact));
+  const moved = new Set(fields.map((field) => (field.kind === "number" ? field.other?.moves : undefined)));
+  const parts = fields.filter(({ id }) => !moved.has(id)).map((field) => field.change ?? `Another ${field.short}`);
+  const subject = listed(parts.map((part, index) => (index ? part[0]!.toLowerCase() + part.slice(1) : part)));
   return {
-    headline: `${subject(nearest!)} would have been a yes.`,
-    detail: `The smallest change that worked: if ${nearest!.say}, the answer would have been a yes.`,
+    headline: `${subject} would have been a yes.`,
+    detail: `The smallest change that worked: if ${nearest.say}, the answer would have been a yes.`,
   };
-}
-
-/** What the smallest change was, in words that can start a sentence. */
-function subject({ changes }: Version): string {
-  const facts = new Set(changes.map(({ fact }) => fact));
-  if (facts.has("price")) return "A cheaper home";
-  if (facts.has("cosigner")) {
-    return facts.has("amount") ? "A smaller amount with a second signature" : "A second signature";
-  }
-  if (facts.has("amount")) return "A smaller amount";
-  if (facts.has("years")) return "Another number of years";
-  if (facts.has("fixedRate")) return "Another kind of interest rate";
-  return "Another choice about insurance";
 }
 
 function smallest(changed: Version[], drafts: Draft[]): Version | null {

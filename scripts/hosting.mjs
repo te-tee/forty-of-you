@@ -7,8 +7,14 @@ export const root = fileURLToPath(new URL("../", import.meta.url));
 export const origins = JSON.parse(readFileSync(`${root}origins.json`, "utf8"));
 export const sites = Object.keys(origins.live);
 
+/** The two sites that are companies: whose public file they use, and where their secret is. */
+export const companies = {
+  lender: { id: "quillbrook", variable: "QUILLBROOK_SECRET" },
+  agency: { id: "wrenfield", variable: "WRENFIELD_SECRET" },
+};
+
 /** The sites each site may load in a frame: the partners its agents call. */
-const PARTNERS = { forty: ["lender", "library", "courier", "borrowers"] };
+const PARTNERS = { forty: ["lender", "agency", "library", "courier", "borrowers"] };
 
 function contentSecurityPolicy(site, { framed }) {
   const partners = (PARTNERS[site] ?? []).map((name) => origins.live[name]);

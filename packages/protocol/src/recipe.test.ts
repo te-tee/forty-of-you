@@ -1,71 +1,63 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { LIMITS, NEIGHBOURHOODS, ORIGINS, WORK, type Form } from "./form.ts";
-import { encode, FACTS, monthlyHomeCost } from "./recipe.ts";
+import { COMPANIES } from "./companies.ts";
+import { fieldOf, lookOf, problemsOn, type Form } from "./company.ts";
+import { encode, monthlyHomeCost } from "./recipe.ts";
 
-/** The same forms every time, spread over everything the form allows. */
-function exampleForms(count: number): Form[] {
-  let state = 40;
-  const next = (below: number) => {
-    state = (Math.imul(state, 1_103_515_245) + 12_345) >>> 0;
-    return (state >>> 8) % below;
-  };
-  const chance = () => next(2) === 1;
-  const pick = <T>(from: readonly T[]) => from[next(from.length)]!;
-  const between = ([low, high]: readonly [number, number]) => low + next(high - low + 1);
-  return Array.from({ length: count }, (_, index) => {
-    // Most are ordinary applications; every eighth uses the full range of each field.
-    const wild = index % 8 === 7;
-    const price = wild ? between(LIMITS.price) : 200_000 + next(600_001);
-    return {
-      amount: wild ? between(LIMITS.amount) : Math.floor((price * (50 + next(50))) / 100),
-      years: between(LIMITS.years),
-      fixedRate: chance(),
-      insured: chance(),
-      cosigner: chance(),
-      gift: chance(),
-      price,
-      severalHomes: chance(),
-      income: wild ? between(LIMITS.income) : 4_000 + next(16_001),
-      debts: wild ? between(LIMITS.debts) : next(2_501),
-      savings: wild ? between(LIMITS.savings) : next(200_001),
-      slowPayments: between(LIMITS.slowPayments),
-      lateMortgage: between(LIMITS.lateMortgage),
-      mortgageBefore: chance(),
-      bankruptcy: chance(),
-      unverified: chance(),
-      sex: pick(["woman", "man"] as const),
-      origin: pick(ORIGINS),
-      age: between(LIMITS.age),
-      married: chance(),
-      dependants: next(6),
-      college: chance(),
-      neighbourhood: pick(NEIGHBOURHOODS).id,
-      work: pick(WORK).id,
-      selfEmployed: chance(),
-    };
-  });
-}
+// The companies' servers, in Rust, are tested against this file too. After changing a
+// company's file on purpose, run `node scripts/examples.mjs`.
+const examples: Record<string, [form: Form, row: number[]][]> = JSON.parse(
+  readFileSync(new URL("./recipe.examples.json", import.meta.url), "utf8"),
+);
 
-describe("the recipe", () => {
-  // The lender's own copy, in Rust, is tested against this file too.
-  // After changing the recipe on purpose, run `npx vitest run -u`.
-  it("encodes every example as recorded", async () => {
-    const examples = exampleForms(240).map((form) => ({ form, row: encode(form) }));
-    await expect(`[\n${examples.map((example) => JSON.stringify(example)).join(",\n")}\n]\n`).toMatchFileSnapshot(
-      "./recipe.examples.json",
-    );
-  });
+describe.each(COMPANIES.map((company) => [company.name, company] as const))("%s", (_, company) => {
+  const mine = examples[company.id]!;
 
-  it("gives whole numbers from 0 to 256", () => {
-    for (const form of exampleForms(240)) {
-      const row = encode(form);
-      expect(row).toHaveLength(FACTS);
+  it("encodes every example as recorded, in 28 whole numbers from 0 to 256", () => {
+    expect(mine.length).toBeGreaterThanOrEqual(200);
+    for (const [form, row] of mine) {
+      expect(encode(company, form)).toEqual(row);
+      expect(row).toHaveLength(28);
       expect(row.every((number) => Number.isInteger(number) && number >= 0 && number <= 256)).toBe(true);
     }
   });
 
+  it("has a public file whose parts fit together", () => {
+    const ids = company.fields.map(({ id }) => id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const { facts, with: partners = [] } of [...company.who, ...company.ask]) {
+      for (const id of [...facts, ...partners]) expect(fieldOf(company, id).id).toBe(id);
+    }
+    expect(company.who).toHaveLength(4);
+    expect(company.ask).toHaveLength(4);
+    expect(JSON.stringify(company)).not.toMatch(/\b(un)?fair\b/i);
+  });
+
+  it("finds nothing wrong with its own examples, and says what is missing from an empty form", () => {
+    for (const [form] of mine) expect(problemsOn(company, form)).toEqual({});
+    expect(Object.keys(problemsOn(company, {}))).toEqual(company.fields.map(({ id }) => id));
+  });
+});
+
+describe("a form", () => {
+  const [quillbrook, wrenfield] = COMPANIES as [(typeof COMPANIES)[0], (typeof COMPANIES)[0]];
+
+  it("says what is wrong in plain words", () => {
+    const form = { ...examples.quillbrook![0]![0], income: 50, years: 12.5, origin: "martian" };
+    expect(problemsOn(quillbrook, form)).toEqual({
+      income: "Enter $100 to $1,000,000.",
+      years: "Enter a whole number.",
+      origin: "Choose one.",
+    });
+  });
+
+  it("draws only what it asks", () => {
+    expect(lookOf(wrenfield, { ...examples.wrenfield![0]![0], name: "jamal" })).toEqual({ sex: "man", origin: "black", age: null });
+  });
+
   it("works out a monthly cost a mortgage calculator agrees with", () => {
     // $300,000 over 30 years at 6.75% is $1,945.79 a month; tax and insurance on $400,000 is $500.
-    expect(monthlyHomeCost({ amount: 300_000, years: 30, price: 400_000 })).toBe(244_579);
+    const home = { amount: 300_000, years: 30, price: 400_000, yearlyRatePercent: 6.75, yearlyPercentOfPrice: 1.5 };
+    expect(monthlyHomeCost(home)).toBe(244_579);
   });
 });

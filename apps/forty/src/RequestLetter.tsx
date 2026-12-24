@@ -1,6 +1,6 @@
 import { useState, useSyncExternalStore } from "react";
 import { currentRequest, onRequest, openRequest } from "./request.ts";
-import { PLACES, requestLetter, SOURCES, type PlaceId } from "./requestLetter.ts";
+import { PLACES, requestLetter, sourceOf, type PlaceId } from "./requestLetter.ts";
 
 /** A letter that asks a company these questions directly. The visitor copies it and sends it. */
 export function RequestLetter() {
@@ -18,7 +18,7 @@ export function RequestLetter() {
     );
   }
   const text = requestLetter(request);
-  const source = SOURCES[request.place];
+  const source = sourceOf(request);
   const copy = () => {
     navigator.clipboard.writeText(text).then(
       () => setCopied(true),

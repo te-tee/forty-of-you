@@ -5,27 +5,18 @@
  * written out here, so a component never has to turn an id into words.
  */
 
-import type { Form } from "./form.ts";
-import type { DraftSet } from "./versions.ts";
+import type { Form, Group, Look } from "./company.ts";
 
 export type Answer = "yes" | "no";
 
 /** The two sets of forty. */
 export type SetId = "who" | "ask";
 
-/**
- * A fact on the application form.
- *
- * - `who`: who someone is
- * - `stand-in`: something that can stand in for who they are
- * - `ask`: what they ask for
- * - `money`: their income, debts and payment history
- */
-export type FactGroup = "who" | "stand-in" | "ask" | "money";
-
+/** One question on the form, and what someone answered. */
 export interface Fact {
   id: string;
-  group: FactGroup;
+  /** `who` they are, a `stand-in` for that, what they `ask` for, or their `money`. */
+  group: Group;
   /** Such as "Neighbourhood". */
   label: string;
   /** The value as a person would say it, such as "$143,000" or "Harbour side". */
@@ -80,15 +71,8 @@ export interface Version {
   answer: Answer;
   /** True when this version got a different answer from yours. */
   different: boolean;
-  /** Who this version is, for drawing its face. The same for all forty in the ask set. */
+  /** Who this version is, for drawing its face. A part is null when the form does not ask it. */
   look: Look;
-}
-
-/** What a face may show. Only facts from the form, never a guess. */
-export interface Look {
-  sex: "woman" | "man";
-  origin: string;
-  age: number;
 }
 
 /** Ten versions that belong together. */
@@ -161,11 +145,3 @@ export type Report =
   | { outcome: "caught"; letter: Letter; steps: CheckStep[]; failed: CheckId; headline: string }
   | { outcome: "refused"; letter: Letter; steps: CheckStep[]; headline: string }
   | { outcome: "unreachable"; letter: Letter; steps: CheckStep[]; headline: string };
-
-/** Where the visitor is in the journey. */
-export type Stage =
-  | { at: "letter"; samples: Letter[] }
-  | { at: "worry"; letter: Letter }
-  | { at: "send"; letter: Letter; sets: Record<SetId, DraftSet>; recipients: { name: string; origin: string }[] }
-  | { at: "asking"; letter: Letter; steps: CheckStep[] }
-  | { at: "result"; report: Report };

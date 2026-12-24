@@ -1,19 +1,25 @@
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { applyTo, askCompany, type Parties } from "../apps/forty/src/check/ask.ts";
-import type { Rehearsal } from "../apps/forty/src/check/lender.ts";
-import { SAMPLES } from "../apps/forty/src/samples.ts";
+import { applyTo, askCompany, type Parties, type Place } from "../apps/forty/src/check/ask.ts";
+import type { Rehearsal } from "../apps/forty/src/check/company.ts";
+import { SAMPLES } from "../apps/forty/src/applications.ts";
 import { loadChecker, type Claim } from "../packages/checker/src/check.ts";
-import { draftVersions, readLetter, type Letter, type Seal } from "../packages/protocol/src/index.ts";
+import { companyCalled, draftVersions, readLetter, type Letter, type Seal } from "../packages/protocol/src/index.ts";
 // @ts-expect-error: a plain script, shared with the local server
 import { serveSite } from "../scripts/serve.mjs";
 
-// The whole journey against the real lender's server and the real checker. Only the three
+// The whole journey against the companies' real servers and the real checker. Only the three
 // witnesses are played by this test, so that it can also make them disagree or fall silent.
-const LENDER = { name: "Quillbrook Home Loans", origin: "http://localhost:4200" };
+const PLACES: Record<string, Place> = {
+  quillbrook: { name: "Quillbrook Home Loans", origin: "http://localhost:4200" },
+  wrenfield: { name: "Wrenfield Staffing", origin: "http://localhost:4400" },
+};
 const WITNESSES = ["library", "courier", "borrowers"].map((name) => ({ name, origin: `https://${name}.test` }));
-const parties: Parties = { lender: LENDER, witnesses: WITNESSES };
-const held: Seal[] = JSON.parse(readFileSync("apps/lender/test-lender/seals.json", "utf8")).seals;
+const partiesOf = (letter: Letter): Parties => ({
+  company: Object.values(PLACES).find(({ name }) => name === letter.company)!,
+  witnesses: WITNESSES,
+});
+const held: Seal[] = JSON.parse(readFileSync("packages/witness/test-seals.json", "utf8")).seals;
 
 let lists: Record<string, Seal[] | null>;
 const realFetch = globalThis.fetch;
@@ -24,22 +30,22 @@ vi.stubGlobal("fetch", (address: string, init?: RequestInit) => {
   return seals ? Promise.resolve(Response.json({ seals })) : Promise.reject(new TypeError("No answer."));
 });
 
-let server: { close(): void };
+let servers: { close(): void }[] = [];
 let checker: { check(claim: Claim): Promise<{ holds: boolean; ms: number }> };
 const letters: Record<string, Letter> = {};
 
 beforeAll(async () => {
-  server = await serveSite("lender");
+  servers = await Promise.all(["lender", "agency"].map(serveSite));
   const holds = await loadChecker(readFileSync("packages/checker/checker.wasm"));
   checker = { check: async (claim) => ({ holds: holds(claim), ms: 0 }) };
-  for (const { id, person, form, ai } of SAMPLES) letters[id] = await applyTo(LENDER, person, form, ai);
+  for (const { id, company, person, form, ai } of SAMPLES) letters[id] = await applyTo(PLACES[company]!, person, form, ai);
 }, 30_000);
-afterAll(() => server?.close());
+afterAll(() => servers.forEach((server) => server.close()));
 
 function ask(letter: Letter, how: { rehearse?: Rehearsal; to?: Parties; holding?: typeof lists } = {}) {
   lists = { library: held, courier: held, borrowers: held, ...how.holding };
-  const sets = draftVersions(letter.form, letter.answer);
-  return askCompany({ letter, sets, parties: how.to ?? parties, checker, ...(how.rehearse && { rehearse: how.rehearse }) });
+  const sets = draftVersions(companyCalled(letter.company), letter.form, letter.answer);
+  return askCompany({ letter, sets, parties: how.to ?? partiesOf(letter), checker, ...(how.rehearse && { rehearse: how.rehearse }) });
 }
 
 describe("asking an honest company", () => {
@@ -88,12 +94,12 @@ describe("asking a company that cheats", () => {
 });
 
 describe("when a site is down", () => {
-  it("blames nobody when the lender does not answer", async () => {
-    const to = { ...parties, lender: { ...LENDER, origin: "http://localhost:4999" } };
+  it("blames nobody when the company does not answer", async () => {
+    const to = { company: { name: "Quillbrook Home Loans", origin: "http://localhost:4999" }, witnesses: WITNESSES };
     expect((await ask(letters["noor"]!, { to })).outcome).toBe("unreachable");
   });
 
-  it("asks nothing of the lender when too few witnesses answer", async () => {
+  it("asks nothing of the company when too few witnesses answer", async () => {
     const report = await ask(letters["noor"]!, { holding: { library: null, courier: null } });
     expect(report.outcome).toBe("unreachable");
   });

@@ -1,0 +1,14 @@
+[package]
+name = "wrenfield"
+description = "The server of Wrenfield Staffing."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "wrenfield"
+path = "api/ask.rs"
+
+[dependencies]
+forty-company.workspace = true

@@ -1,20 +1,15 @@
 import { useState, type FormEvent } from "react";
 import type { AgentHandle } from "@forty/agent-site/client";
-import type { Form } from "@forty/protocol";
+import type { Company } from "@forty/protocol";
 
-/** Worries to press, for someone who does not want to type. */
-function readyWorries(form: Form): string[] {
-  const less = Math.round((form.amount * 0.92) / 1_000) * 1_000;
-  return [
-    "I think it was because of where I live.",
-    `Would a ${form.sex === "woman" ? "man" : "woman"} have got another answer?`,
-    "Was it my age?",
-    `What if I had asked for $${less.toLocaleString("en-US")} and someone signed too?`,
-  ];
+interface WorryBoxProps {
+  agent: AgentHandle | null;
+  company: Company;
+  onReply(reply: string | null): void;
 }
 
 /** One box for plain words. What someone writes goes to the guide, who sets up the versions. */
-export function WorryBox({ agent, form, onReply }: { agent: AgentHandle | null; form: Form; onReply(reply: string | null): void }) {
+export function WorryBox({ agent, company, onReply }: WorryBoxProps) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -53,7 +48,7 @@ export function WorryBox({ agent, form, onReply }: { agent: AgentHandle | null; 
         </button>
       </div>
       <div className="letters" role="group" aria-label="Or pick one">
-        {readyWorries(form).map((words) => (
+        {company.worries.map((words) => (
           <button
             key={words}
             type="button"

@@ -22,7 +22,7 @@ jobs:
             target
           key: sites-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
       - run: npm ci
-      - run: npm run lender
+      - run: npm run companies
       - run: npm run check
       - run: npm run pages
       - run: npm run journey

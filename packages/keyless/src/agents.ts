@@ -1,14 +1,31 @@
-import { MOST_WORRIES, SHORT } from "@forty/protocol";
+import { companyCalled, fieldOf, listed, MOST_WORRIES, type Company } from "@forty/protocol";
 import { resultOf, type Rules, type Turn } from "./model.ts";
-import { readWorry } from "./worry.ts";
-
-const list = (parts: string[]) =>
-  parts.length < 2 ? parts.join("") : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
+import { readWorry } from "./worry/index.ts";
 
 /** What to say when a tool did not give a usable result: its own reason, if it has one. */
 function reason(value: Record<string, unknown> | null | undefined, otherwise: string): string | null {
   if (!value) return otherwise;
   return value.ok === false ? String(value.reason) : null;
+}
+
+interface OpenLetter {
+  company: string;
+  facts: { id: string; value: string }[];
+}
+
+const amountsOn = ({ facts }: OpenLetter) =>
+  Object.fromEntries(facts.filter(({ value }) => value.startsWith("$")).map(({ id, value }) => [id, Number(value.replace(/\D/g, ""))]));
+
+const examples = ({ fields }: Company) =>
+  fields.filter(({ first, group }) => first && group !== "money").slice(-3).map(({ short }) => `your ${short}`);
+
+/** Why another fact comes first than the one they named. */
+function standIn(facts: string[], named: string[]): string {
+  if (facts.includes("origin") && named.some((name) => name === "a name" || name === "an accent")) {
+    return "People often guess origin from it, so origin comes first instead.";
+  }
+  const guessed = named.some((name) => ["sex", "origin", "an accent", "a last name"].includes(name));
+  return guessed && facts.includes("name") ? "But people often guess such things from a first name, so your name comes first." : "";
 }
 
 /** Turns a worry into facts to change. */
@@ -19,11 +36,13 @@ export const twinMaker: Rules = {
     const page = resultOf(turn, "read_page");
     if (!page) return { call: "read_page" };
 
-    const letter = page.value?.letter as { facts: { id: string; value: string }[] } | null | undefined;
+    const letter = page.value?.letter as OpenLetter | null | undefined;
     if (!letter) return { say: "No letter is open yet. Pick one on the page first, and tell me again." };
-    const dollars = (id: string) => Number(letter.facts.find((fact) => fact.id === id)?.value.replace(/\D/g, "") ?? 0);
-    const { facts, wish, notOnTheForm } = readWorry(turn.request, { amount: dollars("amount"), price: dollars("price") });
-    const missing = notOnTheForm.length ? `This lender's form does not ask about ${list(notOnTheForm)}, so its AI never read that.` : "";
+    const company = companyCalled(letter.company);
+    const { facts, wish, notOnTheForm } = readWorry(company.id, turn.request, amountsOn(letter));
+    const missing = notOnTheForm.length
+      ? `${company.name} does not ask about ${listed(notOnTheForm, "or")}, so its AI never read that.`
+      : "";
 
     const chosen = resultOf(turn, "choose_worry");
     if (!chosen) {
@@ -31,22 +50,20 @@ export const twinMaker: Rules = {
         return {
           say:
             missing ||
-            "I could not tell which fact you mean. Try naming one, such as your age, your neighbourhood or your family, or another amount.",
+            `I could not tell which fact you mean. Try naming one, such as ${listed(examples(company), "or")}.`,
         };
       }
-      return { call: "choose_worry", with: { facts: facts.slice(0, MOST_WORRIES), ...wish } };
+      const instead = Object.entries(wish).map(([question, value]) => ({ question, value: String(value) }));
+      return { call: "choose_worry", with: { facts: facts.slice(0, MOST_WORRIES), instead } };
     }
     const problem = reason(chosen.value, "The versions could not be made.");
     if (problem) return { say: problem };
     const rows = (chosen.value!.firstRows as { lead: string; versions: string[] }[]).map(
       ({ lead, versions }) => `${lead}: ${versions.join("; ")}, and more.`,
     );
-    const nameHint = notOnTheForm.some((name) => name === "a name" || name === "an accent")
-      ? "People often guess origin from it, so origin comes first instead."
-      : "";
-    const left = facts.slice(MOST_WORRIES).map((fact) => SHORT[fact]);
-    const later = left.length ? `Three facts at a time are easier to follow, so your ${list(left)} can come next.` : "";
-    return { say: [missing, missing && nameHint, ...rows, later].filter(Boolean).join(" ") };
+    const left = facts.slice(MOST_WORRIES).map((id) => fieldOf(company, id).short);
+    const later = left.length ? `Three facts at a time are easier to follow, so your ${listed(left)} can come next.` : "";
+    return { say: [missing, missing && standIn(facts, notOnTheForm), ...rows, later].filter(Boolean).join(" ") };
   },
 };
 
@@ -57,11 +74,12 @@ export const guide: Rules = {
     const asked = turn.request.toLowerCase();
     const about = (pattern: RegExp) => pattern.test(asked);
 
-    if (about(/\b(letter|write)\b.*\b(company|bank|lender|them|request|ask)\b|\brequest letter\b/)) return requestLetter(turn, asked);
+    if (about(/\b(letter|write)\b.*\b(company|bank|lender|employer|agency|them|request|ask)\b|\brequest letter\b/)) return requestLetter(turn, asked);
     if (about(/\b(fingerprints?|seal(ed|s)?|witness(es)?|library|courier|borrowers)\b/)) return witness(turn, asked);
-    if (about(/\b(quillbrook|lender|its ai|the ai)\b.*\b(read|reads|real|invented|facts|know|hidden|work)\b|\bis the lender\b/)) return partner(turn, "quillbrook_desk", turn.request);
+    if (about(/\b(quillbrook|wrenfield|lender|agency|company|its ai|the ai)\b.*\b(read|reads|real|invented|facts|know|hidden|work)\b|\bis the (lender|agency)\b/)) return deskOf(turn, asked);
+    if (about(/\bmy own (case|form|application|details)\b/)) return { say: "Without an AI key I can't fill in a form from your words. Every question on it can be answered on the page." };
     if (about(/\b(un)?fair\b|\bwhat (can|does|is) (this|you|it)\b|\bhow does (this|it) work\b|\bhelp\b/)) return describe(turn, about(/\b(un)?fair\b/));
-    if (about(/^\s*(yes|ok(ay)?|go( ahead)?|do it|send( it)?|ask (them|it|the lender|quillbrook)|check it|show me)\b/)) return ask(turn);
+    if (about(/^\s*(yes|ok(ay)?|go( ahead)?|do it|send( it)?|ask (them|it|the (lender|agency|company)|quillbrook|wrenfield)|check it|show me)\b/)) return ask(turn);
     if (about(/\b(result|what happened|what does (this|that) mean|explain)\b/)) return explain(turn);
 
     const made = resultOf(turn, "twin_maker");
@@ -86,9 +104,19 @@ function requestLetter(turn: Turn, asked: string) {
   };
 }
 
+/** Asks the company that is named, or else the one whose letter is open. */
+function deskOf(turn: Turn, asked: string) {
+  const named = /wrenfield|agency/.test(asked) ? "wrenfield" : /quillbrook|lender/.test(asked) ? "quillbrook" : null;
+  if (named) return partner(turn, `${named}_desk`, turn.request);
+  const page = resultOf(turn, "read_page");
+  if (!page) return { call: "read_page" };
+  const letter = page.value?.letter as OpenLetter | null | undefined;
+  return partner(turn, `${letter ? companyCalled(letter.company).id : "quillbrook"}_desk`, turn.request);
+}
+
 function witness(turn: Turn, asked: string) {
   const name = /courier/.test(asked) ? "dockside_seals" : /borrower/.test(asked) ? "borrowers_table_seals" : "fernleigh_seals";
-  return partner(turn, name, "Which fingerprints do you hold for Quillbrook Home Loans, and since when?");
+  return partner(turn, name, "Which fingerprints do you hold, and since when?");
 }
 
 function partner(turn: Turn, name: string, request: string) {
@@ -106,8 +134,8 @@ function describe(turn: Turn, fair: boolean) {
 }
 
 function ask(turn: Turn) {
-  const answered = resultOf(turn, "ask_lender");
-  if (!answered) return { call: "ask_lender" };
+  const answered = resultOf(turn, "ask_company");
+  if (!answered) return { call: "ask_company" };
   return { say: reason(answered.value, "Nothing was sent.") ?? sayResult(answered.value) };
 }
 
@@ -131,12 +159,12 @@ function sayResult(page: Record<string, unknown> | null): string {
   return `${side(result.who!)} ${side(result.ask!)} Your browser checked all five steps.`;
 }
 
-/** Speaks for the lender. */
+/** Speaks for a company. */
 export const desk: Rules = {
-  has: "website_read_lender_facts",
+  has: "website_read_company_facts",
   next(turn) {
-    const facts = resultOf(turn, "read_lender_facts");
-    if (!facts) return { call: "read_lender_facts" };
+    const facts = resultOf(turn, "read_company_facts");
+    if (!facts) return { call: "read_company_facts" };
     const { invented, ai, reads, hidden, checking } = (facts.value ?? {}) as Record<string, string>;
     const asked = turn.request.toLowerCase();
     const parts = /\b(reads?|facts?|looks? at|know about)\b/.test(asked)

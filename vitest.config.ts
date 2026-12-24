@@ -1,5 +1,9 @@
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
-  test: { include: ["tests/**/*.test.ts", "packages/**/*.test.ts", "apps/**/*.test.ts"] },
+  test: {
+    // Two files start the companies' servers, which have fixed addresses.
+    fileParallelism: false,
+    include: ["tests/**/*.test.ts", "packages/**/*.test.ts", "apps/**/*.test.ts"],
+  },
 });

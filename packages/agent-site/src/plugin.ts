@@ -15,7 +15,7 @@ const FIXED_MODULES = {
 } as const;
 
 export interface AgentSiteOptions {
-  /** Which of the five sites this is. */
+  /** Which site this is. */
   site: SiteName;
   /** Where network.hocon and agent-manifest.json live. Defaults to `<app>/agent`. */
   agentDir?: string;

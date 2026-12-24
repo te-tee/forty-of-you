@@ -1,6 +1,6 @@
-import type { Form } from "./form.ts";
+import { companyCalled } from "./companies.ts";
+import { inWords, type Form } from "./company.ts";
 import type { Answer, Letter, SignedLetter } from "./types.ts";
-import { factsOf } from "./words.ts";
 
 interface Payload {
   version: number;
@@ -19,7 +19,11 @@ interface Payload {
 export function readLetter(signed: SignedLetter): Letter {
   const { version, ...said } = JSON.parse(signed.payload) as Payload;
   if (version !== 1) throw new Error("This letter is of a kind this page cannot read.");
-  return { ...said, facts: factsOf(said.form), signed };
+  const facts = companyCalled(said.company).fields.map((field) => {
+    const { id, group, label } = field;
+    return { id, group, label, value: inWords(field, said.form[id]) };
+  });
+  return { ...said, facts, signed };
 }
 
 /** Whether the holder of `key` (a P-256 public key, base64url) signed exactly this letter. */

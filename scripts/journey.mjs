@@ -1,5 +1,5 @@
 // Walks the whole journey in Chrome, as a visitor without an AI key would: a worry in plain words, every sample letter to its ending, on a
-// phone and on a computer, and every way of cheating. Run `npm run lender` and `npm run build` first.
+// phone and on a computer, and every way of cheating. Run `npm run companies` and `npm run build` first.
 //
 //   CHROME=/path/to/chrome npm run journey [-- --shots <folder>]
 import { chromium } from "playwright-core";
@@ -11,12 +11,14 @@ const LETTERS = [
   { sample: 1, ending: [/^\d+ of the 40 got a different answer\.$/, "A smaller amount would have been a yes."] },
   { sample: 2, ending: ["Who you are changed nothing.", "Some other requests would have been a no."] },
   { sample: 3, ending: ["Who you are changed nothing.", "Nothing here would have changed the answer."] },
+  { sample: 4, ending: [/^\d+ of the 40 got a different answer\.$/, "A special skill on the list would have been a yes."] },
 ];
 const CHEATS = {
   "kinder-ai": "These answers do not come from the AI that wrote your letter.",
   "turned-answer": "These answers do not come from the AI that wrote your letter.",
   "other-people": "These answers do not come from the AI that wrote your letter.",
-  refuse: "Quillbrook Home Loans would not answer.",
+  // The last letter is from Wrenfield, so that is who gets asked to cheat.
+  refuse: "Wrenfield Staffing would not answer.",
 };
 
 const shots = process.argv.includes("--shots") ? process.argv[process.argv.indexOf("--shots") + 1] : null;
@@ -33,7 +35,7 @@ async function walk(size, viewport) {
   const page = await browser.newPage({ viewport });
   page.on("pageerror", (error) => problems.push(`${size}: ${error.message}`));
   page.on("console", (message) => {
-    // The lender refusing is an answer the page handles, though the browser logs it.
+    // A company refusing is an answer the page handles, though the browser logs it.
     if (message.type() === "error" && !message.text().includes("403")) problems.push(`${size}: ${message.text()}`);
   });
   const step = (name) => page.locator(`[data-do="${name}"]`);
@@ -91,9 +93,19 @@ async function talk() {
   };
   await say("Since when has the library held the fingerprint?");
   await page.getByRole("button", { name: "Allow", exact: true }).click();
-  await expect("the witness", page.locator("#ns-msgs"), "Fernleigh Library holds 2 fingerprints");
+  await expect("the witness", page.locator("#ns-msgs"), "Fernleigh Library holds 3 fingerprints");
   await say("Write a letter to a company that refuses. I live in the EU.");
   await expect("the letter", page.locator("[data-request]"), "C-203/22");
+
+  // The same words mean something else on another company's form.
+  await page.goto(`${origins.local.forty}/`);
+  await page.locator('[data-do="open-letter"]').last().click();
+  await page.locator("#worry").fill("They saw I am Black. What if I had 10 years of experience?");
+  await page.locator('[data-do="worry"]').click();
+  await expect("the job worry", page.locator("[data-said]"), "often guess such things from a first name");
+  await page.locator('[data-do="send"]').click();
+  await expect("the job answer", page.locator("[data-worry]"), /versions with a different name got a yes/);
+  await expect("the job wish", page.locator("[data-worry]"), "If you had 10 years of experience, the answer would");
   await page.close();
 }
 

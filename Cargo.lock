@@ -345,6 +345,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "forty-company"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "forty-circuit",
+ "getrandom 0.4.4",
+ "hex",
+ "http-body-util",
+ "jiff",
+ "p256",
+ "rand_core 0.10.1",
+ "serde",
+ "serde_json",
+ "tokio",
+ "vercel_runtime",
+]
+
+[[package]]
 name = "funty"
 version = "2.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -886,18 +904,7 @@ dependencies = [
 name = "quillbrook"
 version = "0.1.0"
 dependencies = [
- "base64 0.22.1",
- "forty-circuit",
- "getrandom 0.4.4",
- "hex",
- "http-body-util",
- "jiff",
- "p256",
- "rand_core 0.10.1",
- "serde",
- "serde_json",
- "tokio",
- "vercel_runtime",
+ "forty-company",
 ]
 
 [[package]]
@@ -1407,6 +1414,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ae137229bcbd6cdf0f7b80a31df61766145077ddf49416a728b02cb3921ff3fc"
 dependencies = [
  "windows-link 0.2.1",
+]
+
+[[package]]
+name = "wrenfield"
+version = "0.1.0"
+dependencies = [
+ "forty-company",
 ]
 
 [[package]]

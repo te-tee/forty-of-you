@@ -1,5 +1,6 @@
 import type { ProofChecker } from "@forty/checker";
 import {
+  companyCalled,
   encode,
   fromBase64Url,
   readLetter,
@@ -19,14 +20,14 @@ import {
   type SignedLetter,
 } from "@forty/protocol";
 import {
-  askLender,
+  post,
   Refused,
   Unreachable,
   type DecideQuestion,
   type ProvedAnswers,
   type ProveQuestion,
   type Rehearsal,
-} from "./lender.ts";
+} from "./company.ts";
 
 export interface Place {
   name: string;
@@ -35,14 +36,14 @@ export interface Place {
 
 /** Everyone the check talks to. */
 export interface Parties {
-  lender: Place;
+  company: Place;
   witnesses: Place[];
 }
 
-/** Sends an application to the lender and gives back its signed letter. */
-export async function applyTo(lender: Place, person: string, form: Form, ai?: string): Promise<Letter> {
+/** Sends an application to a company and gives back its signed letter. */
+export async function applyTo(company: Place, person: string, form: Form, ai?: string): Promise<Letter> {
   const question: DecideQuestion = { ask: "decide", person, form, ...(ai && { ai }) };
-  const { answer } = await askLender<{ letter: SignedLetter }>(lender.origin, question);
+  const { answer } = await post<{ letter: SignedLetter }>(company.origin, question);
   return readLetter(answer.letter);
 }
 
@@ -65,6 +66,7 @@ export async function askCompany(options: {
 }): Promise<Report> {
   const { letter, sets, parties, checker, onStep, rehearse } = options;
   const company = letter.company;
+  const file = companyCalled(company);
   const crossings: Crossing[] = [];
 
   let steps: CheckStep[] = [
@@ -137,7 +139,7 @@ export async function askCompany(options: {
 
   // 3. Our own reading of the form against the company's.
   mark("about-you", "running");
-  const own = encode(letter.form);
+  const own = encode(file, letter.form);
   if (own.length !== letter.row.length || own.some((fact, index) => fact !== letter.row[index])) {
     return caught("about-you", "The numbers the AI read are not your form.", `${company}'s AI did not read your form as it is.`);
   }
@@ -150,7 +152,7 @@ export async function askCompany(options: {
   let proved: ProvedAnswers;
   try {
     const question: ProveQuestion = { ask: "prove", letter: letter.signed, versions, ...(rehearse && { rehearse }) };
-    const { answer, sentBytes, receivedBytes } = await askLender<ProvedAnswers>(parties.lender.origin, question);
+    const { answer, sentBytes, receivedBytes } = await post<ProvedAnswers>(parties.company.origin, question);
     proved = answer;
     crossings.push(
       { from: "Your browser", to: company, what: "Your letter and 80 versions of you, as numbers", bytes: sentBytes },
@@ -190,8 +192,8 @@ export async function askCompany(options: {
   return {
     outcome: "checked",
     letter,
-    who: resultOf(sets.who, yours, theirs.slice(0, 40)),
-    ask: resultOf(sets.ask, yours, theirs.slice(40)),
+    who: resultOf(file, sets.who, yours, theirs.slice(0, 40)),
+    ask: resultOf(file, sets.ask, yours, theirs.slice(40)),
     steps,
     crossings,
     proveMs: proved.proveMs,

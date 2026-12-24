@@ -27,8 +27,8 @@ export function witnessSite(witness: Witness): UserConfig {
           "site-actions": here("./site-actions.ts"),
           "bridge/bridge-actions": here("./bridge-actions.ts"),
         },
-        // On this computer the lender is the test lender, so the witnesses hold its fingerprints.
-        files: whereItRuns() === "local" ? { "seals.json": here("../../../apps/lender/test-lender/seals.json") } : {},
+        // On this computer the companies run their test AIs, so the witnesses hold those fingerprints.
+        files: whereItRuns() === "local" ? { "seals.json": here("../test-seals.json") } : {},
         tokens: { name: witness.name, network: witness.network, color: witness.color },
       }),
     ],

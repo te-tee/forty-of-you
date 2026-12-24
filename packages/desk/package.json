@@ -1,0 +1,16 @@
+{
+  "name": "@forty/desk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The site of a company that has joined: what it says about its AI, and the agent at its desk.",
+  "exports": {
+    "./vite": "./src/vite.ts",
+    "./app": "./src/main.tsx"
+  },
+  "dependencies": {
+    "@forty/agent-site": "*",
+    "@forty/keyless": "*",
+    "@forty/ui": "*"
+  }
+}

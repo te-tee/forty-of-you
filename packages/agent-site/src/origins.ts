@@ -1,6 +1,6 @@
 import origins from "../../../origins.json" with { type: "json" };
 
-export const SITES = ["forty", "lender", "library", "courier", "borrowers"] as const;
+export const SITES = ["forty", "lender", "agency", "library", "courier", "borrowers"] as const;
 export type SiteName = (typeof SITES)[number];
 export type Origins = Record<SiteName, string>;
 

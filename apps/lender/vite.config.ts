@@ -1,7 +1,4 @@
-import react from "@vitejs/plugin-react";
-import { agentSite } from "@forty/agent-site/vite";
-import { defineConfig } from "vite";
+import { companySite } from "@forty/desk/vite";
+import desk from "./desk.json" with { type: "json" };
 
-export default defineConfig({
-  plugins: [react(), agentSite({ site: "lender" })],
-});
+export default companySite(desk);

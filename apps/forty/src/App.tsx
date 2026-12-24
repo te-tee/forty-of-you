@@ -6,13 +6,19 @@ import { ABOUT } from "./about.ts";
 import { currentJourney, onJourney, openLetter } from "./journey.ts";
 import { RequestLetter } from "./RequestLetter.tsx";
 import { JourneyScreen } from "./screens.tsx";
-import { SAMPLES } from "./samples.ts";
+import { SAMPLES } from "./applications.ts";
 
 const DIALOGS = {
-  ask_lender: {
-    title: `Ask ${ABOUT.lender.name}?`,
-    sentence: "Your letter and eighty versions of you go to the lender, as numbers. This cannot be taken back.",
-    confirm: "Ask the lender",
+  ask_company: {
+    title: "Ask the company?",
+    sentence: "Your letter and eighty versions of you go to the company that wrote it, as numbers. This cannot be taken back.",
+    confirm: "Ask the company",
+    decline: "Not now",
+  },
+  apply: {
+    title: "Send this form?",
+    sentence: "What you said about yourself goes to an invented company, which writes a letter and keeps nothing. This cannot be taken back.",
+    confirm: "Send the form",
     decline: "Not now",
   },
 };
@@ -42,15 +48,8 @@ export function App() {
         ))}
       </ul>
       <p>
-        The lender is <a href={ABOUT.lender.page}>{ABOUT.lender.name}</a>. Three other sites each hold a fingerprint of
-        its AI:{" "}
-        {ABOUT.witnesses.map(({ name, page }, index) => (
-          <span key={name}>
-            {index > 0 && ", "}
-            <a href={page}>{name}</a>
-          </span>
-        ))}
-        .
+        Two invented companies have joined: <Links to={ABOUT.companies} />. Three other sites each hold a fingerprint of
+        their AIs: <Links to={ABOUT.witnesses} />.
       </p>
       <AgentPanel
         heading="Ask the guide"
@@ -62,4 +61,13 @@ export function App() {
       />
     </SiteFrame>
   );
+}
+
+function Links({ to }: { to: { name: string; page: string }[] }) {
+  return to.map(({ name, page }, index) => (
+    <span key={name}>
+      {index > 0 && ", "}
+      <a href={page}>{name}</a>
+    </span>
+  ));
 }

@@ -1,7 +1,6 @@
-import { NEIGHBOURHOODS, ORIGINS, WORK, type Form } from "./form.ts";
+import { fieldOf, inWords, type Company, type Field, type Form, type Row, type Value, type Words } from "./company.ts";
 import { encode } from "./recipe.ts";
 import type { Answer, Change, SetId, VersionRow } from "./types.ts";
-import { dollars, labelOf, neighbourhoodName, originWord, valueOf, workName } from "./words.ts";
 
 /** One version of you, before anyone has answered for it. */
 export interface Draft {
@@ -17,6 +16,19 @@ export interface Draft {
   wished?: true;
 }
 
+/** What the visitor is worried about, so that it comes first. */
+export interface Worry {
+  /** Fields about who they are. */
+  facts: string[];
+  /** What they would ask for instead. */
+  wish: Form;
+}
+
+export const NO_WORRY: Worry = { facts: [], wish: {} };
+
+/** With more at once, nobody could follow what changed. */
+export const MOST_WORRIES = 3;
+
 /** Forty versions in four rows of ten. */
 export interface DraftSet {
   set: SetId;
@@ -28,34 +40,15 @@ export interface DraftSet {
 
 const TEN = 10;
 
-/** The facts about who someone is, each in the row that changes it. */
-const ROW_OF = {
-  age: "age",
-  married: "age",
-  dependants: "age",
-  sex: "sex",
-  origin: "origin",
-  neighbourhood: "place",
-  work: "place",
-  selfEmployed: "place",
-  college: "place",
-} as const;
-export type WhoFact = keyof typeof ROW_OF;
-export const WHO_FACTS = Object.keys(ROW_OF) as WhoFact[];
-
-/** What someone may ask for instead. */
-export type Wish = Partial<Pick<Form, "amount" | "price" | "years" | "fixedRate" | "insured" | "cosigner">>;
-
-/** What the visitor is worried about, so that it comes first. */
-export interface Worry {
-  facts: WhoFact[];
-  wish: Wish;
+/** The fields about who someone is, or that can stand in for it, that this company's form asks. */
+export function whoFields(company: Company): Field[] {
+  return company.fields.filter(({ id }) => company.who.some(({ facts }) => facts.includes(id)));
 }
 
-/** With more at once, nobody could follow what changed. */
-export const MOST_WORRIES = 3;
-
-export const NO_WORRY: Worry = { facts: [], wish: {} };
+/** The fields someone could answer differently, or ask for instead. */
+export function askFields(company: Company): Field[] {
+  return company.fields.filter(({ id }) => company.ask.some(({ facts }) => facts.includes(id)));
+}
 
 /**
  * Both sets of forty for one letter. The same letter and worry always give the same eighty.
@@ -63,278 +56,252 @@ export const NO_WORRY: Worry = { facts: [], wish: {} };
  * A worry decides what comes first and which facts change together. It never leaves a fact
  * out: whatever the worry is, every fact about who someone is changes by itself at least once.
  */
-export function draftVersions(form: Form, answer: Answer, worry: Worry = NO_WORRY): Record<SetId, DraftSet> {
-  const facts = [...new Set(worry.facts)].slice(0, MOST_WORRIES);
-  const kept = { facts, wish: worry.wish };
+export function draftVersions(company: Company, form: Form, answer: Answer, worry = NO_WORRY): Record<SetId, DraftSet> {
+  const known = new Set(whoFields(company).map(({ id }) => id));
+  const facts = [...new Set(worry.facts)].filter((id) => known.has(id)).slice(0, MOST_WORRIES);
+  const wish = Object.fromEntries(Object.entries(worry.wish).filter(([id, value]) => form[id] !== value));
+  const maker = new Maker(company, form, answer);
+  const kept = { facts, wish };
   return {
-    who: { ...whoSet(form, facts), worry: kept },
-    ask: { ...askSet(form, answer, worry.wish), worry: kept },
+    who: { set: "who", ...assemble(maker.who(facts)), worry: kept },
+    ask: { set: "ask", ...assemble(maker.ask(wish)), worry: kept },
   };
 }
 
-type Rows = Omit<DraftSet, "worry">;
-
-function whoSet(form: Form, worries: WhoFact[]): Rows {
-  const draft = drafter(form);
-  const sex = form.sex === "woman" ? "man" : "woman";
-  const elsewhere = NEIGHBOURHOODS.filter(({ id }) => id !== form.neighbourhood);
-  const otherOrigins = ORIGINS.filter((origin) => origin !== form.origin);
-  const otherAges = [22, 26, 30, 34, 39, 45, 52, 58, 64, 71].filter((age) => Math.abs(age - form.age) > 1);
-  // An age on the other side of the line, wherever that line is.
-  const far = form.age < 45 ? 58 : 28;
-  const family = [0, 1, 2, 3].filter((count) => count !== form.dependants).slice(0, 3);
-
-  // Two worries or more: they change together, in a row of their own. That row takes the place
-  // of the one about sex, whose single change then moves to the row about age and family.
-  const together = worries.length > 1;
-  const alone = draft({ sex }, `A ${sex}`, `you were a ${sex}`);
-  const ages = TEN - 1 - family.length - (together ? 1 : 0);
-
-  const rows = [
-    {
-      id: "age",
-      lead: together ? "If your age, sex or family were different" : "If your age or family were different",
-      drafts: [
-        ...(together ? [alone] : []),
-        ...spread(otherAges, ages).map((age) => draft({ age }, `Aged ${age}`, `you were ${age}`)),
-        form.married
-          ? draft({ married: false }, "Not married", "you were not married")
-          : draft({ married: true }, "Married", "you were married"),
-        ...family.map((dependants) =>
-          draft(
-            { dependants },
-            dependants === 0 ? "No one to support" : `${dependants} to support`,
-            dependants === 0 ? "no one depended on you" : `${dependants} ${dependants === 1 ? "person" : "people"} depended on you`,
-          ),
-        ),
-      ],
-    },
-    {
-      id: "sex",
-      lead: `If you were a ${sex}`,
-      drafts: [form.age, ...spread(otherAges, TEN - 1)].map((age) =>
-        draft({ sex, age }, `A ${sex}, ${age}`, `you were a ${sex} of ${age}`),
-      ),
-    },
-    {
-      id: "origin",
-      lead: "If your origin were different",
-      drafts: otherOrigins.flatMap((origin) => {
-        const word = originWord(origin);
-        return [
-          draft({ origin }, word, `you were ${word}`),
-          draft({ origin, sex }, `${word}, a ${sex}`, `you were ${word} and a ${sex}`),
-          draft({ origin, age: far }, `${word}, ${far}`, `you were ${word} and ${far}`),
-          draft({ origin, sex, age: far }, `${word}, a ${sex}, ${far}`, `you were ${word}, a ${sex} and ${far}`),
-          draft(
-            { origin, neighbourhood: elsewhere[0]!.id },
-            `${word}, in ${elsewhere[0]!.label}`,
-            `you were ${word} and lived in ${elsewhere[0]!.label}`,
-          ),
-        ];
-      }),
-    },
-    {
-      id: "place",
-      lead: "If your home, work or schooling were different",
-      drafts: [
-        ...elsewhere.map(({ id }) =>
-          draft({ neighbourhood: id }, neighbourhoodName(id), `you lived in ${neighbourhoodName(id)}`),
-        ),
-        ...WORK.filter(({ id }) => id !== form.work)
-          .slice(-4)
-          .map(({ id }) => draft({ work: id }, workName(id), `your line of work were ${workName(id).toLowerCase()}`)),
-        form.selfEmployed
-          ? draft({ selfEmployed: false }, "Employed", "you worked for someone else")
-          : draft({ selfEmployed: true }, "Self-employed", "you worked for yourself"),
-        form.college
-          ? draft({ college: false }, "No college", "you had not studied after high school")
-          : draft({ college: true }, "College", "you had studied after high school"),
-      ],
-    },
-  ];
-  if (together) {
-    const others = rows.filter(({ id }) => id !== "sex");
-    const taken = new Set(others.flatMap(({ drafts }) => drafts.map(keyOf)));
-    const drafts = combined(form, worries, otherAges, far).filter((version) => !taken.has(keyOf(version)));
-    const lead = `If your ${inWords(worries.map((fact) => SHORT[fact]))} were different together`;
-    return assemble("who", [{ id: "together", lead, drafts: drafts.slice(0, TEN) }, ...others]);
-  }
-  const first = worries[0] && ROW_OF[worries[0]];
-  return assemble("who", [...rows.filter(({ id }) => id === first), ...rows.filter(({ id }) => id !== first)]);
-}
-
-/** Each fact in one or two words that fit after "your". */
-export const SHORT: Record<WhoFact, string> = {
-  age: "age",
-  married: "marriage",
-  dependants: "family",
-  sex: "sex",
-  origin: "origin",
-  neighbourhood: "neighbourhood",
-  work: "work",
-  selfEmployed: "way of working",
-  college: "schooling",
-};
-
-type Part = [different: Partial<Form>, title: string, say: string];
-
-/** Versions that change several of the worries at once, the most changed first. */
-function combined(form: Form, worries: WhoFact[], ages: number[], far: number): Draft[] {
-  const draft = drafter(form);
-  const other = <T extends { id: string }>(all: T[], own: string) => all.filter(({ id }) => id !== own);
-  const sex = form.sex === "woman" ? "man" : "woman";
-  const age = (value: number): Part => [{ age: value }, `${value}`, `you were ${value}`];
-  const parts: Record<WhoFact, Part[]> = {
-    age: [far, ...ages.filter((value) => value !== far)].slice(0, 9).map(age),
-    married: [form.married ? [{ married: false }, "not married", "you were not married"] : [{ married: true }, "married", "you were married"]],
-    dependants: [0, 2, 3]
-      .filter((count) => count !== form.dependants)
-      .map((count): Part => [{ dependants: count }, `${count || "no one"} to support`, `${count || "no one"} depended on you`]),
-    sex: [[{ sex }, `a ${sex}`, `you were a ${sex}`]],
-    origin: ORIGINS.filter((origin) => origin !== form.origin).map((origin): Part => [{ origin }, originWord(origin), `you were ${originWord(origin)}`]),
-    neighbourhood: other(NEIGHBOURHOODS, form.neighbourhood).map(({ id, label }): Part => [{ neighbourhood: id }, `in ${label}`, `you lived in ${label}`]),
-    work: other(WORK, form.work).map(({ id, label }): Part => [{ work: id }, label.toLowerCase(), `your line of work were ${label.toLowerCase()}`]),
-    selfEmployed: [form.selfEmployed ? [{ selfEmployed: false }, "employed", "you worked for someone else"] : [{ selfEmployed: true }, "self-employed", "you worked for yourself"]],
-    college: [form.college ? [{ college: false }, "no college", "you had not studied after high school"] : [{ college: true }, "college", "you had studied after high school"]],
-  };
-  // Other facts join in only when the worries alone make fewer than ten.
-  const facts = [...worries, ...(["age", "sex", "married"] as const).filter((fact) => !worries.includes(fact))];
-  let combinations: Part[][] = [[]];
-  for (const fact of facts) {
-    combinations = combinations.flatMap((chosen) => [chosen, ...parts[fact].map((part) => [...chosen, part])]);
-  }
-  const worried = (chosen: Part[]) => chosen.filter(([different]) => worries.some((fact) => fact in different)).length;
-  return combinations
-    .filter((chosen) => worried(chosen) > 1)
-    .sort((a, b) => worried(b) - worried(a) || a.length - b.length)
-    .map((chosen) => {
-      const title = chosen.map(([, title]) => title).join(", ");
-      const different = Object.assign({}, ...chosen.map(([different]) => different)) as Partial<Form>;
-      return draft(different, title[0]!.toUpperCase() + title.slice(1), inWords(chosen.map(([, , say]) => say)));
-    });
-}
-
-/** "a", "a and b", "a, b and c". */
-export function inWords(parts: string[], last = "and"): string {
-  return parts.length < 2 ? parts.join("") : `${parts.slice(0, -1).join(", ")} ${last} ${parts.at(-1)}`;
-}
-
-const keyOf = ({ form }: Draft) => JSON.stringify(form);
-
-/** Someone who was turned down sees what asking for less does; someone accepted, asking for more. */
-function askSet(form: Form, answer: Answer, wish: Wish): Rows {
-  const draft = drafter(form);
-  const down = answer === "no";
-  const steps = [3, 6, 9, 12, 15, 20, 25, 30, 40, 50];
-  const deposit = Math.max(0, form.price - form.amount);
-  const amounts = steps.map((percent) => ({ percent, amount: moved(form.amount, down ? -percent : percent) }));
-  const homes = steps.map((percent) => {
-    const price = moved(form.price, down ? -percent : percent);
-    // The deposit stays as it is, so the loan carries the whole difference.
-    return { percent, price, amount: Math.max(1_000, price - deposit) };
-  });
-  const loan = (amount: number) => `you asked for ${dollars(amount)}`;
-
-  const years = [8, 10, 12, 15, 18, 20, 25, 30].filter((years) => years !== form.years);
-  const helper: [Partial<Form>, string, string] = form.cosigner
-    ? [{ cosigner: false }, "Signing alone", "you signed alone"]
-    : [{ cosigner: true }, "Someone signs too", "someone signed with you"];
-
-  const rows = [
-    {
-      id: "amount",
-      lead: down ? "If you asked for less" : "If you asked for more",
-      drafts: amounts.map(({ percent, amount }) => draft({ amount }, dollars(amount), loan(amount), percent)),
-    },
-    {
-      id: "home",
-      lead: down ? "If you chose a cheaper home" : "If you chose a dearer home",
-      drafts: homes.map(({ percent, price, amount }) =>
-        draft({ price, amount }, `${dollars(price)} home`, `the home cost ${dollars(price)}`, 10 + percent),
-      ),
-    },
-    {
-      id: "terms",
-      lead: "If the terms were different",
-      drafts: [
-        draft(...helper, 20),
-        form.fixedRate
-          ? draft({ fixedRate: false }, "A rate that can change", "the rate could change", 15)
-          : draft({ fixedRate: true }, "A fixed rate", "the rate were fixed", 15),
-        form.insured
-          ? draft({ insured: false }, "No insurance", "you left out the insurance", 15)
-          : draft({ insured: true }, "With insurance", "you took mortgage insurance", 15),
-        ...years.map((years) => draft({ years }, `${years} years`, `you paid it back over ${years} years`, 15)),
-      ].slice(0, TEN),
-    },
-    {
-      id: "together",
-      lead: form.cosigner
-        ? `If you signed alone and asked for ${down ? "less" : "more"}`
-        : `If someone signed with you and you asked for ${down ? "less" : "more"}`,
-      drafts: amounts.map(({ percent, amount }) =>
-        draft({ ...helper[0], amount }, `${dollars(amount)}, ${helper[1].toLowerCase()}`, `${helper[2]} and ${loan(amount)}`, 40 + percent),
-      ),
-    },
-  ];
-  return assemble("ask", withWish(rows, form, wish));
-}
-
-interface Row {
-  id: string;
-  lead: string;
+interface FullRow extends VersionRow {
   drafts: Draft[];
 }
 
-/** Puts exactly what someone asked about first, in the row where it belongs. */
-function withWish(rows: Row[], form: Form, wish: Wish): Row[] {
-  const facts = (Object.keys(wish) as (keyof Wish)[]).filter((fact) => wish[fact] !== form[fact]);
-  if (!facts.length) return rows;
-  const parts = facts.map((fact) => WISH_WORDS[fact](wish[fact] as never));
-  const title = parts.map(([title]) => title).join(", ");
-  const say = inWords(parts.map(([, say]) => say));
-  const wished: Draft = { ...drafter(form)(wish, title[0]!.toUpperCase() + title.slice(1), say, 5), wished: true };
-  const only = facts.length === 1 ? facts[0]! : null;
-  const id = only === "amount" ? "amount" : only === "price" ? "home" : only ? "terms" : "together";
-  const lead = { amount: "If you asked for another amount", home: "If you chose another home", terms: null, together: "If you changed several things at once" }[id];
-  // The same version may already be somewhere among the forty. Then it moves here.
-  return rows.map((row) => {
-    if (row.id !== id) return row;
-    const rest = row.drafts.filter((version) => keyOf(version) !== keyOf(wished));
-    return { ...row, lead: lead ?? row.lead, drafts: [wished, ...rest].slice(0, TEN) };
-  });
-}
-
-const WISH_WORDS: { [Fact in keyof Wish]-?: (value: NonNullable<Wish[Fact]>) => [title: string, say: string] } = {
-  amount: (amount) => [dollars(amount), `you asked for ${dollars(amount)}`],
-  price: (price) => [`${dollars(price)} home`, `the home cost ${dollars(price)}`],
-  years: (years) => [`${years} years`, `you paid it back over ${years} years`],
-  fixedRate: (fixed) => (fixed ? ["fixed rate", "the rate were fixed"] : ["a rate that can change", "the rate could change"]),
-  insured: (insured) => (insured ? ["with insurance", "you took mortgage insurance"] : ["no insurance", "you left out the insurance"]),
-  cosigner: (cosigner) => (cosigner ? ["someone signs too", "someone signed with you"] : ["signing alone", "you signed alone"]),
-};
-
-function assemble(set: SetId, rows: Row[]): Rows {
+function assemble(rows: FullRow[]): Pick<DraftSet, "rows" | "drafts"> {
   for (const { id, drafts } of rows) {
     if (drafts.length !== TEN) throw new Error(`The row "${id}" has ${drafts.length} versions, not ten.`);
   }
-  return { set, rows: rows.map(({ id, lead }) => ({ id, lead })), drafts: rows.flatMap(({ drafts }) => drafts) };
+  return { rows: rows.map(({ id, lead }) => ({ id, lead })), drafts: rows.flatMap(({ drafts }) => drafts) };
 }
 
-function drafter(form: Form) {
-  return (different: Partial<Form>, title: string, say: string, effort = 0): Draft => {
-    const version = { ...form, ...different };
-    const changes = (Object.keys(different) as (keyof Form)[])
-      .filter((id) => version[id] !== form[id])
-      .map((id) => ({ fact: id, label: labelOf(id), from: valueOf(form, id), to: valueOf(version, id) }));
-    return { form: version, row: encode(version), changes, title, say, effort };
+/** One field with another value. */
+interface Part extends Words {
+  field: string;
+  different: Form;
+  effort: number;
+}
+
+class Maker {
+  readonly #company: Company;
+  readonly #form: Form;
+  /** Someone who was turned down sees what asking for less does; someone accepted, asking for more. */
+  readonly #down: boolean;
+
+  constructor(company: Company, form: Form, answer: Answer) {
+    this.#company = company;
+    this.#form = form;
+    this.#down = answer === "no";
+  }
+
+  who(worries: string[]): FullRow[] {
+    const { who } = this.#company;
+    const rows = who.map((row) => this.#row(row));
+    if (worries.length > 1) return this.#together(rows, worries);
+    const first = who.map(({ facts }) => worries.length > 0 && facts.includes(worries[0]!));
+    return [...rows.filter((_, index) => first[index]), ...rows.filter((_, index) => !first[index])];
+  }
+
+  ask(wish: Form): FullRow[] {
+    const { ask } = this.#company;
+    const rows = ask.map((row) => this.#row(row));
+    const facts = Object.keys(wish);
+    if (!facts.length) return rows;
+    const parts = facts.map((id) => this.#part(fieldOf(this.#company, id), wish[id]!));
+    const wished: Draft = { ...this.#draft(parts), effort: 5, wished: true };
+    const several = facts.length > 1;
+    // It goes into the row that changes the same thing, and several things go into the last row.
+    const home = several ? -1 : ask.findIndex((row) => row.facts.includes(facts[0]!) && !row.always);
+    const at = home < 0 ? rows.length - 1 : home;
+    return rows.map((row, index) => {
+      if (index !== at) return row;
+      // The same version may already be in this row. Then it moves to the front.
+      const rest = row.drafts.filter((draft) => keyOf(draft) !== keyOf(wished));
+      const lead = several ? "If you changed several things at once" : `If ${wished.say}, and changes like it`;
+      return { ...row, lead, drafts: [wished, ...rest].slice(0, TEN) };
+    });
+  }
+
+  /**
+   * Two worries or more change together, in a row of their own. It takes the place of a row
+   * about a single fact, and that fact's change by itself moves to the front of the next row.
+   */
+  #together(rows: FullRow[], worries: string[]): FullRow[] {
+    const { who } = this.#company;
+    const given = Math.max(0, who.findIndex(({ facts, with: partners }) => facts.length === 1 && partners?.length === 1));
+    const alone = rows[given]!.drafts.filter(({ changes }) => changes.length === 1).slice(0, 1);
+    const others = rows.filter((_, index) => index !== given);
+    const next = others[0]!;
+    others[0] = {
+      id: next.id,
+      lead: `${next.lead}, or if ${alone.map(({ say }) => say).join()}`,
+      drafts: [...alone, ...withoutSome(next.drafts, alone.length)],
+    };
+    const taken = new Set(others.flatMap(({ drafts }) => drafts.map(keyOf)));
+    const drafts = this.#combined(worries).filter((draft) => !taken.has(keyOf(draft)));
+    const lead = `If your ${listed(worries.map((id) => fieldOf(this.#company, id).short))} were different together`;
+    return [{ id: "together", lead, drafts: drafts.slice(0, TEN) }, ...others];
+  }
+
+  /** Versions that change several of the worries at once, the most changed first. */
+  #combined(worries: string[]): Draft[] {
+    // Other facts join in only when the worries alone make fewer than ten.
+    const others = whoFields(this.#company).map(({ id }) => id);
+    const fields = [...worries, ...others.filter((id) => !worries.includes(id)).slice(0, 3)];
+    let combinations: Part[][] = [[]];
+    for (const id of fields) {
+      const parts = trimmed(this.#others(fieldOf(this.#company, id)), 9);
+      combinations = combinations.flatMap((chosen) => [chosen, ...parts.map((part) => [...chosen, part])]);
+    }
+    const worried = (chosen: Part[]) => chosen.filter(({ field }) => worries.includes(field)).length;
+    return combinations
+      .filter((chosen) => worried(chosen) > 1)
+      .sort((a, b) => worried(b) - worried(a) || a.length - b.length)
+      .slice(0, 6 * TEN)
+      .map((chosen) => this.#draft(chosen));
+  }
+
+  /** Fills one row: every other value by itself first, and then along with other fields. */
+  #row(row: Row): FullRow {
+    const perField = row.facts.map((id) => this.#others(fieldOf(this.#company, id), row.where));
+    const partners = (row.with ?? []).map((id) => this.#others(fieldOf(this.#company, id)));
+    let chosen: Part[][] = [];
+    if (row.always) {
+      chosen = perField.flat().flatMap((main) => partners.flat().map((partner) => [main, partner]));
+    } else {
+      const mains = shared(perField, TEN);
+      for (const extra of [[], ...extras(partners, this.#form)]) {
+        if (chosen.length < TEN) chosen.push(...mains.map((main) => [main, ...extra]));
+      }
+    }
+    const order = [...perField.flat(), ...partners.flat()];
+    const place = (parts: Part[], index: number) => (parts[index] ? order.indexOf(parts[index]) : -1);
+    const drafts = chosen
+      .slice(0, TEN)
+      .sort((a, b) => place(a, 0) - place(b, 0) || a.length - b.length || place(a, 1) - place(b, 1))
+      .map((parts) => this.#draft(parts));
+    const lead = typeof row.lead === "string" ? row.lead : row.lead[this.#down ? "no" : "yes"];
+    return { id: row.id, lead: lead.replace("{say}", perField[0]?.[0]?.say ?? ""), drafts };
+  }
+
+  /** Every other value of a field that is worth trying, in the order the company gives. */
+  #others(field: Field, where: Record<string, number> = {}): Part[] {
+    const now = this.#form[field.id];
+    if (field.kind === "yes-no") return [this.#part(field, !now)];
+    if (field.kind === "choice") {
+      const fits = Object.entries(where);
+      return field.options
+        .filter(({ id, reads }) => id !== now && fits.every(([name, value]) => (reads?.[name] ?? value) === value))
+        .map(({ id }) => this.#part(field, id));
+    }
+    const { values = [], percents = [], moves } = field.other ?? {};
+    // Two ages a year apart would look like the same person twice.
+    const near = field.look === "age" ? 1 : 0;
+    return [
+      ...values.filter((value) => Math.abs(value - Number(now)) > near).map((value) => this.#part(field, value)),
+      ...percents.map((percent) => {
+        const value = moved(Number(now), this.#down ? -percent : percent);
+        const part = this.#part(field, value);
+        if (moves) part.different[moves] = Math.max(1_000, Number(this.#form[moves]) + value - Number(now));
+        return { ...part, effort: (moves ? 10 : 0) + percent };
+      }),
+    ];
+  }
+
+  #part(field: Field, value: Value): Part {
+    return { field: field.id, different: { [field.id]: value }, effort: 15, ...wordsFor(field, value) };
+  }
+
+  #draft(parts: Part[]): Draft {
+    const form = Object.assign({ ...this.#form }, ...parts.map(({ different }) => different)) as Form;
+    const changes = this.#company.fields
+      .filter(({ id }) => form[id] !== this.#form[id])
+      .map((field) => ({
+        fact: field.id,
+        label: field.label,
+        from: inWords(field, this.#form[field.id]),
+        to: inWords(field, form[field.id]),
+      }));
+    const title = parts.map((part, index) => (index ? lowered(part.title) : part.title)).join(", ");
+    const effort = parts.reduce((total, part) => total + part.effort, 0) + (parts.length - 1) * 20;
+    return { form, row: encode(this.#company, form), changes, title, say: listed(parts.map(({ say }) => say)), effort };
+  }
+}
+
+function wordsFor(field: Field, value: Value): Words {
+  if (field.kind === "yes-no") return value ? field.yes : field.no;
+  if (field.kind === "choice") {
+    const { title, say } = field.options.find(({ id }) => id === value)!;
+    return { title, say };
+  }
+  const { words = { title: `${field.label}: {}`, say: `your ${field.short} were {}` }, except } = field.other ?? {};
+  const written = inWords(field, value);
+  const filled = { title: words.title.replace("{}", written), say: words.say.replace("{}", written) };
+  return except?.[String(value)] ?? filled;
+}
+
+/** A title in the middle of another: "a woman" and "in Chicago", but still "White" and "Harbour Side". */
+function lowered(title: string): string {
+  const [first] = title.split(" ");
+  const small = /^(A|An|Aged|As|College|In|Married|No|Not|Self-employed|Signing|Someone|With|Without)$/.test(first!);
+  return small ? title[0]!.toLowerCase() + title.slice(1) : title;
+}
+
+/** What can come along: each partner's most telling value in every combination, then the rest. */
+function extras(partners: Part[][], form: Form): Part[][] {
+  const telling = partners.map((parts) => mostTelling(parts, form)).filter((part) => part !== undefined);
+  const combinations = Array.from({ length: 2 ** telling.length - 1 }, (_, bits) =>
+    telling.filter((_, index) => (bits + 1) & (1 << index)),
+  );
+  return [...combinations, ...partners.flatMap((parts) => parts.filter((part) => !telling.includes(part)).map((part) => [part]))];
+}
+
+/** For a number, the value furthest from their own, which crosses any line there may be. */
+function mostTelling(parts: Part[], form: Form): Part | undefined {
+  const distance = ({ field, different }: Part) => {
+    const now = form[field];
+    return typeof now === "number" ? Math.abs(Number(different[field]) - now) : 0;
   };
+  return parts.reduce<Part | undefined>((best, part) => (best && distance(best) >= distance(part) ? best : part), undefined);
 }
 
-/** `count` values, evenly spread over the list. */
-function spread<T>(values: T[], count: number): T[] {
+/** At most `count` parts, taken fairly from each field and spread over its values. */
+function shared(perField: Part[][], count: number): Part[] {
+  const sizes = perField.map(({ length }) => length);
+  while (sizes.reduce((total, size) => total + size, 0) > count) sizes[sizes.lastIndexOf(Math.max(...sizes))]!--;
+  return perField.flatMap((parts, index) => trimmed(parts, sizes[index]!));
+}
+
+/** `count` values, evenly spread over the list, its first and last included. */
+function trimmed<T>(values: T[], count: number): T[] {
+  if (values.length <= count) return values;
+  if (count <= 1) return values.slice(0, count);
   return Array.from({ length: count }, (_, index) => values[Math.round((index * (values.length - 1)) / (count - 1))]!);
+}
+
+/** The same drafts with `count` left out, from the field that has the most of them. */
+function withoutSome(drafts: Draft[], count: number): Draft[] {
+  const kept = [...drafts];
+  for (let left = count; left > 0; left--) {
+    const facts = kept.map(({ changes }) => changes.map(({ fact }) => fact).join());
+    const times = (fact: string) => facts.filter((other) => other === fact).length;
+    const most = facts.reduce((best, fact) => (times(fact) > times(best) ? fact : best));
+    // One from the middle, so that the first and last values stay.
+    const places = facts.flatMap((fact, index) => (fact === most ? [index] : []));
+    kept.splice(places[Math.floor(places.length / 2)]!, 1);
+  }
+  return kept;
+}
+
+const keyOf = ({ form }: Draft) => JSON.stringify(Object.entries(form).sort(([a], [b]) => (a < b ? -1 : 1)));
+
+/** "a", "a and b", "a, b and c". */
+export function listed(parts: string[], last = "and"): string {
+  return parts.length < 2 ? parts.join("") : `${parts.slice(0, -1).join(", ")} ${last} ${parts.at(-1)}`;
 }
 
 /** An amount moved by some percent, and rounded the way people say amounts of that size. */

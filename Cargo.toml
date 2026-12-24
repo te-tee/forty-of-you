@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["proof/circuit", "proof/checker", "apps/lender"]
+members = ["proof/circuit", "proof/checker", "proof/company", "apps/lender", "apps/agency"]
 
 [workspace.package]
 edition = "2024"
@@ -10,6 +10,7 @@ publish = false
 
 [workspace.dependencies]
 forty-circuit = { path = "proof/circuit", default-features = false }
+forty-company = { path = "proof/company" }
 getrandom = { version = "0.4", features = ["sys_rng"] }
 rand_core = "0.10"
 ff = "0.14"

@@ -11,7 +11,11 @@ export const ABOUT = {
     "It works for small scoring models only, not for chat AIs.",
     "The company has to join. If it refuses, the page can only write the request letter.",
   ],
-  lender: { name: "Quillbrook Home Loans", page: origins.lender, invented: true },
+  /** The companies that have joined. `id` finds their public file with `companyWithId`. */
+  companies: [
+    { id: "quillbrook", name: "Quillbrook Home Loans", page: origins.lender, invented: true },
+    { id: "wrenfield", name: "Wrenfield Staffing", page: origins.agency, invented: true },
+  ],
   witnesses: [
     { name: "Fernleigh Library", page: origins.library },
     { name: "The Dockside Courier", page: origins.courier },

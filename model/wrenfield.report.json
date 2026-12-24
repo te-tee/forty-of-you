@@ -1,0 +1,22 @@
+{
+  "applications": 4870,
+  "real_callbacks": {
+    "called_back": 392,
+    "called_back_share_by_name": {
+      "white": 0.097,
+      "Black": 0.064
+    }
+  },
+  "whole-form": {
+    "said_yes_share_by_name": {
+      "white": 0.424,
+      "Black": 0.175
+    },
+    "really_called_back_when_it_says_yes": 0.144,
+    "really_called_back_when_it_says_no": 0.053,
+    "ranking_on_unseen_jobs": 0.642,
+    "ranking_on_unseen_jobs_without_the_name": 0.631,
+    "refused_with_a_name_like_lakisha_or_jamal": 2009,
+    "of_those_a_yes_with_only_the_name_changed": 565
+  }
+}

@@ -1,4 +1,4 @@
-// Starts all five sites with live reload, each at its own origin.
+// Starts all six sites with live reload, each at its own origin.
 import { spawn } from "node:child_process";
 import { root, sites } from "./hosting.mjs";
 
