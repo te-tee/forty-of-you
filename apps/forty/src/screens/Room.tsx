@@ -9,6 +9,7 @@ import { Checks } from "./Checks.tsx";
 import { Envelope } from "./Envelope.tsx";
 import { FortyStand } from "./FortyStand.tsx";
 import { lastPrint } from "./print.ts";
+import { useLandingFocus } from "./useLandingFocus.ts";
 
 export interface RoomProps {
   journey: Extract<Journey, { at: "asking" | "result" }>;
@@ -55,9 +56,10 @@ export function Room({ journey, away, onReply, onRequest, onProof }: RoomProps) 
   const answers = useMemo(() => result?.versions.map(({ answer }) => answer === "yes") ?? null, [result]);
   const returned = report?.outcome === "refused" || report?.outcome === "unreachable";
   const done = report !== null && (told || returned);
+  const landing = useLandingFocus<HTMLElement>(away, set, done);
 
   return (
-    <section className="room" aria-label="The forty" hidden={away} data-told={done || undefined}>
+    <section className="room" ref={landing} tabIndex={-1} aria-label="The forty" hidden={away} data-told={done || undefined}>
       <div className="rounds" role="group" aria-label="What changes">
         {done && checked && (
           <>

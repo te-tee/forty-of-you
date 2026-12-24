@@ -5,7 +5,7 @@ import { PLACES, requestLetter, SOURCES, WONDERS, type PlaceId, type RequestDeta
 import { shortName } from "../words.ts";
 import { CopyButton } from "./CopyButton.tsx";
 import { LetterTabs } from "./LetterTabs.tsx";
-import { useHeadingFocus } from "./useHeadingFocus.ts";
+import { useLandingFocus } from "./useLandingFocus.ts";
 
 export const useRequest = () => useSyncExternalStore(onRequest, currentRequest);
 
@@ -20,7 +20,7 @@ export interface RequestScreenProps {
 
 /** A letter that asks a company these questions directly. The visitor copies it and sends it. */
 export function RequestScreen({ request, onBack, onOpen }: RequestScreenProps) {
-  const heading = useHeadingFocus<HTMLHeadingElement>();
+  const heading = useLandingFocus<HTMLHeadingElement>();
   const { company, person, place, wonders = [] } = request;
   const joined = company === ABOUT.lender.name;
   const text = requestLetter(request);
