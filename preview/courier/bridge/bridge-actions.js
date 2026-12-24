@@ -1,1 +1,1 @@
-import{n,t}from"../assets/actions-xNc_03nM.js";function e(e){e.register(n(t))}export{e as registerActions};
+import{n,t}from"../assets/actions-C2EKkq6G.js";function e(e){e.register(n(t))}export{e as registerActions};
