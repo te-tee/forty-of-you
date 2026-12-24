@@ -1,1 +1,1 @@
-import{i as e,r,s as n}from"../assets/actions-Diw6IKvd.js";function t(t){t.register(n(e)),t.register(n(r))}export{t as registerActions};
+import{i as e,r,s as n}from"../assets/actions-CKqCPUIA.js";function t(t){t.register(n(e)),t.register(n(r))}export{t as registerActions};
