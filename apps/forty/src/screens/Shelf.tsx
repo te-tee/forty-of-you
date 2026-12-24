@@ -10,7 +10,8 @@ export function Shelf() {
   return (
     <div className="desk-shelf">
       <p>
-        {listed([...names, ...ABOUT.companies.map(({ name }) => shortName(name))])} are invented for this demo.
+        {listed([...names, ...ABOUT.companies.map(({ name, kind }) => `${shortName(name)} (${kind})`)])} are invented for
+        this demo.
       </p>
       <a href="#how">How it works</a>
     </div>
