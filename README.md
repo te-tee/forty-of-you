@@ -27,6 +27,8 @@ built one milestone at a time, and this page says only what already works.
 - **No AI key is needed.** Without one, plain rules in the page play the agents on the same agent network. With your
   own key, a real model does.
 - When a company will not take part, the page writes the letter that asks it, for the EU, the US or elsewhere.
+- When the answer could change, or a person should look again, the page writes the letter back, with all forty answers
+  and the fingerprint anyone can compare. You send it yourself.
 - You can ask the lender to cheat in three ways, or to refuse, and watch the check catch it.
 - The lender's AI, trained on 1,984 real mortgage decisions, answers for 81 versions of an application and
   proves every answer. The proof takes about a second to make and 0.2 seconds to check in Chrome.
@@ -52,7 +54,7 @@ AI whose secret is public, so its fingerprint is not the live one.
 npm run check         # types, tests and all five builds
 npm run proof:test    # the circuit and the lender's server, and every way we know to cheat
 npm run conformance   # the organisers' own check, in Chrome, on every site
-npm run journey       # every letter to its ending, and every cheat caught, on phone and computer
+npm run journey       # every letter to its ending, and every cheat caught, on phone, computer and by keyboard
 npm run pages         # every page on phone and computer: no errors, no sideways scroll
 ```
 

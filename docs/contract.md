@@ -26,30 +26,34 @@ import `@forty/ui` and `@forty/ui/styles.css`, so replacing what is inside chang
 
 | Screen | Gets | Shows |
 | --- | --- | --- |
-| Letter | `Letter`, `SAMPLES` | The signed decision, large. Four samples to pick from |
+| Letter | `Letter`, `SAMPLES` | The signed decision on a sheet of paper. Three people to pick from, a link to what the earlier AI said, and your own letter |
 | Worry | `WorryBox`, on the letter's screen | One box for plain words, and a few ready worries to press |
 | Before sending | `DraftSet` for each set, `PARTIES` | What will leave the browser, and to whom. Nothing is sent before the press |
-| Asking | `CheckStep[]` | Five checks finishing one after another, in about 2 to 5 seconds |
-| Forty, who you are | `FortyResult` with `set: "who"` | Forty faces, you in the middle. The big moment |
+| Asking | `CheckStep[]` | The letter folds and is cut into paper people while five checks finish, in about 2 to 5 seconds |
+| Forty, who you are | `FortyResult` with `set: "who"` | Forty paper people in four rows, you first. A yes has its arms up |
 | Forty, what you ask for | `FortyResult` with `set: "ask"` | Forty requests. `nearest` is the smallest change that would have been a yes |
 | How we know | `CheckStep[]`, `Crossing[]`, times | The proof, one press away from the result, never in the way |
-| What next | `Report` | The request letter, or what to ask for next time |
+| What next | `Report` | One main button and at most one other: the second round, a letter back, or the request letter |
+| A letter back | `Reply` from `replyLetter.ts` | A letter to the company with all forty answers, to copy or print. The visitor sends it |
 
 The forty always come in **four rows of ten**. `rows[2]` says what `versions[20]` to `versions[29]` have in
 common, such as "If your origin were different". Each version has a short `title` ("A woman, 58"), and a `say`
 that finishes a sentence starting with "If" ("you were a woman of 58"). The first of each row changes one thing only, except in the last ask row.
 
-`apps/forty/src/journey.ts` holds where the visitor is: `openLetter`, `prepare` and `send` move it on, and
-`apps/forty/src/screens.tsx` draws every step and ending plainly. **Restyle or replace the screens, and keep the
-`data-do` and `data-result` marks**: `npm run journey` walks the page by them.
+`apps/forty/src/journey.ts` holds where the visitor is: `openLetter`, `prepare`, `send` and `backToLetter` move it on,
+and `apps/forty/src/screens/` draws every step and ending, one file for each. **Keep the `data-do`, `data-letter` and
+`data-result` marks**: `npm run journey` walks the page by them, on phone and computer and by keyboard with less motion.
 
-Three more pieces, all plain for now:
+| Piece | Where | What it does |
+| --- | --- | --- |
+| The paper people | `packages/ui/src/paper/` | Shapes, folding and cutting, drawn on a canvas. `Crowd` plays the way from the letter to the forty, and `Frieze` is the chain along the foot of a page |
+| A fingerprint | `Weave` in `packages/ui` | The pattern of an AI, made from its fingerprint alone. The same AI has the same pattern on all five sites |
+| The proof | `screens/ProofPanel.tsx` | Two halves of one figure that fit, or don't. The five ways to answer (`rehearse-…`) are here |
+| The worry | `screens/WorryBox.tsx` | One line for plain words, and three ready worries. What the guide answers appears in `[data-said]`, and stays there when the page moves on to the versions |
+| The answer to a worry | `FortyResult.worry` | Such as "All 10 versions with a different origin got the same answer as you." It stands right under the headline |
+| Your own letter | `screens/RequestScreen.tsx`, `requestLetter.ts` | The letter to a company that will not answer or has not joined, for three places |
 
-- `WorryBox.tsx`: one line for plain words, and four ready worries. What the guide answers appears in `[data-said]`,
-  and stays there when the page moves on to the versions.
-- `FortyResult.worry`: the answer to that worry, such as "All 10 versions with a different origin got the same answer
-  as you." When it is there, it matters more than the headline.
-- `RequestLetter.tsx`: the letter to a company that will not answer, for three places.
+A person who asks for less motion gets every step as a still picture, and nothing waits for an animation.
 
 `Report.outcome` has three other endings, and each needs its own screen:
 
@@ -59,7 +63,7 @@ Three more pieces, all plain for now:
 
 ## Results every set can have
 
-Design all of these. The first one is the one an honest demo shows most.
+Each of these has its screen. The first one is the one an honest demo shows most.
 
 | Set | Outcome | Headline |
 | --- | --- | --- |
@@ -78,7 +82,8 @@ word for word), Sam with a yes, and Robin, for whom nothing here helps.
 
 - The words **fair** and **unfair** never appear in a result.
 - Yes and no are never told apart by colour alone.
-- A face shows only what is on the form: sex, origin and age. No stereotypes.
+- A paper person says only what is on the form, in words. No faces, skin tones or stereotypes.
+- Yes is a patterned green back with the arms up, no is plain white paper with the hands linked. The word stands under each.
 - The page works from 360 px wide, by keyboard, and with reduced motion.
 - No outside scripts, fonts or images. The security policy blocks them, so fonts are self-hosted.
 - No `innerHTML` and no `style` tags built from strings with data in them. `style` props are fine.

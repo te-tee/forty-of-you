@@ -1,37 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { draftVersions, encode, resultOf, WHO_FACTS, type Answer, type Form, type SetId, type WhoFact } from "../packages/protocol/src/index.ts";
+import { draftVersions, WHO_FACTS, type Form, type WhoFact } from "../packages/protocol/src/index.ts";
 import { SAMPLES } from "../apps/forty/src/samples.ts";
-
-interface Model {
-  facts: number[][];
-  bias: number[];
-  output: number[];
-  constant: number;
-}
-
-// The live lender, for whoever holds its secret, and otherwise the test lender.
-const secret = process.env.QUILLBROOK_SECRET ?? readFileSync("apps/lender/test-lender/secret.txt", "utf8");
-const { ais } = JSON.parse(Buffer.from(secret.trim(), "base64url").toString()) as { ais: { id: string; model: Model }[] };
-
-/** The lender's own arithmetic, from proof/circuit/src/model.rs. */
-function answer({ facts, bias, output, constant }: Model, row: number[]): Answer {
-  let score = constant * 65_536;
-  for (const [unit, weight] of output.entries()) {
-    const sum = row.reduce((total, fact, index) => total + fact * facts[index]![unit]!, bias[unit]! * 256);
-    score += weight * Math.max(sum, 0);
-  }
-  return score >= 0 ? "yes" : "no";
-}
-
-function ending(id: string) {
-  const { ai, form } = SAMPLES.find((sample) => sample.id === id)!;
-  const { model } = ais.find((candidate) => candidate.id === ai)!;
-  const yours = answer(model, encode(form));
-  const sets = draftVersions(form, yours);
-  const result = (set: SetId) => resultOf(sets[set], yours, sets[set].drafts.map(({ row }) => answer(model, row)));
-  return { yours, who: result("who"), ask: result("ask") };
-}
+import { ending } from "./lender.ts";
 
 describe("the four letters end as the page says", () => {
   it("Noor, by the AI that reads only the money: a smaller amount would have been a yes", () => {
