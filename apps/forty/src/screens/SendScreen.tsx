@@ -5,13 +5,13 @@ import { backToLetter, send, type Journey } from "../journey.ts";
 import { shortName, shortTitle } from "../words.ts";
 import { DecisionLetter } from "./DecisionLetter.tsx";
 import { Shelf } from "./Shelf.tsx";
-import { useHeadingFocus } from "./useHeadingFocus.ts";
+import { useLandingFocus } from "./useLandingFocus.ts";
 
 const LEADS: Record<string, string> = { who: "Forty versions of who you are", ask: "Forty versions of what you ask for" };
 
 /** What leaves the browser, and who gets it. Nothing is sent before the press. */
 export function SendScreen({ journey, said }: { journey: Extract<Journey, { at: "send" }>; said: string | null }) {
-  const heading = useHeadingFocus<HTMLHeadingElement>();
+  const heading = useLandingFocus<HTMLHeadingElement>();
   const { sets, letter } = journey;
   const { facts, wish } = sets.who.worry;
   const company = shortName(letter.company);

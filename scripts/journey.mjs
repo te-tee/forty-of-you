@@ -118,7 +118,8 @@ async function byKeyboard() {
   const press = async (name) => {
     const mark = `[data-do="${name}"]:not(:disabled)`;
     await page.locator(mark).first().waitFor({ timeout: 30_000 });
-    for (let tabs = 0; tabs < 60; tabs++) {
+    // Few steps, because the keyboard follows from one screen to the next.
+    for (let tabs = 0; tabs < 30; tabs++) {
       await page.keyboard.press("Tab");
       if (await page.evaluate((wanted) => document.activeElement?.matches(wanted), mark)) return page.keyboard.press("Enter");
     }

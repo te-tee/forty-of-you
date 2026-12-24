@@ -4,7 +4,7 @@ import { replyText, replyTo, type Checked, type ReplyKind } from "../replyLetter
 import { capital, shortName, shortTitle } from "../words.ts";
 import { CopyButton } from "./CopyButton.tsx";
 import { Shelf } from "./Shelf.tsx";
-import { useHeadingFocus } from "./useHeadingFocus.ts";
+import { useLandingFocus } from "./useLandingFocus.ts";
 
 const LEADS: Record<ReplyKind, string> = {
   apply: "It asks for the smallest change their own AI would have said yes to.",
@@ -13,7 +13,7 @@ const LEADS: Record<ReplyKind, string> = {
 
 /** The visitor's letter back to the company, with the forty answers. The visitor sends it. */
 export function ReplyScreen({ report, kind, onBack }: { report: Checked; kind: ReplyKind; onBack(): void }) {
-  const heading = useHeadingFocus<HTMLHeadingElement>();
+  const heading = useLandingFocus<HTMLHeadingElement>();
   const reply = replyTo(report, kind);
   const { company, person, paragraphs, shown, answers, proof } = reply;
   return (
