@@ -1,1 +1,1 @@
-import{a,c,i,n,o,r,s,t}from"./assets/actions-C_zWN26p.js";var e=[o,s,i,r,n,a,t,c];function l(a){for(let c of e)a.register(c)}export{l as registerActions};
+import{a,c,i,n,o,r,s,t}from"./assets/actions-LVmv4Ta9.js";var e=[o,s,i,r,n,a,t,c];function l(a){for(let c of e)a.register(c)}export{l as registerActions};
