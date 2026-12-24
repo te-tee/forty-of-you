@@ -7,6 +7,7 @@ import { shortName } from "../words.ts";
 import { CopyButton } from "./CopyButton.tsx";
 import { LetterTabs } from "./LetterTabs.tsx";
 import { useLandingFocus } from "./useLandingFocus.ts";
+import { WhoDecided } from "./WhoDecided.tsx";
 
 export const useRequest = () => useSyncExternalStore(onRequest, currentRequest);
 
@@ -17,10 +18,12 @@ export interface RequestScreenProps {
   request: RequestDetails;
   onBack(): void;
   onOpen(sample: string): void;
+  /** Opens the form of a company that has joined. */
+  onCompany(id: string): void;
 }
 
 /** A letter that asks a company these questions directly. The visitor copies it and sends it. */
-export function RequestScreen({ request, onBack, onOpen }: RequestScreenProps) {
+export function RequestScreen({ request, onBack, onOpen, onCompany }: RequestScreenProps) {
   const heading = useLandingFocus<HTMLHeadingElement>();
   const { company, person, place, wonders = [] } = request;
   const joined = ABOUT.companies.some(({ name }) => name === company);
@@ -40,6 +43,7 @@ export function RequestScreen({ request, onBack, onOpen }: RequestScreenProps) {
             ? "You can always ask in writing. This is the letter, and you send it yourself."
             : `Only a company that has joined can be asked on this page, and so far those are ${listed(ABOUT.companies.map(({ name }) => shortName(name)))}. For any other, this letter asks them, and you send it yourself.`}
         </p>
+        {!joined && <WhoDecided company={null} onCompany={onCompany} onOther={() => {}} />}
         <div className="fields">
           <label>
             Who wrote to you?

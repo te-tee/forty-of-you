@@ -423,6 +423,8 @@
     width: 100%;
   }
   .checks {
+    /* The letter fills this part of a phone until its first folds are made. */
+    animation: appear 0.5s ease 0.9s both;
     flex-direction: column;
     gap: 10px;
     margin-top: 6px;

@@ -213,6 +213,10 @@ p .pointed {
   .letter dl div {
     grid-template-columns: 84px 1fr;
   }
+  .letter-tabs button {
+    padding: 0 9.5px;
+    white-space: nowrap;
+  }
   .letter-reply {
     padding: 28px 24px 22px;
   }

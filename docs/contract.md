@@ -30,7 +30,7 @@ import `@forty/ui` and `@forty/ui/styles.css`, so replacing what is inside chang
 | --- | --- | --- |
 | Letter | `Letter`, `SAMPLES`, `Company` | The signed decision on a sheet of paper. Four people to pick from, a link to what the earlier AI said, and your own letter |
 | Worry | `WorryBox`, on the letter's screen | One box for plain words, and a few ready worries to press |
-| Your own case | `Company`, `Form` | **Still to draw.** The form of a loan or a job, filled in to start with. See below |
+| Your own case | `OwnCase` from `ownCase.ts` | The form of a loan or a job on the company's paper, filled in to start with. See below |
 | Before sending | `DraftSet` for each set, `ABOUT.witnesses` | What will leave the browser, and to whom. Nothing is sent before the press |
 | Asking | `CheckStep[]` | The letter folds and is cut into paper people while five checks finish, in about 2 to 5 seconds |
 | Forty, who you are | `FortyResult` with `set: "who"` | Forty paper people in four rows, you first. A yes has its arms up |
@@ -101,22 +101,22 @@ words: `{ years: "Enter 5 years to 30 years." }`. A missing name is under `PERSO
 the journey goes to `letter`, and everything after that works as for a sample. `application.id` is then `OWN`.
 `problemWith(field, value)` checks one question while someone types.
 
-Draw the form from `company.fields`, in order. Every field has `id`, `label`, and sometimes a `hint`:
+`screens/CaseScreen.tsx` draws the form from `company.fields`, in order, and `screens/FormField.tsx` draws one question.
+A company that joins needs no new screen. Every field has `id`, `label`, and sometimes a `hint`:
 
-| `field.kind` | Value | Has |
+| `field.kind` | Value | Drawn as |
 | --- | --- | --- |
-| `number` | whole number | `min`, `max`, `unit` (`"$"`, `"years"` or `""`), and sometimes `names`: then offer those names, not a number |
-| `yes-no` | `true` or `false` | `yes.label`, `no.label`: such as "Fixed" and "Can change" |
-| `choice` | an option's `id` | `options`, each with a `label`. The first name has 36 |
+| `number` | whole number | A box with `$` or `years`. With `names`, a list of those names instead |
+| `yes-no` | `true` or `false` | Two answers side by side: `yes.label` and `no.label` |
+| `choice` | an option's `id` | Side by side up to three `options`, and a list to pick from beyond that |
 
-- Twenty-five questions are too many at once. **Show the ones with `first: true`** (8 for the loan, 6 for the job), and
-  keep the rest behind one press, already filled in.
-- `field.group` says why it is asked: `ask`, `money`, `who` or `stand-in`.
-- Say near the button that the company is invented, that the answers go to its server, and that the server keeps nothing.
-- Say that a made-up name is fine. The name on the letter has no part in the decision: Wrenfield's AI reads the
-  separate question "First name".
-- "Your own" in the letter tabs now opens the request letter. The form and that letter have to share this place: the form is
-  for a company that has joined, and the letter is for every other.
+- The questions with `first: true` show at once (8 for the loan, 6 for the job). The rest are behind one press, already
+  filled in, and open by themselves when one of them needs another look.
+- "Your own" in the letter tabs opens this form. `WhoDecided` asks what it is about, and "Something else" there opens the
+  request letter, which is for every company that has not joined.
+- What someone fills in stays in `App.tsx` while they look at something else, and never leaves the page before the press.
+  "Change your answers" under their letter opens the form again as they sent it.
+- `npm run journey` finds a question by `data-field`, with the name on the letter under `person`.
 - With an AI key, the guide can fill in this form from plain words. It asks before it sends.
 
 ## Results every set can have

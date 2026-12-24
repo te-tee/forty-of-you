@@ -1,5 +1,5 @@
 // Walks the whole journey in Chrome, as a visitor without an AI key would: a worry in plain words, every sample letter to its ending, on a
-// phone and on a computer, by keyboard with less motion, and every way of cheating. Run `npm run companies` and `npm run build` first.
+// phone and on a computer, by keyboard with less motion, a form of the visitor's own for each company, and every way of cheating. Run `npm run companies` and `npm run build` first.
 //
 //   CHROME=/path/to/chrome npm run journey [-- --shots <folder>]
 import { chromium } from "playwright-core";
@@ -12,6 +12,11 @@ const LETTERS = [
   { letter: "sam", ending: ["Who you are changed nothing.", "Some other requests would have been a no."] },
   { letter: "robin", ending: ["Who you are changed nothing.", "Nothing here would have changed the answer."] },
   { letter: "kenya", ending: [/^\d+ of the 40 got a different answer\.$/, "A special skill on the list would have been a yes."] },
+];
+/** A company, and one answer to change on its form. */
+const OWN = [
+  ["quillbrook", "amount", "$250,000"],
+  ["wrenfield", "experience", "12"],
 ];
 const CHEATS = {
   "kinder-ai": "These answers do not come from the AI that wrote your letter.",
@@ -58,6 +63,33 @@ async function walk(size, viewport) {
     if (shots) await page.screenshot({ path: `${shots}/journey-${size}-${letter}.png`, fullPage: true });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     if (overflow > 0) problems.push(`${size}, ${letter}: scrolls sideways by ${overflow}px`);
+  }
+
+  for (const [company, question, answer] of OWN) {
+    await page.goto(`${origins.local.forty}/`);
+    await step("own-case").click();
+    await page.locator(`[data-company="${company}"]`).click();
+    await step("apply").click();
+    const wrong = await page.locator('[data-field="person"] .ask-problem').textContent();
+    if (!wrong?.includes("Enter a name")) problems.push(`${size}, own form for ${company}: was sent without a name`);
+    const sideways = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    if (sideways > 0) problems.push(`${size}, own form for ${company}: scrolls sideways by ${sideways}px`);
+    if (shots) await page.screenshot({ path: `${shots}/own-${size}-${company}.png`, fullPage: true });
+    await page.locator('[data-field="person"] input').fill("Ada Example");
+    await page.locator(`[data-field="${question}"] input`).fill(answer);
+    await step("apply").click();
+    const letter = page.getByRole("article", { name: "Decision letter for Ada Example" });
+    await letter.waitFor();
+    // The way back to the form finds it as it was left.
+    await step("change-own").click();
+    const kept = await page.locator(`[data-field="${question}"] input`).inputValue();
+    if (kept.replace(/\D/g, "") !== answer.replace(/\D/g, "")) problems.push(`${size}, own form for ${company}: forgot ${answer} and shows ${kept}`);
+    await step("apply").click();
+    await letter.waitFor();
+    await step("prepare").click();
+    await step("send").click();
+    const found = await headlines();
+    if (found.length !== 2) problems.push(`${size}, own form for ${company}: ended with ${JSON.stringify(found)}`);
   }
 
   // The five ways to answer are in the proof panel, which stays open between them.
