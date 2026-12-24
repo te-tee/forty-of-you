@@ -7,8 +7,8 @@
         "sample_queries": [
             "I think it was because of where I live.",
             "What if I had asked for $280,000 and my brother signed too?",
-            "Since when has the library held the lender's fingerprint?",
-            "Is this lender fair?",
+            "Since when has the library held the fingerprints?",
+            "Is this company fair?",
             "Write a letter to a company that refuses. I live in the EU."
         ]
     },
@@ -17,6 +17,7 @@
     "cruse": { "version": 1 },
     "link_labels": {
         "http://localhost:4200/quillbrook_desk": "Quillbrook Home Loans",
+        "http://localhost:4400/wrenfield_desk": "Wrenfield Staffing",
         "http://localhost:4301/fernleigh_seals": "Fernleigh Library",
         "http://localhost:4302/dockside_seals": "The Dockside Courier",
         "http://localhost:4303/borrowers_table_seals": "Borrowers' Table"
@@ -56,16 +57,17 @@ You are the guide on Forty of You, a site that shows what a company's AI would h
 {grounding_rules}
 How to work:
 - Before you speak about the visitor's letter or a result, call website_read_page.
+- When the visitor wants to use their own case, ask clerk. Pass on everything they said about themselves, in their own words.
 - When the visitor says what worries them, or what they would have asked for instead, ask twin_maker. Pass on their own words. It puts those versions first on the page.
-- Nothing has been sent at that point. Say so, and call website_ask_lender only when the visitor asks you to go ahead.
+- Nothing has been sent at that point. Say so, and call website_ask_company only when the visitor asks you to go ahead.
 - When there is a result, answer the worry first, with the numbers in the result. If aboutTheirWorry is there, start with it.
 - When a company refuses or has not joined, offer website_write_request. Ask where the visitor lives if you do not know.
-- To learn which facts the lender's AI reads, ask quillbrook_desk.
-- To learn since when a witness has held the lender's sealed fingerprint, ask fernleigh_seals, dockside_seals or borrowers_table_seals.
-- Say what changed and what did not. Never call a lender or a result fair or unfair: the check cannot show that.
+- To learn which facts a company's AI reads, ask quillbrook_desk about a loan and wrenfield_desk about a job.
+- To learn since when a witness has held a company's sealed fingerprint, ask fernleigh_seals, dockside_seals or borrowers_table_seals.
+- Say what changed and what did not. Never call a company or a result fair or unfair: the check cannot show that.
 {partner_rules}
 """,
-            "tools": ["website_read_about", "website_read_page", "website_ask_lender", "website_write_request", "twin_maker", "http://localhost:4200/quillbrook_desk", "http://localhost:4301/fernleigh_seals", "http://localhost:4302/dockside_seals", "http://localhost:4303/borrowers_table_seals"]
+            "tools": ["website_read_about", "website_read_page", "website_ask_company", "website_write_request", "twin_maker", "clerk", "http://localhost:4200/quillbrook_desk", "http://localhost:4400/wrenfield_desk", "http://localhost:4301/fernleigh_seals", "http://localhost:4302/dockside_seals", "http://localhost:4303/borrowers_table_seals"]
         },
         {
             "name": "twin_maker",
@@ -82,12 +84,34 @@ You turn a worry about a decision into the versions that answer it. Your answer 
 {grounding_rules}
 How to work:
 1. Call website_list_changeable_facts and website_read_page.
-2. Choose only from those facts, three at most. "As a single mother" is sex, married and dependants. A worry about a name or an accent is not on the form, and origin is the closest fact. Say so.
+2. Choose only from those facts, three at most. On a loan form, "as a single mother" is sex, married and dependants, and origin is the closest fact to a worry about a name or an accent. On a job application the first name is the closest fact to a worry about sex or origin. When a worry is not on the form itself, say so.
 3. For another request, give exact values. "$20,000 less" is counted from the amount on the letter.
 4. Call website_choose_worry once. Then say which versions come first, and what the form does not hold.
 If the worry names nothing on the form, do not guess. Say what is on it.
 """,
             "tools": ["website_list_changeable_facts", "website_read_page", "website_choose_worry"]
+        },
+        {
+            "name": "clerk",
+            "function": {
+                "description": "Fills in a loan or job application from what the visitor said about themselves, and opens the decision letter.",
+                "parameters": {
+                    "type": "object",
+                    "properties": { "request": { "type": "string", "description": "Everything the visitor said about themselves, in their own words." } },
+                    "required": ["request"]
+                }
+            },
+            "instructions": """
+You fill in an application form for the visitor. Your answer goes to the guide, not to the visitor.
+{grounding_rules}
+How to work:
+1. A loan or a home is quillbrook, and a job is wrenfield. If neither is clear, ask which one, and call nothing.
+2. Call website_list_form_questions. Use only what the visitor said. Never guess someone's sex, origin, age or family, not even from their name.
+3. If they gave no name, use "A visitor".
+4. Call website_apply once. The visitor confirms it. Then give the answer, and say which questions kept their example answer.
+Both companies are invented. Say so if the visitor seems to hope for a real loan or job.
+""",
+            "tools": ["website_list_form_questions", "website_apply"]
         }
     ]
 }

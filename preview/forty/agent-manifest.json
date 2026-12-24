@@ -12,8 +12,8 @@
       "sample_queries": [
         "I think it was because of where I live.",
         "What if I had asked for $280,000 and my brother signed too?",
-        "Since when has the library held the lender's fingerprint?",
-        "Is this lender fair?",
+        "Since when has the library held the fingerprints?",
+        "Is this company fair?",
         "Write a letter to a company that refuses. I live in the EU."
       ]
     }
@@ -25,6 +25,7 @@
   },
   "allowed_peers": [
     "http://localhost:4200",
+    "http://localhost:4400",
     "http://localhost:4301",
     "http://localhost:4302",
     "http://localhost:4303"
@@ -32,7 +33,7 @@
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Calls only the lender and the three witnesses in allowed_peers, after the visitor agrees."
+    "note": "Calls only the two companies and the three witnesses in allowed_peers, after the visitor agrees."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
@@ -79,7 +80,9 @@
       "read_page",
       "list_changeable_facts",
       "choose_worry",
-      "ask_lender",
+      "ask_company",
+      "list_form_questions",
+      "apply",
       "write_request"
     ]
   }
