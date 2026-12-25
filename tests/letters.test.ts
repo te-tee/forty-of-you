@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { companyWithId, linesOn, wondersOn, worriesFor } from "../packages/protocol/src/index.ts";
 import { replyText, replyTo, type Checked } from "../apps/forty/src/replyLetter.ts";
-import { requestLetter } from "../apps/forty/src/requestLetter.ts";
+import { expectIn, PAGE, realLetter, type Language } from "../apps/forty/src/realLetter.words.ts";
+import { DECISIONS, EMPTY_COMPANY, EMPTY_NAME, requestLetter, WONDERS } from "../apps/forty/src/requestLetter.ts";
 import { ABOUTS, likelyPlace, PLACES, rightsFor, type AboutId, type PlaceId } from "../apps/forty/src/rights.ts";
 import { SAMPLES } from "../apps/forty/src/applications.ts";
 import { shortTitle } from "../apps/forty/src/words.ts";
@@ -118,6 +119,49 @@ describe("your own letter", () => {
     expect(likelyPlace("America/Chicago", "en-US")).toBe("us");
     expect(likelyPlace("America/Toronto", "fr-CA")).toBe("quebec");
     expect(likelyPlace("Asia/Tokyo", "ja")).toBe("other");
+  });
+});
+
+describe("your own letter in another language", () => {
+  const places = Object.keys(PLACES) as PlaceId[];
+  const abouts = Object.keys(ABOUTS) as AboutId[];
+  const languages = ["de", "es", "fr"] as const;
+  const write = (language: Language, place: PlaceId, about: AboutId = "loan", more = {}) =>
+    realLetter(language, { place, about, company: EMPTY_COMPANY, person: EMPTY_NAME, decision: DECISIONS[about], ...more });
+
+  it("goes out in the language that the company reads", () => {
+    expect(write("de", "eu")).toMatch(/Kreditantrag[^]+DSGVO[^]+C-203\/22[^]+30 Tagen/);
+    expect(write("es", "eu", "job")).toMatch(/solicitud de empleo[^]+RGPD[^]+C-203\/22[^]+30 días/);
+    expect(write("fr", "eu", "home")).toMatch(/logement[^]+RGPD[^]+C-203\/22[^]+30 jours/);
+    expect(write("fr", "quebec")).toContain("article 12.1");
+    expect(write("es", "california", "job")).toMatch(/^Dear team[^]+7222/);
+    expect(write("de", "quebec")).toContain("section 12.1");
+  });
+
+  it("asks the same four questions, names what they fill in, and leaves out what they don't", () => {
+    for (const language of languages) {
+      const filled = write(language, "eu", "loan", { company: "Bank X", person: "Noor", wonders: ["age", "work"] });
+      expect(filled.match(/^[1-4]\. /gm)).toHaveLength(4);
+      expect(filled).toMatch(/Bank X[^]+Noor$/);
+      expect(write(language, "eu")).not.toMatch(/undefined|team|your name/);
+      expect(filled).not.toMatch(/\b(un)?fair/i);
+    }
+    expect(write("de", "eu", "loan", { wonders: ["age", "work"] })).toContain("wenn mein Alter oder meine Arbeit anders gewesen wäre");
+  });
+
+  it("has words for every rule, place and next step, on the page and in the letter", () => {
+    for (const language of languages) {
+      expect(PAGE[language].wonders).toHaveLength(WONDERS.length);
+      for (const place of places) {
+        for (const about of abouts) {
+          expect(write(language, place, about)).toMatch(/Forty of You/);
+          const english = rightsFor(place, about);
+          const said = expectIn(language, place, about);
+          said.rules.forEach(({ gives }, index) => expect(gives).not.toBe(english.rules[index]!.gives));
+          if (english.next) expect(said.next!.text).not.toBe(english.next.text);
+        }
+      }
+    }
   });
 });
 

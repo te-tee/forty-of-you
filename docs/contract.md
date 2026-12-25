@@ -54,7 +54,9 @@ it on, and `apps/forty/src/screens/` draws every step and ending, one file for e
 | The proof | `screens/ProofPanel.tsx` | Two halves of one figure that fit, or don't. The five ways to answer (`rehearse-…`) are here |
 | The worry | `screens/WorryBox.tsx` | One line for plain words, and three ready worries. What the guide answers appears in `[data-said]`, and stays there when the page moves on to the versions. Words it cannot place, and a worry about something the page leaves as it is ("my income"), move on too, with every fact taking its turn |
 | The answer to a worry | `FortyResult.worry` | Such as "All 10 versions with a different origin got the same answer as you." It stands right under the headline |
-| A real letter | `screens/RequestScreen.tsx`, `rights.ts`, `requestLetter.ts` | The letter to any company, for seven places and five kinds of decision. `rights.ts` holds every rule it can name, with the page we read it on, what it gives and by when. `/#real-letter` opens it straight away |
+| A real letter | `screens/RequestScreen.tsx`, `rights.ts`, `requestLetter.ts`, `realLetter.words.ts` | The letter to any company, for seven places and five kinds of decision. `rights.ts` holds every rule it can name, with the page we read it on, what it gives and by when. `realLetter.words.ts` has the page in German, Spanish and French, and the letter in the languages it can go out in. `/#real-letter` opens it straight away |
+| Checking a file | `screens/CheckScreen.tsx`, `proofCheck.ts` | Whoever gets a proof file checks it here, by choosing it or dropping it on the page. `/#check` opens it straight away |
+| Kenya's story | `story.ts`, `screens/Story.tsx` | "Play it for me": a list of scenes, each with what it waits for, what it says and what it presses. It uses the page's own buttons, so it always shows what the page really does |
 | Why it matters | `screens/WhyItMatters.tsx`, `measured.ts` | What asking about everyone showed, read from the training reports in `model/` when the page is built, and how many people get such answers |
 
 A person who asks for less motion gets every step as a still picture, and nothing waits for an animation.

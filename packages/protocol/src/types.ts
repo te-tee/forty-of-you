@@ -6,6 +6,7 @@
  */
 
 import type { Form, Group, Look } from "./company.ts";
+import type { ProofFile } from "./proofFile.ts";
 
 export type Answer = "yes" | "no";
 
@@ -139,6 +140,8 @@ export type Report =
       ask: FortyResult;
       steps: CheckStep[];
       crossings: Crossing[];
+      /** The same evidence for anyone else to check. */
+      proofFile: ProofFile;
       proveMs: number;
       checkMs: number;
     }

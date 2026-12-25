@@ -1,5 +1,5 @@
 import { listed } from "@forty/protocol";
-import { rightsFor, type AboutId, type PlaceId } from "./rights.ts";
+import { rightsFor, type AboutId, type PlaceId, type RuleId } from "./rights.ts";
 
 export interface RequestDetails {
   /** Where they live and what it was about decide which rule the letter can name. */
@@ -12,6 +12,10 @@ export interface RequestDetails {
   /** The facts they wonder about. Without any, the letter names the most common ones. */
   wonders?: string[];
 }
+
+/** Stand in the letter until the visitor fills them in. */
+export const EMPTY_COMPANY = "team";
+export const EMPTY_NAME = "[your name]";
 
 /** What someone can wonder about in their own letter. */
 export const WONDERS = ["name", "age", "sex", "origin", "family", "neighbourhood", "work"];
@@ -30,10 +34,53 @@ const UNKNOWN_LAW = "Please tell me which rule applies where I live, if one does
 
 /** A letter that asks a company to answer the question itself, for when it will not take part here. */
 export function requestLetter({ place, about, company, person, decision, wonders }: RequestDetails): string {
-  const facts = listed(wonders?.length ? wonders : COMMON, "or");
   const { rules, answer } = rightsFor(place, about);
-  const law = rules.length ? rules.map(({ letter }) => letter).join("\n\n") : UNKNOWN_LAW;
-  return `Dear ${company},
+  return inEnglish({
+    company,
+    person,
+    decision,
+    facts: listed(wonders?.length ? wonders : COMMON, "or"),
+    law: rules.length ? rules.map(({ letter }) => letter).join("\n\n") : UNKNOWN_LAW,
+    days: answer.days,
+  });
+}
+
+/** What every letter says, whatever its language. */
+export interface LetterParts {
+  company: string;
+  person: string;
+  decision: string;
+  facts: string;
+  law: string;
+  days: number;
+}
+
+/** The same letter in another language, with the rules it can name there. */
+export interface LetterWords {
+  decisions: Record<AboutId, string>;
+  /** In the order of `WONDERS`. */
+  wonders: string[];
+  or: string;
+  laws: Partial<Record<RuleId, string>>;
+  unknownLaw: string;
+  write(parts: LetterParts): string;
+}
+
+/** Writes the letter in another language. */
+export function letterIn({ decisions, wonders: names, or, laws, unknownLaw, write }: LetterWords, details: Omit<RequestDetails, "decision">): string {
+  const { place, about, company, person, wonders } = details;
+  const { rules, answer } = rightsFor(place, about);
+  const facts = (wonders?.length ? wonders : COMMON).map((fact) => names[WONDERS.indexOf(fact)]!);
+  // A rule without words in this language would be missing from the letter, so that must not pass in silence.
+  const said = rules.map(({ id }) => {
+    const law = laws[id];
+    if (!law) throw new Error(`The rule "${id}" has no words in this language.`);
+    return law;
+  });
+  return write({ company, person, decision: decisions[about], facts: listed(facts, or), law: said.join("\n\n") || unknownLaw, days: answer.days });
+}
+
+const inEnglish = ({ company, person, decision, facts, law, days }: LetterParts) => `Dear ${company},
 
 I am writing about ${decision}. I understand that an automated system took part in it.
 
@@ -48,10 +95,9 @@ Please also have a person who can change the answer look at it again.
 
 ${law}
 
-Please answer within ${answer.days} days.
+Please answer within ${days} days.
 
 You can answer the third and fourth question without showing how your system works. Forty of You explains one way: you prove the answers, and the system stays secret.
 
 Kind regards,
 ${person}`;
-}

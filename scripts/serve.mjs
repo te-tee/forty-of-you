@@ -39,7 +39,7 @@ const apiPort = (site) => Number(new URL(origins.local[site]).port) + 1;
  * Starts a company's server, as `npm run companies` built it. Without a secret of your own in
  * the company's variable it runs the test AI, whose secret is public.
  */
-async function startCompany(site) {
+export async function startCompany(site) {
   const { id, variable } = companies[site];
   const program = path.join(root, "target/release", id);
   if (!existsSync(program)) return console.warn(`${id} cannot answer: run \`npm run companies\` first.`);
@@ -51,7 +51,7 @@ async function startCompany(site) {
   process.on("exit", () => company.kill());
   for (const start = Date.now(); Date.now() - start < 20_000; ) {
     const ready = await fetch(`http://127.0.0.1:${apiPort(site)}/api/ask`).catch(() => null);
-    if (ready?.ok) return company;
+    if (ready?.ok) return Object.assign(company, { origin: `http://127.0.0.1:${apiPort(site)}` });
     if (ready || company.exitCode !== null) break;
     await new Promise((resolve) => setTimeout(resolve, 50));
   }

@@ -1,18 +1,19 @@
 import { useState } from "react";
+import { PAGE, type PageWords } from "../realLetter.words.ts";
 
 /** Copies a letter, and says whether that worked. */
-export function CopyButton({ text }: { text: string }) {
+export function CopyButton({ text, words = PAGE.en }: { text: string; words?: Pick<PageWords, "copy" | "copied" | "notCopied"> }) {
   const [said, setSaid] = useState("");
   const copy = () => {
     navigator.clipboard.writeText(text).then(
-      () => setSaid("Copied. You can paste it into a mail."),
-      () => setSaid("Copying did not work. Select the text instead."),
+      () => setSaid(words.copied),
+      () => setSaid(words.notCopied),
     );
   };
   return (
     <>
       <button type="button" className="main-button" data-do="copy" onClick={copy}>
-        Copy the letter
+        {words.copy}
       </button>
       <span className="copied" role="status">
         {said}

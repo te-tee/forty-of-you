@@ -198,3 +198,10 @@
   display: block;
   font-size: 13px;
 }
+
+.for-others {
+  margin-top: 26px;
+}
+.for-others .buttons {
+  margin-top: 12px;
+}

@@ -3,6 +3,7 @@ import { Figure, Frieze, Weave } from "@forty/ui";
 import { replyText, replyTo, type Checked, type ReplyKind } from "../replyLetter.ts";
 import { capital, shortName, shortTitle } from "../words.ts";
 import { CopyButton } from "./CopyButton.tsx";
+import { saveProof } from "../proofCheck.ts";
 import { Shelf } from "./Shelf.tsx";
 import { useLandingFocus } from "./useLandingFocus.ts";
 
@@ -23,10 +24,19 @@ export function ReplyScreen({ report, kind, onBack }: { report: Checked; kind: R
           Your turn to write
         </h1>
         <p className="lead">
-          {LEADS[kind]} The forty answers go with it, so {shortName(company)} can check them. You send it yourself.
+          {LEADS[kind]} You send it yourself. Add the proof file, and {shortName(company)} or anyone else can check the
+          answers.
         </p>
         <div className="buttons">
           <CopyButton text={replyText(reply)} />
+          <button
+            type="button"
+            className="side-button"
+            data-do="save-proof"
+            onClick={() => saveProof(report.proofFile, report.letter.id)}
+          >
+            Save the proof file
+          </button>
           <button type="button" className="side-button" onClick={() => print()}>
             Print it
           </button>
@@ -34,6 +44,10 @@ export function ReplyScreen({ report, kind, onBack }: { report: Checked; kind: R
             Back to the forty
           </button>
         </div>
+        <p className="stays-here">
+          The proof file holds the form behind your letter. {shortName(company)} has that already. Think before you give it
+          to anyone else.
+        </p>
       </div>
       <div className="desk-sheets">
         <article className="letter letter-reply" aria-label={`Your letter to ${company}`}>

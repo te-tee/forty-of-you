@@ -7,3 +7,94 @@
 @import "./why.css";
 @import "./under.css";
 @import "./print.css";
+
+/* Kenya's story, played on the page */
+.story {
+  position: fixed;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 50;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px 24px;
+  width: min(100% - 28px, 760px);
+  padding: 16px 18px 16px 24px;
+  border-radius: 18px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px rgb(15 26 24 / 0.1), 0 24px 60px -12px rgb(15 26 24 / 0.5);
+  transform: translateX(-50%);
+}
+.story p {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: inherit;
+  text-wrap: pretty;
+}
+.story > div {
+  display: flex;
+  gap: 8px;
+}
+.story .side-button {
+  color: var(--ink);
+}
+.story ol {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-auto-flow: column;
+  gap: 5px;
+}
+.story li {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--line);
+}
+.story li[data-on] {
+  background: var(--green);
+}
+[data-story-presses] {
+  outline: 3px solid var(--yes);
+  outline-offset: 4px;
+  animation: story-press 0.9s ease-in-out;
+}
+@keyframes story-press {
+  50% {
+    outline-offset: 9px;
+  }
+}
+/* So that the line of words covers nothing that matters. */
+.site:has(> .story) .room {
+  padding-bottom: 122px;
+}
+.play {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 18px;
+}
+.play svg {
+  width: 11px;
+  fill: currentColor;
+}
+@media (max-width: 640px) {
+  .story {
+    grid-template-columns: 1fr;
+    padding: 16px 18px;
+  }
+  .story p {
+    font-size: 16.5px;
+  }
+  .site:has(> .story) .room {
+    padding-bottom: 176px;
+  }
+  /* The agents answer at the foot of a phone, so there the words go to the top. */
+  .story[data-asking] {
+    top: 78px;
+    bottom: auto;
+  }
+  .play {
+    display: flex;
+  }
+}

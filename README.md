@@ -17,6 +17,21 @@ way to do that without a company giving its AI away.
 Made for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/), and new for it: the first
 commit is from 23 December 2026. This page says only what already works.
 
+## For judges
+
+In a hurry? Press **Play it for me** on [the first page](https://forty-of-you.vercel.app). It plays Kenya's story on the real
+site in about a minute.
+
+| What you score | Where to look | In the code |
+|---|---|---|
+| **Technology** | Press **Ask Wrenfield**. Four other sites' agents answer ours, and the letter, the answers and the proof travel beside their words, where no AI model reads them. Then make the company cheat, under **Checked**. | [How it is put together](docs/architecture.md), [the proof](docs/proof.md), [`errands.ts`](packages/agent-site/client/errands.ts), [`circuit.rs`](proof/circuit/src/circuit.rs) |
+| **Design** | Kenya's forty on a phone and on a large screen. The two halves that fit, or don't. All of it works by keyboard, and with less motion. | [`packages/ui`](packages/ui) |
+| **Impact** | [The letter for a real company](https://forty-of-you.vercel.app/#real-letter), today, in four languages. [What the AI did to 2,009 people](https://forty-of-you.vercel.app). [A page where anyone can check](https://forty-of-you.vercel.app/#check) the answers they are sent. | [`rights.ts`](apps/forty/src/rights.ts) with the source of every rule, [how a company joins](docs/join.md), [parts to take](#take-a-piece-of-it) |
+| **Idea** | Ask the same AI again about forty versions of yourself, and get proof that it was the same AI, while it stays secret. | [`versions.ts`](packages/protocol/src/versions.ts) |
+
+What is not finished stands under [What it does not show](docs/proof.md#what-it-does-not-show). Nobody has used this for a real
+decision, and the companies are invented.
+
 ## Two minutes on the site
 
 1. Open [forty-of-you.vercel.app](https://forty-of-you.vercel.app), press **Was it my first name?** and then
@@ -54,9 +69,12 @@ commit is from 23 December 2026. This page says only what already works.
   own key, a real model does.
 - **It helps with a real company today.** The page writes a letter to any company whose AI said no, about a loan, a job,
   a home, insurance or something else. It names the rule that holds in the EU, the UK, California, Colorado, the other US
-  states or Quebec, links the page we read it on, and says plainly where we found none.
-- When the answer could change, or a person should look again, the page writes the letter back, with all forty answers
-  and the fingerprint anyone can compare. You send it yourself.
+  states or Quebec, links the page we read it on, and says plainly where we found none. The page speaks English,
+  German, Spanish and French, and the letter goes out in the language the company reads.
+- When the answer could change, or a person should look again, the page writes the letter back, with all forty answers.
+  You send it yourself.
+- **Anyone can check it later.** One file of about 10 KB holds the letter, the answers and their proof. Whoever gets it can
+  check it on [a page of its own](https://forty-of-you.vercel.app/#check), without asking the company or trusting the sender.
 - **Your own case.** Fill in either company's form yourself, or change a few of a sample's answers. The company's AI
   decides, and you get your own letter and your own forty.
   With an AI key, the agents can fill the form in from what you say.
@@ -91,13 +109,15 @@ commit is from 23 December 2026. This page says only what already works.
 
 ## Take a piece of it
 
-Everything here is Apache 2.0, and three parts are useful without the rest:
+Everything here is Apache 2.0, and four parts are useful without the rest:
 
 - [**An agent network without an AI key**](docs/keyless.md): plain rules play the model, and the organisers' runtime still
   runs your published network. About 110 lines with no dependencies.
 - [**The checker**](docs/proof.md): 840 KB of WebAssembly that checks in the browser what a hidden AI answered, with no
   trusted setup. It fits one kind of AI: 28 facts, 8 hidden units, one score. The circuit is in
   [`proof/circuit`](proof/circuit).
+- [**The proof file checker**](packages/proof-tool): `checkProof(file)` in Node or the browser, with no dependencies. It is not
+  on npm yet. `npm run package` builds it.
 - [**A company's side**](docs/join.md): one public file, one secret and one line of code.
 
 ## Run it
@@ -134,6 +154,7 @@ the public sites instead, and GitHub does that every day.
 - [The AIs and the proof](docs/proof.md)
 - [How a company joins](docs/join.md)
 - [An agent network without an AI key](docs/keyless.md)
+- [A real AI model, without a key](docs/real-ai.md)
 - [What the design can build on](docs/contract.md)
 
 The companies, the witnesses and every person here are invented. Code: Apache 2.0. `vendor/agentic-web`

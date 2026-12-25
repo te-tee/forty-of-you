@@ -1,8 +1,9 @@
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { ABOUT } from "../about.ts";
-import { changeRequest, currentRequest, EMPTY_COMPANY, EMPTY_NAME, onRequest } from "../request.ts";
-import { DECISIONS, requestLetter, WONDERS, type RequestDetails } from "../requestLetter.ts";
-import { ABOUTS, PLACES, type AboutId, type PlaceId } from "../rights.ts";
+import { LANGUAGES, letterLanguage, likelyLanguage, PAGE, realLetter, type Language } from "../realLetter.words.ts";
+import { changeRequest, currentRequest, onRequest } from "../request.ts";
+import { DECISIONS, EMPTY_COMPANY, EMPTY_NAME, WONDERS, type RequestDetails } from "../requestLetter.ts";
+import type { AboutId, PlaceId } from "../rights.ts";
 import { shortName } from "../words.ts";
 import { CopyButton } from "./CopyButton.tsx";
 import { Expect } from "./Expect.tsx";
@@ -10,45 +11,57 @@ import { useLandingFocus } from "./useLandingFocus.ts";
 
 export const useRequest = () => useSyncExternalStore(onRequest, currentRequest);
 
-const YOURS: Record<string, string> = { neighbourhood: "Where I live" };
-
 /** A letter that asks a company these questions directly, whether it has joined or not. The visitor sends it. */
 export function RequestScreen({ request, onBack }: { request: RequestDetails; onBack(): void }) {
   const heading = useLandingFocus<HTMLHeadingElement>();
   const { company, person, place, about, wonders = [] } = request;
   const joined = ABOUT.companies.some(({ name }) => name === company);
-  const text = requestLetter(request);
+  // The companies here are invented, and read English.
+  const [chosen, setChosen] = useState<Language>(() => likelyLanguage(navigator.language));
+  const language = joined ? "en" : chosen;
+  const words = PAGE[language];
+  const letterIn = letterLanguage(language, place);
+  const text = realLetter(language, request);
   const toggle = (fact: string) =>
     changeRequest({ wonders: wonders.includes(fact) ? wonders.filter((one) => one !== fact) : [...wonders, fact] });
 
   return (
-    <section className="desk desk-letter desk-own" aria-labelledby="request">
+    <section className="desk desk-letter desk-own" aria-labelledby="request" lang={language}>
       <div className="desk-words">
+        {!joined && (
+          <div className="languages" role="group" aria-label="Language">
+            {(Object.entries(LANGUAGES) as [Language, string][]).map(([id, name]) => (
+              <button key={id} type="button" lang={id} data-language={id} aria-pressed={id === language} onClick={() => setChosen(id)}>
+                {name}
+              </button>
+            ))}
+          </div>
+        )}
         <h1 id="request" tabIndex={-1} ref={heading}>
-          {joined ? `Write to ${shortName(company)}` : "Got a real letter?"}
+          {joined ? `Write to ${shortName(company)}` : words.title}
         </h1>
         <p className="lead">
           {joined
             ? "You can always ask in writing. This is the letter, and you send it yourself."
-            : "This works today, with any company. If an AI said no to you, this letter asks why, and names the rule that helps you."}
+            : words.lead}
         </p>
         {!joined && (
           <Choice
-            legend="What was it about?"
-            options={ABOUTS}
+            legend={words.what}
+            options={words.abouts}
             chosen={about}
             mark="about"
             onChoose={(id: AboutId) => changeRequest({ about: id, decision: DECISIONS[id] })}
           />
         )}
-        <Choice legend="Where do you live?" options={PLACES} chosen={place} mark="place" onChoose={(id: PlaceId) => changeRequest({ place: id })} />
+        <Choice legend={words.where} options={words.places} chosen={place} mark="place" onChoose={(id: PlaceId) => changeRequest({ place: id })} />
         <div className="fields">
           <label>
-            Who wrote to you?
+            {words.who}
             <input
               autoComplete="off"
               maxLength={80}
-              placeholder="The company’s name"
+              placeholder={words.whoHint}
               value={company === EMPTY_COMPANY ? "" : company}
               onChange={({ target }) =>
                 changeRequest({ company: target.value || EMPTY_COMPANY, ...(joined && { decision: DECISIONS[about] }) })
@@ -56,7 +69,7 @@ export function RequestScreen({ request, onBack }: { request: RequestDetails; on
             />
           </label>
           <label>
-            Your name
+            {words.you}
             <input
               autoComplete="name"
               maxLength={80}
@@ -66,28 +79,29 @@ export function RequestScreen({ request, onBack }: { request: RequestDetails; on
           </label>
         </div>
         <fieldset className="choices">
-          <legend>What do you wonder about?</legend>
-          {WONDERS.map((fact) => (
+          <legend>{words.wonder}</legend>
+          {WONDERS.map((fact, index) => (
             <button key={fact} type="button" aria-pressed={wonders.includes(fact)} onClick={() => toggle(fact)}>
-              {YOURS[fact] ?? `My ${fact}`}
+              {words.wonders[index]}
             </button>
           ))}
         </fieldset>
         <div className="buttons">
-          <CopyButton text={text} />
+          <CopyButton text={text} words={words} />
           <button type="button" className="side-button" onClick={() => print()}>
-            Print it
+            {words.print}
           </button>
           <button type="button" className="side-button" data-do="back" onClick={onBack}>
-            Back
+            {words.back}
           </button>
         </div>
-        <p className="stays-here">What you write here stays in your browser.</p>
+        <p className="stays-here">{words.stays}</p>
       </div>
       <div className="desk-sheets">
-        <Expect place={place} about={about} />
+        <Expect place={place} about={about} language={language} />
+        {letterIn !== language && words.inEnglish && <p className="letter-language">{words.inEnglish}</p>}
         <article className="letter letter-reply" aria-label={`Your letter to ${company}`}>
-          <pre data-request>{text}</pre>
+          <pre data-request lang={letterIn}>{text}</pre>
         </article>
       </div>
     </section>

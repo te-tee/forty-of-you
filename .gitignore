@@ -9,3 +9,6 @@ target/
 __pycache__/
 .venv/
 .vercel/
+# Made by npm run package
+packages/proof-tool/example/
+packages/proof-tool/LICENSE

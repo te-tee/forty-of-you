@@ -1,8 +1,10 @@
 import type { Crossing } from "@forty/protocol";
 import { useEffect, useRef } from "react";
+import { ABOUT } from "../about.ts";
 import type { Rehearsal } from "../check/company.ts";
 import { send, type Journey } from "../journey.ts";
-import { shortName } from "../words.ts";
+import { saveProof } from "../proofCheck.ts";
+import { longDate, shortName } from "../words.ts";
 import { AgentsInFull } from "./Agents.tsx";
 import { ChecksInFull } from "./Checks.tsx";
 import { Halves, type HalvesState } from "./Halves.tsx";
@@ -81,10 +83,41 @@ export function ProofPanel({ journey, onClose }: ProofPanelProps) {
             </div>
           )}
 
+          {report?.outcome === "checked" && (
+            <div className="for-others">
+              <h3>Can somebody else check it?</h3>
+              <p>Yes. One small file holds the letter, all the answers and their proof.</p>
+              <div className="buttons">
+                <button type="button" className="side-button" data-do="save-proof" onClick={() => saveProof(report.proofFile, report.letter.id)}>
+                  Save the proof file
+                </button>
+                <a className="side-button" href="#check" data-do="check" onClick={() => dialog.current!.close()}>
+                  Check a proof file
+                </a>
+              </div>
+            </div>
+          )}
+
           <ul className="promises">
             <li>
               <b>It is about this letter</b>
               <p>The proof fits only the form behind this letter, and the versions your own browser made.</p>
+            </li>
+            <li>
+              <b>One team runs all six sites here</b>
+              <p>
+                So in this demo you trust us for the three that keep the fingerprint. For a real company they have to belong to
+                others.
+                {ABOUT.outside.map(({ name, page, since }) => (
+                  <span key={page}>
+                    {" "}
+                    <a href={page} target="_blank" rel="noreferrer">
+                      {name}
+                    </a>{" "}
+                    has kept a copy since {longDate(since)}.
+                  </span>
+                ))}
+              </p>
             </li>
             <li>
               <b>The AI stays secret</b>

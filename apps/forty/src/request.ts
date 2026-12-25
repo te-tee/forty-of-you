@@ -1,14 +1,11 @@
 import { ABOUT } from "./about.ts";
 import { companyCalled } from "@forty/protocol";
 import { currentJourney } from "./journey.ts";
-import { DECISIONS, type RequestDetails } from "./requestLetter.ts";
+import { DECISIONS, EMPTY_COMPANY, EMPTY_NAME, type RequestDetails } from "./requestLetter.ts";
 import { likelyPlace, type AboutId, type PlaceId } from "./rights.ts";
 
 let request: RequestDetails | null = null;
 const listeners = new Set<() => void>();
-
-export const EMPTY_COMPANY = "team";
-export const EMPTY_NAME = "[your name]";
 
 export const currentRequest = () => request;
 export function onRequest(listener: () => void): () => void {

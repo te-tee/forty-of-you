@@ -1,5 +1,9 @@
 import { companyCalled, mostTelling, wantedBy, type Change, type FortyResult, type Report, type Version } from "@forty/protocol";
+import origins from "../../../origins.json" with { type: "json" };
 import { longDate } from "./words.ts";
+
+/** Where anyone can check a proof file, as people write an address. */
+const CHECK_PAGE = `${origins.live.forty.replace("https://", "")}/#check`;
 
 export type Checked = Extract<Report, { outcome: "checked" }>;
 
@@ -29,7 +33,7 @@ export function replyTo({ letter, who, ask }: Checked, kind: ReplyKind): Reply {
   const { company: name, person, id } = letter;
   const company = companyCalled(name);
   const opening = `On ${longDate(letter.decidedAt)} you turned down my ${company.application} (letter ${id}).`;
-  const proof = `They come from the AI with the fingerprint ${letter.fingerprint.slice(0, 16)}, the one that decided my letter. Anyone can check that.`;
+  const proof = `They come from the AI with the fingerprint ${letter.fingerprint.slice(0, 16)}, the one that decided my letter. The proof file lets anyone check that, at ${CHECK_PAGE}.`;
   const base = { kind, company: name, person, proof };
 
   if (kind === "apply" && ask.nearest) {

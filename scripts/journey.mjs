@@ -266,6 +266,10 @@ async function writeForReal() {
       if (!letter.includes(inLetter)) problems.push(`for real, ${place} ${about}: the letter does not say "${inLetter}"`);
       if (!`${letter} ${panel}`.includes(expected)) problems.push(`for real, ${place} ${about}: nothing says "${expected}"`);
     }
+    await page.locator('[data-language="de"]').click();
+    await page.locator('[data-choice="place"] [data-choose="eu"]').click();
+    await page.locator("[data-request]", { hasText: "DSGVO" }).waitFor();
+    await page.locator('[data-language="en"]').click();
     await page.locator('[data-do="back"]').click();
     await page.locator('[data-do="real-letter"]').first().click();
     await page.locator("[data-request]").waitFor({ timeout: 5_000 });
@@ -305,14 +309,63 @@ async function ownAi() {
   await page.close();
 }
 
-await talk();
-await ownAi();
-await writeForReal();
-await askEarly();
-await byKeyboard();
-await onAPhone();
-await walk("computer", { width: 1280, height: 800 });
-await walk("phone", { width: 360, height: 780 });
+/** Someone saves the proof of their answers, and somebody else checks that file, and one with a lie in it. */
+async function checkAFile() {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  page.on("pageerror", (error) => problems.push(`proof file: ${error.message}`));
+  const verdict = (words) => page.locator(".check-sheet h2", { hasText: words }).waitFor({ timeout: 15_000 });
+  try {
+    await page.goto(`${origins.local.forty}/`);
+    await page.locator('[data-do="prepare"]').click();
+    await page.locator('[data-do="send"]').click();
+    await page.locator('[data-do="reply"]').first().click({ timeout: 30_000 });
+    const [file] = await Promise.all([page.waitForEvent("download"), page.locator('[data-do="save-proof"]').click()]);
+    const other = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await other.goto(`${origins.local.forty}/#check`);
+    await other.locator(".file-button input").setInputFiles({ name: "proof.json", mimeType: "application/json", buffer: await readFile(await file.path()) });
+    await other.locator(".check-sheet h2", { hasText: "Every answer is real." }).waitFor({ timeout: 15_000 });
+    await other.close();
+    await page.goto(`${origins.local.forty}/#check`);
+    await page.reload();
+    await page.locator('[data-do="example"]').click();
+    await verdict("Every answer is real.");
+    await page.locator('[data-do="turn-one"]').click();
+    await verdict("It noticed.");
+    await page.locator(".file-button input").setInputFiles({ name: "odd.json", mimeType: "application/json", buffer: Buffer.from("{}") });
+    await verdict("This is not a proof file.");
+  } catch (error) {
+    problems.push(`proof file: ${error.message}`);
+  }
+  await page.close();
+}
+
+/** The page plays Kenya's story by itself, to its end. */
+async function watchTheStory() {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  page.on("pageerror", (error) => problems.push(`story: ${error.message}`));
+  try {
+    await page.goto(`${origins.local.forty}/`);
+    await page.locator('[data-do="play"]').click();
+    await page.locator('.story [data-do="story-own"]').click({ timeout: 120_000 });
+    await page.locator('[data-do="play"]').waitFor();
+    if (await page.locator(".story").count()) problems.push("story: it goes on after its end.");
+  } catch (error) {
+    problems.push(`story: ${error.message}`);
+  }
+  await page.close();
+}
+
+// Three at a time, because every one of them waits more than it works.
+const lanes = [
+  [() => walk("computer", { width: 1280, height: 800 })],
+  [() => walk("phone", { width: 360, height: 780 })],
+  [talk, writeForReal, byKeyboard, onAPhone, checkAFile, askEarly, ownAi, watchTheStory],
+];
+await Promise.all(
+  lanes.map(async (lane) => {
+    for (const part of lane) await part();
+  }),
+);
 
 await browser.close();
 for (const server of servers) server.close();

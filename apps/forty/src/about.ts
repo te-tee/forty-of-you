@@ -5,6 +5,7 @@ export const ABOUT = {
   does: [
     "Shows what a company's AI would have answered if things had been different: first who you are, then what you ask for.",
     "Checks in your browser that the answers come from the same AI that wrote your decision letter.",
+    "Gives you one small file that lets anyone check those answers again, without asking the company.",
     "Writes a letter to any real company whose AI said no to you, and names the rule that helps where you live.",
   ],
   doesNot: [
@@ -20,6 +21,11 @@ export const ABOUT = {
     { id: "quillbrook", name: "Quillbrook Home Loans", page: origins.lender, kind: "a lender", about: "loan" as const, asks: "what you ask for", invented: true },
     { id: "wrenfield", name: "Wrenfield Staffing", page: origins.agency, kind: "a job agency", about: "job" as const, asks: "what you send", invented: true },
   ],
+  /**
+   * Dated copies of the witnesses' lists that somebody outside this team keeps, such as the Internet Archive. The proof
+   * panel names them. Empty until there is one.
+   */
+  outside: [] as { name: string; page: string; since: string }[],
   witnesses: [
     { name: "Fernleigh Library", page: origins.library },
     { name: "The Dockside Courier", page: origins.courier },

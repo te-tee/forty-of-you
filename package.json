@@ -19,6 +19,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "check": "npm run typecheck && npm test && npm run build",
+    "package": "node scripts/package.mjs",
+    "example": "node scripts/example.mjs",
     "conformance": "node scripts/conformance.mjs",
     "checker": "node scripts/build-checker.mjs",
     "companies": "cargo build --release --locked -p quillbrook -p wrenfield",
