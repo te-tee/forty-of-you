@@ -32,7 +32,7 @@ import `@forty/ui` and `@forty/ui/styles.css`, so replacing what is inside chang
 | Worry | `WorryBox`, on the letter's screen | One box for plain words, and a few ready worries to press |
 | Your own case | `OwnCase` from `ownCase.ts` | The form of a loan or a job on the company's paper, filled in to start with. See below |
 | Before sending | `DraftSet` for each set, `ABOUT.witnesses` | What will leave the browser, and to whom. Nothing is sent before the press |
-| Asking | `CheckStep[]` | The letter folds and is cut into paper people while five checks finish, in about 2 to 5 seconds |
+| Asking | `CheckStep[]`, `Said[]` | The letter folds and is cut into paper people while the other sites' agents answer and five checks finish |
 | Forty, who you are | `FortyResult` with `set: "who"` | Forty paper people in four rows, you first. A yes has its arms up |
 | Forty, what you ask for | `FortyResult` with `set: "ask"` | Forty requests. `nearest` is the smallest change that would have been a yes |
 | How we know | `CheckStep[]`, `Crossing[]`, times | The proof, one press away from the result, never in the way |

@@ -2,6 +2,7 @@
 // phone and on a computer, by keyboard with less motion, a form of the visitor's own for each company, and every way of cheating. Run `npm run companies` and `npm run build` first.
 //
 //   CHROME=/path/to/chrome npm run journey [-- --shots <folder>]
+import { readFile } from "node:fs/promises";
 import { chromium } from "playwright-core";
 import { origins, sites } from "./hosting.mjs";
 import { serveSite } from "./serve.mjs";
@@ -274,7 +275,38 @@ async function writeForReal() {
   await page.close();
 }
 
+/**
+ * The AI built into a browser, played here by a few fixed answers in the shape the real one gives: this tests the way
+ * there and back, and says nothing about how well a real model does. Then the run is saved, as a visitor would.
+ */
+async function ownAi() {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  page.on("pageerror", (error) => problems.push(`own AI: ${error.message}`));
+  await page.addInitScript(() => {
+    const steps = [{ calls: [{ tool: "twin_maker", arguments: { request: "my first name" } }] }, { calls: [{ tool: "website_choose_worry", arguments: { facts: ["name"] } }] }, { answer: "Names first." }, { answer: "Your name comes first now." }];
+    globalThis.LanguageModel = {
+      availability: async () => "available",
+      create: async () => ({ destroy() {}, prompt: async (_, { responseConstraint }) => (responseConstraint.anyOf ? JSON.stringify(steps.shift()) : "{}") }),
+    };
+  });
+  try {
+    await page.goto(`${origins.local.forty}/`);
+    await page.locator('[data-do="real-ai"]').click({ timeout: 15_000 });
+    await page.locator("#ns-input").fill("Was it my first name?");
+    await page.locator("#ns-input").press("Enter");
+    await page.locator("#ns-msgs").filter({ hasText: "Your name comes first now." }).waitFor({ timeout: 15_000 });
+    await page.locator('[data-do="send"]').waitFor({ timeout: 5_000 });
+    const [file] = await Promise.all([page.waitForEvent("download"), page.locator('[data-do="save-run"]').click()]);
+    const run = JSON.parse(await readFile(await file.path(), "utf8"));
+    if (run.steps.length !== 4 || run.questions[0] !== "Was it my first name?") problems.push(`own AI: saved ${JSON.stringify(run).slice(0, 300)}`);
+  } catch (error) {
+    problems.push(`own AI: ${error.message}`);
+  }
+  await page.close();
+}
+
 await talk();
+await ownAi();
 await writeForReal();
 await askEarly();
 await byKeyboard();

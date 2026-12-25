@@ -6,18 +6,23 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { SAMPLES } from "./applications.ts";
 import { agentsAreHere, currentJourney, onJourney, openLetter } from "./journey.ts";
 import { caseOf, newCase, type OwnCase } from "./ownCase.ts";
+import { listenTo, recorder } from "./recorder.ts";
 import type { ReplyKind } from "./replyLetter.ts";
 import { closeRequest, openRealLetter, openRequest } from "./request.ts";
 import { CaseScreen } from "./screens/CaseScreen.tsx";
 import { HowItWorks } from "./screens/HowItWorks.tsx";
 import { LetterScreen } from "./screens/LetterScreen.tsx";
 import { ProofPanel } from "./screens/ProofPanel.tsx";
+import { RealAi } from "./screens/RealAi.tsx";
 import { ReplyScreen } from "./screens/ReplyScreen.tsx";
 import { RequestScreen, useRequest } from "./screens/RequestScreen.tsx";
 import { Room } from "./screens/Room.tsx";
 import { SendScreen } from "./screens/SendScreen.tsx";
 
 const REAL_LETTER = "#real-letter";
+
+const showRealAi = (agent: AgentHandle) => <RealAi agent={agent} />;
+const noteQuestion = (text: string) => recorder.asked(text);
 
 /** One about their result, one for a witness, and one that the site will not judge. */
 const EXAMPLES = ["What does this result mean?", "Since when has the library held the fingerprints?", "Is this racial discrimination?"];
@@ -164,6 +169,9 @@ export function App() {
           heading="Ask the guide"
           intro="Say what worries you about a decision, in your own words. The guide can also ask the companies’ and the witnesses’ own assistants for you."
           examples={EXAMPLES}
+          extra={showRealAi}
+          listenTo={listenTo}
+          onQuestion={noteQuestion}
           withoutKey={keylessAgents}
           onReady={meet}
           dialogs={DIALOGS}

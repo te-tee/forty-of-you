@@ -29,6 +29,10 @@ export interface AgentMountOptions {
   greeting: string;
   /** Plays the agents while the visitor has no key. Their own key and model always win. */
   withoutKey?: () => StandInModel;
+  /** Called with every real AI model that plays the agents in the chat. Gives back the same model, listened to. */
+  listenTo?: (model: AnyModel) => AnyModel;
+  /** Called with everything the visitor says in the chat. */
+  onQuestion?: (text: string) => void;
   /** What the dialog says for each action that cannot be undone. */
   dialogs?: Record<string, DialogWords>;
   /**
@@ -43,21 +47,28 @@ export interface AgentHandle {
   needsKey: boolean;
   /** Asks the site's own agents, as if the visitor had typed it in the chat. */
   ask(text: string): Promise<string>;
+  /** Lets a model without a key play the agents in the chat from now on, or plain rules again. */
+  playWith(model: AnyModel | null, name: string): void;
   /** Types a question into the chat and sends it, for a visitor who pressed it. */
   say(text: string): void;
   /** Sends the site's agents to other sites' agents, for something the visitor has just agreed to on the page. */
   errand(errand: Errand): Promise<ErrandResult>;
 }
 
-/** Something that can answer in place of an AI model. */
+/** Something that can answer in place of an AI model that needs a key. */
 export interface StandInModel {
+  /** Tells the runtime that no key is needed and nothing is paid for. */
   mock: true;
+  baseUrl: string;
   chat(request: never): Promise<object>;
 }
 
+/** Whatever answers for the agents: the runtime's own client with the visitor's key, or a stand-in. */
+export type AnyModel = Pick<StandInModel, "chat">;
+
 interface Engine extends ErrandEngine {
-  top: { llm: object };
-  _compile(...input: unknown[]): Promise<{ llm: object }>;
+  top: { llm: AnyModel } | null;
+  _compile(...input: unknown[]): Promise<{ llm: AnyModel }>;
   runTurn(text: string, options?: object): Promise<{ text: string }>;
   mockLLM: boolean;
   publisherFundedLLM: boolean;
@@ -65,7 +76,6 @@ interface Engine extends ErrandEngine {
   routerOverride: string;
   modelOverride: string;
   onActionConfirm: (items: ActionRequest[]) => Promise<boolean>;
-  onConsent: (info: unknown) => Promise<string>;
 }
 
 export async function mountAgent(root: HTMLElement, options: AgentMountOptions): Promise<AgentHandle> {
@@ -91,16 +101,29 @@ export async function mountAgent(root: HTMLElement, options: AgentMountOptions):
 
   const hasKey = () => Boolean(engine.byokKey && engine.byokKey !== "demo");
   const needsKey = !engine.mockLLM && !engine.publisherFundedLLM && !hasKey();
-  const model = needsKey ? options.withoutKey?.() : undefined;
-  if (model) {
-    standIn(engine, model, hasKey);
+  const plainRules = needsKey ? options.withoutKey?.() : undefined;
+  const heard = (model: AnyModel) => options.listenTo?.(model) ?? model;
+  // Partners' networks keep the model they were loaded with, so the one who plays can change behind this one.
+  let player: AnyModel | undefined = plainRules;
+  const stage: StandInModel = { mock: true, baseUrl: "", chat: (request) => player!.chat(request) };
+  castModel(engine, (own) => (plainRules && !hasKey() ? stage : heard(own)));
+  if (plainRules) {
+    engine.mockLLM = true;
     dressForNoKey(root);
   }
   tidy(root);
-  if (!needsKey || options.withoutKey) {
+  if (!needsKey || plainRules) {
     const first = root.querySelector("#ns-msgs .ns-msg.bot");
     if (first) first.textContent = options.greeting;
   }
+  if (options.onQuestion) {
+    const runTurn = engine.runTurn.bind(engine);
+    engine.runTurn = (text, how) => {
+      options.onQuestion!(text);
+      return runTurn(text, how);
+    };
+  }
+
   return {
     needsKey,
     ask: async (text) => (await engine.runTurn(text)).text,
@@ -110,11 +133,16 @@ export async function mountAgent(root: HTMLElement, options: AgentMountOptions):
       input.value = text;
       root.querySelector<HTMLButtonElement>("#ns-send")?.click();
     },
+    playWith(model, name) {
+      player = model ? heard(model) : plainRules;
+      engine.resetHistory();
+      nameModel(root, name);
+    },
     async errand(errand) {
       // An engine of its own, so that an errand never ends up in the visitor's chat, nor the chat in an errand.
       const { byokKey, routerOverride, modelOverride } = engine;
       const own = new runtime.Engine({ ...place, byokKey, routerOverride, modelOverride });
-      if (model) standIn(own, model, hasKey);
+      castModel(own, (model) => (plainRules && !hasKey() ? plainRules : model));
       await own.loadTop();
       return runErrand(own, errand);
     },
@@ -122,17 +150,16 @@ export async function mountAgent(root: HTMLElement, options: AgentMountOptions):
 }
 
 /**
- * Lets `model` answer until there is a key. The runtime then runs the published network as it
- * always does, partners included, and only the model's part is played by someone else.
+ * Decides who plays the model's part, for this site's network and for every partner's that runs in this page. The
+ * runtime runs the published networks as it always does, and the visitor's own key and model always win.
  */
-function standIn(engine: Engine, model: StandInModel, hasKey: () => boolean) {
+function castModel(engine: Engine, cast: (own: AnyModel) => AnyModel) {
   const compile = engine._compile.bind(engine);
   engine._compile = async (...input) => {
     const compiled = await compile(...input);
-    return hasKey() ? compiled : { ...compiled, llm: model };
+    return { ...compiled, llm: cast(compiled.llm) };
   };
-  if (engine.top) engine.top.llm = model;
-  engine.mockLLM = true;
+  if (engine.top) engine.top.llm = cast(engine.top.llm);
 }
 
 /** What is for developers goes behind the settings, so that the chat itself is only a chat. */
@@ -146,12 +173,15 @@ function dressForNoKey(root: HTMLElement) {
   // Nobody needs a key yet, so the form for one waits behind its own heading.
   const settings = root.querySelector<HTMLDetailsElement>(".ns-settings");
   if (settings) settings.open = false;
+  nameModel(root, "Plain rules, no AI key needed");
+}
+
+function nameModel(root: HTMLElement, name: string) {
   const badge = root.querySelector(".ns-llmbadge");
-  if (badge) {
-    badge.className = "ns-llmbadge";
-    badge.textContent = "Works without a key";
-    badge.setAttribute("title", "Plain rules on this page play the agents. Add your own AI key for real conversation.");
-  }
+  if (!badge) return;
+  badge.className = "ns-llmbadge";
+  badge.textContent = name;
+  badge.removeAttribute("title");
 }
 
 async function confirmAction(

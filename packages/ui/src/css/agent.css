@@ -23,6 +23,27 @@
   gap: 0 20px;
   margin-top: 6px;
 }
+.real-ai {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--tint);
+}
+.real-ai p {
+  flex: 1 1 17rem;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+.real-ai progress {
+  display: block;
+  width: min(100%, 20rem);
+  margin-top: 6px;
+  accent-color: var(--accent);
+}
 .agent-columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 17rem;
@@ -191,7 +212,10 @@
   grid-template-columns: minmax(0, 1fr);
 }
 .agent[data-beside] #agent-app.ns-composed-app [data-ns-slot="chat"] {
-  height: max(22rem, calc(100svh - 23rem));
+  height: max(20rem, calc(100svh - 23rem));
+}
+.agent[data-beside]:has(.real-ai) #agent-app.ns-composed-app [data-ns-slot="chat"] {
+  height: max(20rem, calc(100svh - 33rem));
 }
 .agent-close {
   position: absolute;

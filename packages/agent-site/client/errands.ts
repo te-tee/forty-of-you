@@ -23,6 +23,8 @@ export interface Errand {
   request: string;
   /** What travels with it. Only an agent whose network lets it through may pass it on. */
   carries?: Private;
+  /** The sites that must hand something back. Once they have, the errand is over, whatever our agents still say about it. */
+  from: string[];
   /** Called with every exchange so far, whenever one starts or is answered. */
   onExchange?(exchanges: Exchange[]): void;
 }
@@ -47,11 +49,13 @@ export interface ErrandEngine {
 }
 
 /** Runs one errand on an engine of its own. The visitor's press was the yes, so nothing asks again. */
-export async function runErrand(engine: ErrandEngine, { request, carries = {}, onExchange }: Errand): Promise<ErrandResult> {
+export async function runErrand(engine: ErrandEngine, { request, carries = {}, from, onExchange }: Errand): Promise<ErrandResult> {
   const exchanges: Exchange[] = [];
   const handedBack = new Map<string, Private>();
   const tell = () => onExchange?.(exchanges.map((exchange) => ({ ...exchange })));
   const resolveRemote = engine.resolveRemote.bind(engine);
+  let everyoneHas = () => {};
+  const everyone = new Promise<void>((resolve) => (everyoneHas = resolve));
   engine.onConsent = async () => "allow";
   engine.resolveRemote = async (...input) => {
     const session = await resolveRemote(...input);
@@ -66,11 +70,12 @@ export async function runErrand(engine: ErrandEngine, { request, carries = {}, o
           exchange.said = answer.result.text;
           handedBack.set(origin, answer.slyData ?? {});
           tell();
+          if (from.every((site) => handedBack.has(site))) everyoneHas();
           return answer;
         },
       },
     }) as Session;
   };
-  await engine.runTurn(request, { slyData: carries });
+  await Promise.race([engine.runTurn(request, { slyData: carries }), everyone]);
   return { exchanges, handedBack };
 }

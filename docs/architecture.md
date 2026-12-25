@@ -42,18 +42,38 @@ on the visitor's own AI key.
 
 | Site | Agents | What they can do |
 | --- | --- | --- |
-| Forty of You | `guide`, `twin_maker`, `clerk` | Turn a worry into the versions that answer it, fill in your own form from your words, ask the company once you confirm, explain the result, write the request letter, and call the five partners |
-| Each company | `desk` | Say what its AI reads and how to check a letter |
+| Forty of You | `guide`, `twin_maker`, `clerk`, `messenger` | Turn a worry into the versions that answer it, fill in your own form from your words, take the letter to the company once you press, ask the three witnesses, explain the result, and write the request letter |
+| Each company | `desk` | Say what its AI reads and how to check a letter, and have its server answer about a letter it wrote |
 | Each witness | `keeper` | Say which fingerprints it holds and since when |
 
 **Without a key** the same networks still run. [`packages/keyless`](../packages/keyless) stands in for the AI model
 only: plain rules read the request and choose the next tool, and the organisers' runtime does everything else,
 such as the tools, the limits and asking before a partner is contacted. It understands simple sentences, and says
-so when it does not understand. A visitor's own key and model always take over.
+so when it does not understand. A visitor's own key and model always take over. A visitor can also let
+[the AI built into their own browser](real-ai.md) play the agents, without a key.
 
 Sending a form and asking a company are marked irreversible, so an agent can never send anything without the visitor's press.
 
-The agents talk, and plain code decides. No agent ever computes, reports or judges a check.
+### Pressing "Ask" sends the agents
+
+Nothing is sent before the press, and the page says who gets what. Then the page gives its own agents two errands
+([`asker.ts`](../apps/forty/src/check/asker.ts), [`errands.ts`](../packages/agent-site/client/errands.ts)):
+
+1. The guide asks the three witnesses' agents which fingerprints they hold for the company. The browser checks the letter's
+   signature and the seal against what each site handed back.
+2. Only then `messenger` takes the letter and the eighty versions to the company's `desk`. The desk's agent calls its own
+   site's `answer_letter`, which has the company's server answer and prove.
+
+What they say shows on the page as it comes in, and "What the agents said" in the proof panel keeps all of it. Each site's
+agent runs from the network that site publishes, and acts through that site's own bridge.
+
+**No AI model ever reads the letter, the answers or the proof.** They travel as the runtime's private context (`sly_data`),
+beside the words. The networks say who may pass them on: `messenger` alone may hand the letter to another site, so the
+witnesses never get it. What a site hands back is kept under the address it came from, so one site can't speak for another.
+
+The agents carry, and plain code decides. No agent ever computes, reports or judges a check: a changed answer is caught
+whoever carried it, and there is a test for that. When an agent brings nothing back in time, the page asks that site by
+itself, and shows no words that nobody said.
 
 ## How a site is built
 

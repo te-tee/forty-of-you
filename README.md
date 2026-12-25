@@ -76,8 +76,13 @@ commit is from 23 December 2026. This page says only what already works.
 
 - **Six sites, six published agent networks.** Each has its own `agent-manifest.json`, network file, runtime and origin.
   Any other agentic site can load a company's or a witness's network, and read what its public page says.
-- **The agents do what a page cannot.** They turn "I think it was my surname" into the versions that answer it, and ask
-  five other sites, each only after your yes. With an AI key they also fill in a form from what you say.
+- **The agents do the asking.** Press "Ask Wrenfield", and our agents ask the three witnesses' agents, and then take your
+  letter to the company's agent. You see what each of them says. The letter, the 81 answers and the proof travel beside
+  their words as private context, so no AI model ever reads them, and your own browser checks what comes back.
+- **They do what a page cannot.** They turn "I think it was my surname" into the versions that answer it, and ask any of
+  the five other sites in the chat, each only after your yes. With an AI key they also fill in a form from what you say.
+- **A real AI without a key.** In a recent Chrome on a capable computer, the guide can run on the
+  [AI built into the browser](docs/real-ai.md). It needs no key, and what you say stays on your computer.
 - **The spread is the point.** A company cannot vouch for itself, so three other sites hold its fingerprint. That
   only works on a web where separate sites can ask each other.
 - **The agents talk, and plain code decides.** No model computes, reports or judges a check, so words hidden in a letter

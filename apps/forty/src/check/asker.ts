@@ -43,7 +43,7 @@ export function throughAgents(agent: Pick<AgentHandle, "errand">, onSaid: (said:
   };
   const send = (part: 0 | 1, places: Place[], request: string, carries: Record<string, unknown>, within: number) => {
     const late = new Promise<null>((resolve) => setTimeout(resolve, within, null));
-    const errand = agent.errand({ request, carries, onExchange: listen(part, places) }).catch((problem: unknown) => {
+    const errand = agent.errand({ request, carries, from: places.map(({ origin }) => origin), onExchange: listen(part, places) }).catch((problem: unknown) => {
       console.warn("The agents could not do this errand.", problem);
       return null;
     });
