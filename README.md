@@ -14,8 +14,17 @@ far "a variation in the personal data taken into account would have led to a dif
 ([case C-203/22](https://curia.europa.eu/jcms/upload/docs/application/pdf/2025-02/cp250022en.pdf)). This is one
 way to do that without a company giving its AI away.
 
-Made for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/). This is being
-built one milestone at a time, and this page says only what already works.
+Made for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/), and new for it: the first
+commit is from 23 December 2026. This page says only what already works.
+
+## Two minutes on the site
+
+1. Open [forty-of-you.vercel.app](https://forty-of-you.vercel.app), pick **Kenya**, press **Was it my first name?** and
+   then **Ask Wrenfield**. With another first name and nothing else changed, the no becomes a yes.
+2. Press **Checked** at the top to see what your browser checked, and make the company cheat to watch it get caught.
+3. Go back and pick **Noor**. Who Noor is changes nothing, and a smaller loan does. Then ask the AI the lender used before.
+4. Press **Guide** and type "Since when has the library held the fingerprints?". The guide asks for your
+   yes, then asks the library's own agent, from the library's own site.
 
 ## What works now
 
@@ -56,6 +65,29 @@ built one milestone at a time, and this page says only what already works.
   on the live servers, about one on our test computer, and 0.2 seconds to check in Chrome.
   [The AIs and the proof](docs/proof.md) has the figures and the limits.
 
+## How it uses the open agentic web
+
+- **Six sites, six published agent networks.** Each has its own `agent-manifest.json`, network file, runtime and origin.
+  Any other agentic site can load a company's or a witness's network, and read what its public page says.
+- **The agents do what a page cannot.** They turn "I think it was my surname" into the versions that answer it, and ask
+  five other sites, each only after your yes. With an AI key they also fill in a form from what you say.
+- **The spread is the point.** A company cannot vouch for itself, so three other sites hold its fingerprint. That
+  only works on a web where separate sites can ask each other.
+- **The agents talk, and plain code decides.** No model computes, reports or judges a check, so words hidden in a letter
+  or in another site's answer cannot turn a failed check into a passed one.
+- **Your key is yours.** It goes from your browser to the AI provider you chose, and never to one of these sites.
+
+## Take a piece of it
+
+Everything here is Apache 2.0, and three parts are useful without the rest:
+
+- [**An agent network without an AI key**](docs/keyless.md): plain rules play the model, and the organisers' runtime still
+  runs your published network. About 110 lines with no dependencies.
+- [**The checker**](docs/proof.md): 840 KB of WebAssembly that checks in the browser what a hidden AI answered, with no
+  trusted setup. It fits one kind of AI: 28 facts, 8 hidden units, one score. The circuit is in
+  [`proof/circuit`](proof/circuit).
+- [**A company's side**](docs/join.md): one public file, one secret and one line of code.
+
 ## Run it
 
 You need Node 22 or newer, and [Rust](https://rustup.rs) for the companies' servers.
@@ -75,19 +107,21 @@ AIs whose secrets are public, so their fingerprints are not the live ones.
 ```shell
 npm run check         # types, tests and all six builds
 npm run proof:test    # the circuit and the companies' server, and every way we know to cheat
-npm run conformance   # the organisers' own check, in Chrome, on every site
+npm run conformance   # the organisers' own checks, in Chrome: every site, and every partner the guide calls
 npm run journey       # every letter to its ending, and every cheat caught, on phone, computer and by keyboard
                       # also what people type in a hurry, such as "bad credit"
 npm run pages         # every page on phone and computer: no errors, no sideways scroll
 ```
 
-The last three need Chrome 120 or newer. Set `CHROME` to its path if it isn't found.
+The last three need Chrome 120 or newer. Set `CHROME` to its path if it isn't found. `npm run conformance -- --live` checks
+the public sites instead, and GitHub does that every day.
 
 ## More
 
 - [How it is put together](docs/architecture.md)
 - [The AIs and the proof](docs/proof.md)
 - [How a company joins](docs/join.md)
+- [An agent network without an AI key](docs/keyless.md)
 - [What the design can build on](docs/contract.md)
 
 The companies, the witnesses and every person here are invented. Code: Apache 2.0. `vendor/agentic-web`
