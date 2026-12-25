@@ -4,7 +4,6 @@ import {
   encode,
   fromBase64Url,
   readLetter,
-  readSeals,
   resultOf,
   signedBy,
   type Answer,
@@ -29,6 +28,7 @@ import {
   type ProveQuestion,
   type Rehearsal,
 } from "./company.ts";
+import { directly, type Asker } from "./asker.ts";
 
 export interface Place {
   name: string;
@@ -64,8 +64,10 @@ export async function askCompany(options: {
   checker: Pick<ProofChecker, "check">;
   onStep?: (steps: CheckStep[]) => void;
   rehearse?: Rehearsal;
+  /** Who asks the other sites. Whoever it is, this function checks everything that comes back. */
+  asker?: Asker;
 }): Promise<Report> {
-  const { letter, sets, parties, checker, onStep, rehearse } = options;
+  const { letter, sets, parties, checker, onStep, rehearse, asker = directly } = options;
   const company = letter.company;
   const file = companyCalled(company);
   const crossings: Crossing[] = [];
@@ -88,14 +90,12 @@ export async function askCompany(options: {
 
   // 1 and 2. The witnesses know the company's signing key and its sealed AIs.
   mark("letter", "running");
-  const asked = await Promise.allSettled(
-    parties.witnesses.map(({ origin }) => readSeals(origin, AbortSignal.timeout(10_000))),
-  );
-  const lists = asked.flatMap((list, index) => {
-    if (list.status === "rejected") return [];
+  const held = await asker.seals(parties.witnesses, parties.company);
+  const lists = held.flatMap((seals, index) => {
+    if (!seals) return [];
     const { name } = parties.witnesses[index]!;
-    crossings.push({ from: name, to: "Your browser", what: "The fingerprints it holds", bytes: size(list.value) });
-    return [{ name, seals: list.value.filter((seal) => seal.company === company) }];
+    crossings.push({ from: name, to: "Your browser", what: "The fingerprints it holds", bytes: size(seals) });
+    return [{ name, seals: seals.filter((seal) => seal.company === company) }];
   });
   if (lists.length < ENOUGH_WITNESSES) {
     mark("letter", "waiting");
@@ -153,7 +153,7 @@ export async function askCompany(options: {
   let proved: ProvedAnswers;
   try {
     const question: ProveQuestion = { ask: "prove", letter: letter.signed, versions, ...(rehearse && { rehearse }) };
-    const { answer, sentBytes, receivedBytes } = await post<ProvedAnswers>(parties.company.origin, question);
+    const { answer, sentBytes, receivedBytes } = await asker.prove(parties.company, letter.id, question);
     proved = answer;
     crossings.push(
       { from: "Your browser", to: company, what: "Your letter and 80 versions of you, as numbers", bytes: sentBytes },

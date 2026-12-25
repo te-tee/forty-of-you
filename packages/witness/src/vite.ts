@@ -10,6 +10,11 @@ export interface Witness {
   network: string;
   kind: string;
   color: string;
+  /** Its page in its own words: the headline, what it does, the name of its list, and the words before a date. */
+  title: string;
+  lead: string;
+  held: string;
+  note: string;
 }
 
 const here = (file: string) => fileURLToPath(new URL(file, import.meta.url));

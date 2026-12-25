@@ -3,5 +3,9 @@
   "name": "Fernleigh Library",
   "network": "fernleigh_seals",
   "kind": "A public library",
-  "color": "#6b3f2a"
+  "color": "#6b3f2a",
+  "title": "Every AI on file, before it decides.",
+  "lead": "Companies leave the fingerprint of their AI at our desk before anyone applies. We date it and file it, and anyone may look it up.",
+  "held": "In our catalogue",
+  "note": "Held since"
 }

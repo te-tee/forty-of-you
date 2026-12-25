@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import type { Rehearsal } from "../check/company.ts";
 import { send, type Journey } from "../journey.ts";
 import { shortName } from "../words.ts";
+import { AgentsInFull } from "./Agents.tsx";
 import { ChecksInFull } from "./Checks.tsx";
 import { Halves, type HalvesState } from "./Halves.tsx";
 
@@ -99,6 +100,16 @@ export function ProofPanel({ journey, onClose }: ProofPanelProps) {
             <details>
               <summary>The five checks</summary>
               <ChecksInFull steps={journey.at === "asking" ? journey.steps : report!.steps} />
+            </details>
+          )}
+          {journey.at === "result" && journey.said.length > 0 && (
+            <details>
+              <summary>What the agents said</summary>
+              <AgentsInFull said={journey.said} />
+              <p>
+                Our agents brought your letter to {company}’s, and asked the three others. The letter, the answers and the
+                proof travel beside their words, where no AI model reads them. The agents carry, and your browser checks.
+              </p>
             </details>
           )}
           {report?.outcome === "checked" && (

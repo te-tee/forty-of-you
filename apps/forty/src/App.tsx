@@ -4,7 +4,7 @@ import { COMPANIES } from "@forty/protocol";
 import { AgentPanel, Mark, SiteFrame, Weave } from "@forty/ui";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { SAMPLES } from "./applications.ts";
-import { currentJourney, onJourney, openLetter } from "./journey.ts";
+import { agentsAreHere, currentJourney, onJourney, openLetter } from "./journey.ts";
 import { caseOf, newCase, type OwnCase } from "./ownCase.ts";
 import type { ReplyKind } from "./replyLetter.ts";
 import { closeRequest, openRealLetter, openRequest } from "./request.ts";
@@ -18,6 +18,9 @@ import { Room } from "./screens/Room.tsx";
 import { SendScreen } from "./screens/SendScreen.tsx";
 
 const REAL_LETTER = "#real-letter";
+
+/** One about their result, one for a witness, and one that the site will not judge. */
+const EXAMPLES = ["What does this result mean?", "Since when has the library held the fingerprints?", "Is this racial discrimination?"];
 
 const DIALOGS = {
   ask_company: {
@@ -46,6 +49,10 @@ export function App() {
   // The visitor's own case stays filled in while they look at something else.
   const [own, setOwn] = useState(() => newCase(COMPANIES[0]!.id));
   const [fillsIn, setFillsIn] = useState(false);
+  const meet = useCallback((handle: AgentHandle) => {
+    setAgent(handle);
+    agentsAreHere(handle);
+  }, []);
   const closeGuide = useCallback(() => setShowsGuide(false), []);
 
   useEffect(() => {
@@ -156,8 +163,9 @@ export function App() {
         <AgentPanel
           heading="Ask the guide"
           intro="Say what worries you about a decision, in your own words. The guide can also ask the companies’ and the witnesses’ own assistants for you."
+          examples={EXAMPLES}
           withoutKey={keylessAgents}
-          onReady={setAgent}
+          onReady={meet}
           dialogs={DIALOGS}
           greeting="Tell me what worries you about the decision, and I'll say what we could change to test it."
           beside={showsGuide}

@@ -15,7 +15,9 @@ import {
 } from "@forty/protocol";
 import { ABOUT } from "./about.ts";
 import { OWN, SAMPLES, type Application } from "./applications.ts";
+import type { AgentHandle } from "@forty/agent-site/client";
 import { applyTo, askCompany, type Parties } from "./check/ask.ts";
+import { throughAgents, type Said } from "./check/asker.ts";
 import type { Rehearsal } from "./check/company.ts";
 
 /** Where the visitor is. The page draws it, and the agents read it. `application` is what the letter answers. */
@@ -31,6 +33,8 @@ interface Asked {
   /** Straight after another answer, so the page need not tell the whole story again. */
   again: boolean;
   rehearsed: Rehearsal | null;
+  /** What the other sites' agents said when ours asked them. Empty when the page had to ask by itself. */
+  said: Said[];
 }
 
 /** Everyone the check talks to about an application. */
@@ -119,6 +123,12 @@ export function backToLetter(): void {
 
 let asked = 0;
 
+/** The agents, once they are there. On a slow connection they come a little after the page. */
+let agentsAreHere: (agent: AgentHandle) => void;
+const agents = new Promise<AgentHandle>((resolve) => (agentsAreHere = resolve));
+export { agentsAreHere };
+const AGENTS_COME_WITHIN = 4_000;
+
 /** Sends the versions and checks what comes back. Only ever called by the visitor's own press. */
 export async function send(rehearse: Rehearsal | null = null): Promise<void> {
   const again = journey.at === "result";
@@ -128,13 +138,27 @@ export async function send(rehearse: Rehearsal | null = null): Promise<void> {
   checker ??= new ProofChecker();
   asked += 1;
   const question = { asked, again, rehearsed: rehearse };
-  go({ at: "asking", application, letter, sets, steps: [], ...question });
+  let steps: CheckStep[] = [];
+  let said: Said[] = [];
+  const show = () => go({ at: "asking", application, letter, sets, steps, said, ...question });
+  show();
+  const nobody = new Promise<null>((resolve) => setTimeout(resolve, AGENTS_COME_WITHIN, null));
+  const ours = await Promise.race([agents, nobody]);
   const report = await askCompany({
     letter,
     sets,
     parties: partiesFor(application),
     checker,
-    onStep: (steps) => go({ at: "asking", application, letter, sets, steps, ...question }),
+    onStep: (next) => {
+      steps = next;
+      show();
+    },
+    ...(ours && {
+      asker: throughAgents(ours, (next) => {
+        said = next;
+        show();
+      }),
+    }),
     ...(rehearse && { rehearse }),
   }).catch((): Report => {
     // Our own checker failing is not the company's doing, so it must not look like it.
@@ -142,5 +166,5 @@ export async function send(rehearse: Rehearsal | null = null): Promise<void> {
     const headline = "The check could not run in this browser. This says nothing about the AI.";
     return { outcome: "unreachable", letter, steps: [], headline };
   });
-  go({ at: "result", application, letter, report, worry: sets.who.worry, ...question });
+  go({ at: "result", application, letter, report, worry: sets.who.worry, said, ...question });
 }

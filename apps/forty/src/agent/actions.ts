@@ -42,24 +42,26 @@ export const readPage: SiteAction = {
     "Read where the visitor is on this page: the decision letter that is open, and the checked result once there is one. Call it before you speak about their letter or a result.",
   effect: "read",
   inputSchema: NO_INPUT,
-  execute: () => {
-    const journey = currentJourney();
-    const { letter } = journey;
-    const open = letter && {
-      person: letter.person,
-      company: letter.company,
-      answer: letter.answer,
-      decidedBy: letter.ai,
-      facts: letter.facts.map(({ id, label, value }) => ({ id, label, value })),
-    };
-    if (journey.at !== "result") return { at: journey.at, letter: open, result: null };
-    const { report } = journey;
-    if (report.outcome !== "checked") {
-      return { at: "result", letter: open, result: { outcome: report.outcome, headline: report.headline } };
-    }
-    return { at: "result", letter: open, result: { outcome: "checked", who: summary(report.who), ask: summary(report.ask) } };
-  },
+  execute: readResult,
 };
+
+function readResult() {
+  const journey = currentJourney();
+  const { letter } = journey;
+  const open = letter && {
+    person: letter.person,
+    company: letter.company,
+    answer: letter.answer,
+    decidedBy: letter.ai,
+    facts: letter.facts.map(({ id, label, value }) => ({ id, label, value })),
+  };
+  if (journey.at !== "result") return { at: journey.at, letter: open, result: null };
+  const { report } = journey;
+  if (report.outcome !== "checked") {
+    return { at: "result", letter: open, result: { outcome: report.outcome, headline: report.headline } };
+  }
+  return { at: "result", letter: open, result: { outcome: "checked", who: summary(report.who), ask: summary(report.ask) } };
+}
 
 const summary = ({ headline, detail, worry, different, nearest }: FortyResult) => ({
   headline,
@@ -144,7 +146,7 @@ export const askCompany: SiteAction = {
     if (currentJourney().at === "asking") return refuse("The company is already being asked.");
     if (currentJourney().at === "letter") prepare();
     await send();
-    return readPage.execute({} as never);
+    return readResult();
   },
 };
 

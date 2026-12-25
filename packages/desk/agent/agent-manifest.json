@@ -69,7 +69,8 @@
     "module": "./site-actions.js",
     "bridge": "./bridge/action-bridge.html",
     "agentTools": [
-      "read_company_facts"
+      "read_company_facts",
+      "answer_letter"
     ]
   }
 }

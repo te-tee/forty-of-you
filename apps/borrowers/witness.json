@@ -3,5 +3,9 @@
   "name": "Borrowers' Table",
   "network": "borrowers_table_seals",
   "kind": "A borrowers' group",
-  "color": "#7a3b69"
+  "color": "#7a3b69",
+  "title": "So nobody has to take their word for it.",
+  "lead": "We are people who borrow. Companies leave the fingerprint of their AI at our table before anyone applies, and we keep it where everyone can see it.",
+  "held": "On our table",
+  "note": "Here since"
 }

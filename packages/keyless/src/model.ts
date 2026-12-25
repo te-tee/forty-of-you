@@ -35,7 +35,13 @@ export interface ToolResult {
   value: Record<string, unknown> | null;
 }
 
-export type Step = { call: string; with?: object } | { say: string };
+interface Call {
+  call: string;
+  with?: object;
+}
+
+/** One tool, several at once, or an answer. */
+export type Step = Call | { calls: Call[] } | { say: string };
 
 /** An agent as plain rules. It takes over the agents that have the tool named in `has`. */
 export interface Rules {
@@ -63,10 +69,12 @@ export function keylessModel(agents: Rules[]): KeylessModel {
         onContentDelta?.(step.say);
         return { ...answer, content: step.say, toolCalls: [] };
       }
-      const name = turn.tool(step.call);
-      if (!name) throw new Error(`This agent has no tool like "${step.call}".`);
-      const call = { id: `call_${++calls}`, type: "function", function: { name, arguments: JSON.stringify(step.with ?? {}) } };
-      return { ...answer, finishReason: "tool_calls", content: "", toolCalls: [call] };
+      const toolCalls = ("calls" in step ? step.calls : [step]).map(({ call, with: args = {} }) => {
+        const name = turn.tool(call);
+        if (!name) throw new Error(`This agent has no tool like "${call}".`);
+        return { id: `call_${++calls}`, type: "function", function: { name, arguments: JSON.stringify(args) } };
+      });
+      return { ...answer, finishReason: "tool_calls", content: "", toolCalls };
     },
   };
 }

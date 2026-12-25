@@ -17,6 +17,12 @@
 .agent-note {
   margin-top: 16px;
 }
+.agent-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin-top: 6px;
+}
 .agent-columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 17rem;
@@ -137,8 +143,15 @@
 #agent-app .ns-aname {
   font-size: 14px;
 }
-#agent-app :is(.ns-arole, .ns-aaddr) {
+#agent-app .ns-aaddr {
   font-size: 12.5px;
+}
+/* The name says who it is. */
+#agent-app :is(.ns-aicon, .ns-arole) {
+  display: none;
+}
+#agent-app .ns-settings .ns-devtoggle {
+  margin: 6px 10px;
 }
 
 /* Beside the page, for talking and looking at the same time. */
@@ -168,11 +181,17 @@
 .agent[data-beside] .agent-intro {
   font-size: 15px;
 }
+.agent[data-beside] .agent-status {
+  display: none;
+}
+.agent[data-beside] .agent-examples .text-button {
+  min-height: 34px;
+}
 .agent[data-beside] .agent-columns {
   grid-template-columns: minmax(0, 1fr);
 }
 .agent[data-beside] #agent-app.ns-composed-app [data-ns-slot="chat"] {
-  height: max(26rem, calc(100svh - 21rem));
+  height: max(22rem, calc(100svh - 23rem));
 }
 .agent-close {
   position: absolute;

@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import type { AgentHandle, Errand } from "../packages/agent-site/client/mount.ts";
 import { applyTo, askCompany, type Parties, type Place } from "../apps/forty/src/check/ask.ts";
+import { throughAgents, type Said } from "../apps/forty/src/check/asker.ts";
 import type { Rehearsal } from "../apps/forty/src/check/company.ts";
 import { SAMPLES } from "../apps/forty/src/applications.ts";
 import { loadChecker, type Claim } from "../packages/checker/src/check.ts";
@@ -91,6 +93,60 @@ describe("asking a company that cheats", () => {
     const late = held.map((seal) => ({ ...seal, lodgedAt: "2099-01-01T00:00:00Z" }));
     const holding = { library: late, courier: late, borrowers: late };
     expect(await ask(letters["noor"]!, { holding })).toMatchObject({ outcome: "caught", failed: "seal" });
+  });
+});
+
+describe("when agents do the asking", () => {
+  /** Agents that hand back what each site would, after `spoil` has had a go at it. */
+  const agents = (spoil: (handed: Map<string, Record<string, unknown>>) => void = () => {}): Pick<AgentHandle, "errand"> => ({
+    async errand({ carries = {}, onExchange }: Errand) {
+      const handedBack = new Map<string, Record<string, unknown>>();
+      if (typeof carries.question === "string") {
+        const { origin } = PLACES.quillbrook!;
+        const response = await realFetch(`${origin}/api/ask`, { method: "POST", body: carries.question });
+        handedBack.set(origin, { company_answer: { status: response.status, text: await response.text() } });
+      } else for (const { origin } of WITNESSES) handedBack.set(origin, { seals: held });
+      spoil(handedBack);
+      const exchanges = [...handedBack.keys()].map((origin) => ({ origin, asked: "?", said: "Here you are." }));
+      onExchange?.(exchanges);
+      return { exchanges, handedBack };
+    },
+  });
+  const askThrough = (agent: Pick<AgentHandle, "errand">, how: { rehearse?: Rehearsal } = {}) => {
+    lists = { library: held, courier: held, borrowers: held };
+    const letter = letters["noor"]!;
+    const sets = draftVersions(companyCalled(letter.company), letter.form, letter.answer);
+    let said: Said[] = [];
+    const asker = throughAgents(agent, (next) => (said = next));
+    return askCompany({ letter, sets, parties: partiesOf(letter), checker, asker, ...how }).then((report) => ({ report, said }));
+  };
+
+  it("passes all five checks, and shows what each site's agent said", async () => {
+    const { report, said } = await askThrough(agents());
+    expect(report.outcome).toBe("checked");
+    expect(said.map(({ name }) => name)).toEqual(["library", "courier", "borrowers", "Quillbrook Home Loans"]);
+  });
+
+  it("believes no agent: a changed answer is caught, whoever carried it", async () => {
+    const turned = agents((handed) => {
+      const { company_answer } = handed.get(PLACES.quillbrook!.origin) ?? {};
+      const answer = company_answer as { text: string } | undefined;
+      if (answer) answer.text = answer.text.replace(/"answers":"0/, '"answers":"1');
+    });
+    expect((await askThrough(turned)).report).toMatchObject({ outcome: "caught", failed: "proof" });
+    expect((await askThrough(agents(), { rehearse: "kinder-ai" })).report).toMatchObject({ outcome: "caught", failed: "proof" });
+  });
+
+  it("lets a company refuse through its agent", async () => {
+    expect((await askThrough(agents(), { rehearse: "refuse" })).report.outcome).toBe("refused");
+  });
+
+  it("asks by itself when the agents bring nothing back, or fail", async () => {
+    expect((await askThrough(agents((handed) => handed.clear()))).report.outcome).toBe("checked");
+    const broken = { errand: () => Promise.reject(new Error("No model answered.")) };
+    const { report, said } = await askThrough(broken);
+    expect(report.outcome).toBe("checked");
+    expect(said).toEqual([]);
   });
 });
 

@@ -6,6 +6,7 @@ import type { ReplyKind } from "../replyLetter.ts";
 import { roundsOf } from "../about.ts";
 import { nextSample, SAMPLES } from "../applications.ts";
 import { capital, shortName } from "../words.ts";
+import { Agents } from "./Agents.tsx";
 import { Checks } from "./Checks.tsx";
 import { Envelope } from "./Envelope.tsx";
 import { FortyStand } from "./FortyStand.tsx";
@@ -124,7 +125,10 @@ export function Room({ journey, away, onReply, onRequest, onProof }: RoomProps) 
         {report && done ? (
           <Next journey={journey} set={set} onSet={setSet} onReply={onReply} onRequest={onRequest} onProof={onProof} />
         ) : (
-          <Checks steps={journey.at === "asking" ? journey.steps : journey.report.steps} />
+          <>
+            <Agents said={journey.said} company={letter.company} />
+            <Checks steps={journey.at === "asking" ? journey.steps : journey.report.steps} />
+          </>
         )}
       </div>
     </section>

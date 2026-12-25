@@ -128,6 +128,14 @@ async function talk() {
   await expect("the answer", page.locator("[data-worry]"), "versions with a different origin got the same answer");
   await expect("the wish", page.locator("[data-worry]"), "If you asked for $280,000, the answer would");
 
+  // The other sites' own agents were asked, and one of them brought the answers.
+  await page.locator('[data-do="proof"]').first().click();
+  await page.getByText("What the agents said").click();
+  await expect("the agents' errand", page.locator(".talk"), "Here are 81 answers and one proof");
+  const spoke = await page.locator(".talk li").count();
+  if (spoke !== 4) problems.push(`talking: ${spoke} agents spoke, not 4`);
+  await page.getByRole("button", { name: "Close" }).first().click();
+
   const say = async (text) => {
     await page.locator("#ns-input").fill(text);
     await page.locator("#ns-input").press("Enter");

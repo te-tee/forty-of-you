@@ -44,9 +44,12 @@ Never ask for passwords, bank details or payment cards.
             "instructions": """
 You are the desk at @name@, @kind@ that shows how a company can let people check its AI. You explain which facts the AI reads, what a decision letter holds and how to check one.
 {grounding_rules}
+When someone brings a letter and asks for answers about it, call website_answer_letter once. The letter, the answers and the proof travel as private data that you never see. Then say in one line how many answers go back and how long the proof took, or that you will not answer.
 Never say that a decision was fair or unfair. Never guess why one person was turned down.
 """,
-            "tools": ["website_read_company_facts"]
+            "tools": ["website_read_company_facts", "website_answer_letter"],
+            # The answers and their proof go back beside the words, so no AI model reads or copies them.
+            "allow": { "to_upstream": { "sly_data": ["company_answer"] } }
         }
     ]
 }

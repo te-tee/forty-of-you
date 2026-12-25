@@ -6,6 +6,10 @@
  * the published copy, byte for byte.
  */
 
+import { runErrand, type Errand, type ErrandEngine, type ErrandResult } from "./errands.ts";
+
+export type { Errand, ErrandResult, Exchange } from "./errands.ts";
+
 export interface ActionRequest {
   action: string;
   origin: string;
@@ -39,6 +43,10 @@ export interface AgentHandle {
   needsKey: boolean;
   /** Asks the site's own agents, as if the visitor had typed it in the chat. */
   ask(text: string): Promise<string>;
+  /** Types a question into the chat and sends it, for a visitor who pressed it. */
+  say(text: string): void;
+  /** Sends the site's agents to other sites' agents, for something the visitor has just agreed to on the page. */
+  errand(errand: Errand): Promise<ErrandResult>;
 }
 
 /** Something that can answer in place of an AI model. */
@@ -47,26 +55,30 @@ export interface StandInModel {
   chat(request: never): Promise<object>;
 }
 
-interface Engine {
+interface Engine extends ErrandEngine {
   top: { llm: object };
   _compile(...input: unknown[]): Promise<{ llm: object }>;
-  runTurn(text: string): Promise<{ text: string }>;
+  runTurn(text: string, options?: object): Promise<{ text: string }>;
   mockLLM: boolean;
   publisherFundedLLM: boolean;
   byokKey: string;
+  routerOverride: string;
+  modelOverride: string;
   onActionConfirm: (items: ActionRequest[]) => Promise<boolean>;
   onConsent: (info: unknown) => Promise<string>;
 }
 
 export async function mountAgent(root: HTMLElement, options: AgentMountOptions): Promise<AgentHandle> {
   const runtimeUrl = new URL("/runtime/index.js", location.href).href;
-  const { boot } = (await import(/* @vite-ignore */ runtimeUrl)) as {
+  const runtime = (await import(/* @vite-ignore */ runtimeUrl)) as {
     boot: (root: HTMLElement, options: object) => Promise<{ engine: Engine }>;
+    Engine: new (options: object) => Engine;
   };
-  const { engine } = await boot(root, {
+  const place = {
     originUrl: `${location.origin}/`,
     sandboxWorkerUrl: new URL("/runtime/sandbox-worker.js", location.href).href,
-  });
+  };
+  const { engine } = await runtime.boot(root, place);
 
   const runtimeConfirm = engine.onActionConfirm;
   engine.onActionConfirm = (items) => confirmAction(items, options, runtimeConfirm);
@@ -79,26 +91,58 @@ export async function mountAgent(root: HTMLElement, options: AgentMountOptions):
 
   const hasKey = () => Boolean(engine.byokKey && engine.byokKey !== "demo");
   const needsKey = !engine.mockLLM && !engine.publisherFundedLLM && !hasKey();
-  if (needsKey && options.withoutKey) standIn(root, engine, options.withoutKey(), hasKey);
+  const model = needsKey ? options.withoutKey?.() : undefined;
+  if (model) {
+    standIn(engine, model, hasKey);
+    dressForNoKey(root);
+  }
+  tidy(root);
   if (!needsKey || options.withoutKey) {
     const first = root.querySelector("#ns-msgs .ns-msg.bot");
     if (first) first.textContent = options.greeting;
   }
-  return { needsKey, ask: async (text) => (await engine.runTurn(text)).text };
+  return {
+    needsKey,
+    ask: async (text) => (await engine.runTurn(text)).text,
+    say(text) {
+      const input = root.querySelector<HTMLInputElement>("#ns-input");
+      if (!input || input.disabled) return;
+      input.value = text;
+      root.querySelector<HTMLButtonElement>("#ns-send")?.click();
+    },
+    async errand(errand) {
+      // An engine of its own, so that an errand never ends up in the visitor's chat, nor the chat in an errand.
+      const { byokKey, routerOverride, modelOverride } = engine;
+      const own = new runtime.Engine({ ...place, byokKey, routerOverride, modelOverride });
+      if (model) standIn(own, model, hasKey);
+      await own.loadTop();
+      return runErrand(own, errand);
+    },
+  };
 }
 
 /**
  * Lets `model` answer until there is a key. The runtime then runs the published network as it
  * always does, partners included, and only the model's part is played by someone else.
  */
-function standIn(root: HTMLElement, engine: Engine, model: StandInModel, hasKey: () => boolean) {
+function standIn(engine: Engine, model: StandInModel, hasKey: () => boolean) {
   const compile = engine._compile.bind(engine);
   engine._compile = async (...input) => {
     const compiled = await compile(...input);
     return hasKey() ? compiled : { ...compiled, llm: model };
   };
-  engine.top.llm = model;
+  if (engine.top) engine.top.llm = model;
   engine.mockLLM = true;
+}
+
+/** What is for developers goes behind the settings, so that the chat itself is only a chat. */
+function tidy(root: HTMLElement) {
+  const settings = root.querySelector<HTMLDetailsElement>(".ns-settings");
+  const technical = [".ns-devtoggle", ".ns-action-status"].flatMap((name) => root.querySelector(name) ?? []);
+  settings?.append(...technical);
+}
+
+function dressForNoKey(root: HTMLElement) {
   // Nobody needs a key yet, so the form for one waits behind its own heading.
   const settings = root.querySelector<HTMLDetailsElement>(".ns-settings");
   if (settings) settings.open = false;

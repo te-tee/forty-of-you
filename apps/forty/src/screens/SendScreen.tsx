@@ -26,7 +26,7 @@ export function SendScreen({ journey, said }: { journey: Extract<Journey, { at: 
           This is what {company} gets
         </h1>
         <p className="lead">
-          Nothing has left this page yet.
+          Nothing has left this page yet. When you press, our agents take it to theirs.
           {application.ai === "whole-form" && ` The one you ask is ${letter.ai}, the AI they used before.`}
         </p>
         <p role="status" className="guide-said" data-said>

@@ -4,6 +4,8 @@ import { mountAgent, type AgentHandle, type AgentMountOptions } from "@forty/age
 export interface AgentPanelProps extends AgentMountOptions {
   heading: string;
   intro: string;
+  /** Questions to press, for someone who does not know what to ask. */
+  examples?: string[];
   /** Called once the assistant can answer. */
   onReady?: (agent: AgentHandle) => void;
   /** Beside the page instead of in it, so that someone can talk and look at the same time. */
@@ -25,10 +27,11 @@ const STATUS_TEXT: Record<Status, string> = {
  * The site's assistant. React renders the empty frame once, and the organisers' runtime
  * fills it, so nothing here may re-render the slots.
  */
-export function AgentPanel({ heading, intro, onReady, beside = false, onClose, ...options }: AgentPanelProps) {
+export function AgentPanel({ heading, intro, examples = [], onReady, beside = false, onClose, ...options }: AgentPanelProps) {
   const root = useRef<HTMLDivElement>(null);
   const started = useRef(false);
   const [status, setStatus] = useState<Status>("loading");
+  const [agent, setAgent] = useState<AgentHandle | null>(null);
 
   useEffect(() => {
     if (started.current || !root.current) return;
@@ -36,6 +39,7 @@ export function AgentPanel({ heading, intro, onReady, beside = false, onClose, .
     mountAgent(root.current, options).then(
       (agent) => {
         setStatus(agent.needsKey ? "needs-key" : "ready");
+        setAgent(agent);
         onReady?.(agent);
       },
       (error: unknown) => {
@@ -71,6 +75,15 @@ export function AgentPanel({ heading, intro, onReady, beside = false, onClose, .
       <p className="agent-status" role="status">
         {STATUS_TEXT[status]}
       </p>
+      {examples.length > 0 && (
+        <div className="agent-examples" role="group" aria-label="Questions to press">
+          {examples.map((question) => (
+            <button key={question} type="button" className="text-button" disabled={!agent} onClick={() => agent?.say(question)}>
+              {question}
+            </button>
+          ))}
+        </div>
+      )}
       <div id="agent-app" ref={root}>
         <div data-ns-slot="header" />
         <div className="agent-columns">

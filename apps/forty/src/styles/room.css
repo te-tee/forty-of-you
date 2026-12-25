@@ -235,6 +235,42 @@
   color: var(--room-soft);
 }
 
+/* What the other sites' agents say, in the room that the captions take later */
+.agents {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  translate: -50% 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  width: min(1100px, 100%);
+  text-align: left;
+}
+.agents li {
+  padding: 11px 15px 13px;
+  border-radius: 14px 14px 14px 4px;
+  background: rgb(255 255 255 / 0.07);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--room-soft);
+  transition:
+    background 0.3s,
+    opacity 0.3s;
+}
+.agents [data-state="waiting"] {
+  opacity: 0;
+}
+.agents [data-state="said"] {
+  background: #fff;
+  color: var(--ink);
+}
+.agents b {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+}
+
 .checks {
   display: flex;
   flex-wrap: wrap;
@@ -444,6 +480,19 @@
   }
   .room-next .side-button {
     background: var(--room);
+  }
+  .agents {
+    position: static;
+    translate: none;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    width: 100%;
+    margin-bottom: 10px;
+  }
+  .agents li {
+    padding: 8px 12px 9px;
+    font-size: 13px;
+    line-height: 1.35;
   }
   .checks {
     /* The letter fills this part of a phone until its first folds are made. */

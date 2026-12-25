@@ -11,7 +11,9 @@ export interface SiteAction {
   };
   availability?: "local-only" | "bridge";
   callerOrigins?: string[];
-  execute(input: never): unknown;
+  /** The private values it may read and write. They travel beside the conversation, where no AI model reads them. */
+  slyData?: { reads?: string[]; writes?: string[] };
+  execute(input: never, context: { slyData: Record<string, unknown> }): unknown;
 }
 
 export interface ActionRegistry {
@@ -22,7 +24,8 @@ export interface ActionRegistry {
 export const NO_INPUT: SiteAction["inputSchema"] = { type: "object", properties: {}, additionalProperties: false };
 
 /**
- * Shares a read with every other agent site. Only for facts the public page already shows.
+ * Shares a read with every other agent site: facts the public page already shows, or answers to a question that
+ * anyone may ask.
  */
 export function shareWithEveryone(action: SiteAction): SiteAction {
   if (action.effect !== "read") throw new Error(`${action.name} is not a read, so it cannot be shared with everyone.`);

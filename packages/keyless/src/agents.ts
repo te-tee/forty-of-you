@@ -1,5 +1,5 @@
 import { companyCalled, fieldOf, listed, MOST_WORRIES, type Company, type Form } from "@forty/protocol";
-import { resultOf, type Rules, type Turn } from "./model.ts";
+import { resultOf, type Rules, type Step, type Turn } from "./model.ts";
 import { readWorry } from "./worry/index.ts";
 
 /** What to say when a tool did not give a usable result: its own reason, if it has one. */
@@ -95,6 +95,7 @@ export const twinMaker: Rules = {
 export const guide: Rules = {
   has: "twin_maker",
   next(turn) {
+    if (turn.request.startsWith("Errand:")) return errand(turn);
     const asked = turn.request.toLowerCase();
     const about = (pattern: RegExp) => pattern.test(asked);
 
@@ -109,6 +110,30 @@ export const guide: Rules = {
     const made = resultOf(turn, "twin_maker");
     if (!made) return { call: "twin_maker", with: { request: turn.request } };
     return { say: made.text };
+  },
+};
+
+/** The page sends the agents on an errand after the visitor pressed. Everyone it names is asked at once. */
+function errand(turn: Turn): Step {
+  const [, company = ""] = /they hold for (.+?),/.exec(turn.request) ?? [];
+  const calls = ["fernleigh_seals", "dockside_seals", "borrowers_table_seals", "messenger"]
+    .filter((name) => turn.request.includes(name) && !resultOf(turn, name))
+    .map((name) => ({
+      call: name,
+      with: { request: name === "messenger" ? turn.request.replace(/^Errand: have messenger /, "Please ") : `Which fingerprints do you hold for ${company}, and since when?` },
+    }));
+  return calls.length ? { calls } : { say: "Done. Everyone was asked." };
+}
+
+/** Takes a letter to the company that wrote it. It never reads the letter. */
+export const messenger: Rules = {
+  has: "quillbrook_desk",
+  next(turn) {
+    const desk = `${/wrenfield/i.test(turn.request) ? "wrenfield" : "quillbrook"}_desk`;
+    const [letter = "this one"] = /\b[A-Z]{2}-[0-9A-F]{8}\b/.exec(turn.request) ?? [];
+    const answered = resultOf(turn, desk);
+    if (!answered) return { call: desk, with: { request: `Here is letter ${letter} from your AI. Please answer for it and for eighty versions of it, with one proof.` } };
+    return { say: answered.text };
   },
 };
 
@@ -186,6 +211,7 @@ function sayResult(page: Record<string, unknown> | null): string {
 export const desk: Rules = {
   has: "website_read_company_facts",
   next(turn) {
+    if (/^here is letter /i.test(turn.request)) return answerLetter(turn);
     const facts = resultOf(turn, "read_company_facts");
     if (!facts) return { call: "read_company_facts" };
     const { invented, ai, reads, hidden, checking } = (facts.value ?? {}) as Record<string, string>;
@@ -203,6 +229,13 @@ export const desk: Rules = {
   },
 };
 
+function answerLetter(turn: Turn): Step {
+  const answered = resultOf(turn, "answer_letter");
+  if (!answered) return { call: "answer_letter" };
+  const { ok, reason: why, answers, provedInSeconds } = (answered.value ?? {}) as { ok?: boolean; reason?: string; answers?: number; provedInSeconds?: number };
+  return { say: ok ? `Here are ${answers} answers and one proof for all of them. It took ${provedInSeconds} seconds.` : (why ?? "I could not answer just now.") };
+}
+
 const longDate = (at: string) => new Date(at).toLocaleDateString("en-GB", { dateStyle: "long", timeZone: "UTC" });
 
 /** Speaks for a witness. */
@@ -217,6 +250,8 @@ export const keeper: Rules = {
       seals?: { company: string; ai: string; fingerprint: string; lodgedAt: string }[];
     };
     if (!seals.length) return { say: "We hold no fingerprints yet." };
+    const about = seals.filter(({ company }) => turn.request.includes(company));
+    if (about.length) return { say: `We have held the fingerprint of ${listed(about.map(({ ai, lodgedAt }) => `${ai} since ${longDate(lodgedAt)}`))}.` };
     const held = seals.map(({ ai, lodgedAt }) => `${ai}, since ${longDate(lodgedAt)}`);
     return { say: `${witness} holds ${seals.length} fingerprints:\n${held.join("\n")}\n\n${note}` };
   },
