@@ -18,9 +18,7 @@ export function resultOf(company: Company, drafted: DraftSet, yours: Answer, ans
     return { ...shared, outcome, ...words, worry: answerWho(company, versions, worry.facts, yours), nearest: null };
   }
   const nearest = yours === "no" ? smallest(changed, drafts) : null;
-  const words = sayAsk(company, changed, nearest);
-  // When their own wish is the smallest change that worked, the answer to it has said so already.
-  if (nearest && drafts[nearest.index]!.wished) words.detail = "No smaller change here would have been enough.";
+  const words = sayAsk(changed, nearest);
   return { ...shared, outcome, ...words, worry: answerAsk(versions, drafts), nearest };
 }
 
@@ -65,7 +63,7 @@ function sayWho(company: Company, changed: Version[], yours: Answer, worried: bo
   };
 }
 
-function sayAsk(company: Company, changed: Version[], nearest: Version | null): Pick<FortyResult, "headline" | "detail"> {
+function sayAsk(changed: Version[], nearest: Version | null): Pick<FortyResult, "headline" | "detail"> {
   if (!changed.length) return { headline: "Nothing here would have changed the answer.", detail: null };
   if (!nearest) {
     return {
@@ -73,15 +71,7 @@ function sayAsk(company: Company, changed: Version[], nearest: Version | null): 
       detail: `For one: if ${changed[0]!.say}, the answer would have been a no.`,
     };
   }
-  // A dearer or cheaper home moves the loan along, so what was chosen comes first.
-  const fields = nearest.changes.map(({ fact }) => fieldOf(company, fact));
-  const moved = new Set(fields.map((field) => (field.kind === "number" ? field.other?.moves : undefined)));
-  const parts = fields.filter(({ id }) => !moved.has(id)).map((field) => field.change ?? `Another ${field.short}`);
-  const subject = listed(parts.map((part, index) => (index ? part[0]!.toLowerCase() + part.slice(1) : part)));
-  return {
-    headline: `${subject} would have been a yes.`,
-    detail: `The smallest change that worked: if ${nearest.say}, the answer would have been a yes.`,
-  };
+  return { headline: `If ${nearest.say}, it would have been a yes.`, detail: "No smaller change here would have been enough." };
 }
 
 function smallest(changed: Version[], drafts: Draft[]): Version | null {

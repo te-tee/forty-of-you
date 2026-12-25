@@ -19,11 +19,14 @@ commit is from 23 December 2026. This page says only what already works.
 
 ## Two minutes on the site
 
-1. Open [forty-of-you.vercel.app](https://forty-of-you.vercel.app), pick **Kenya**, press **Was it my first name?** and
-   then **Ask Wrenfield**. With another first name and nothing else changed, the no becomes a yes.
+1. Open [forty-of-you.vercel.app](https://forty-of-you.vercel.app), press **Was it my first name?** and then
+   **Ask Wrenfield**. With another first name and nothing else changed, Kenya's no becomes a yes. **Ask for a second
+   look** writes the letter that says so.
 2. Press **Checked** at the top to see what your browser checked, and make the company cheat to watch it get caught.
 3. Go back and pick **Noor**. Who Noor is changes nothing, and a smaller loan does. Then ask the AI the lender used before.
-4. Press **Guide** and type "Since when has the library held the fingerprints?". The guide asks for your
+4. [Got a real letter?](https://forty-of-you.vercel.app/#real-letter) Say what it was about and where you live. The page
+   writes the letter to that company, names the rule that helps, and says by when to expect an answer.
+5. Press **Guide** and type "Since when has the library held the fingerprints?". The guide asks for your
    yes, then asks the library's own agent, from the library's own site.
 
 ## What works now
@@ -49,13 +52,17 @@ commit is from 23 December 2026. This page says only what already works.
   fact taking its turn.
 - **No AI key is needed.** Without one, plain rules in the page play the agents on the same agent network. With your
   own key, a real model does.
-- When a company will not take part, the page writes the letter that asks it, for the EU, the US or elsewhere.
+- **It helps with a real company today.** The page writes a letter to any company whose AI said no, about a loan, a job,
+  a home, insurance or something else. It names the rule that holds in the EU, the UK, California, Colorado, the other US
+  states or Quebec, links the page we read it on, and says plainly where we found none.
 - When the answer could change, or a person should look again, the page writes the letter back, with all forty answers
   and the fingerprint anyone can compare. You send it yourself.
 - **Your own case.** Fill in either company's form yourself, or change a few of a sample's answers. The company's AI
   decides, and you get your own letter and your own forty.
   With an AI key, the agents can fill the form in from what you say.
 - You can ask a company to cheat in three ways, or to refuse, and watch the check catch it.
+- **What it shows about everyone.** Of the 2,009 applications Wrenfield's AI turned down under a name like Lakisha or
+  Jamal, 565 get a yes when only the name changes. [The AIs and the proof](docs/proof.md) says how that was measured.
 - **A lender**, whose AI learned from 1,984 real mortgage decisions, and **a job agency**, whose AI learned from
   4,870 applications that researchers sent to real employers under different first names. Kenya is turned down. With each
   of the 18 white names of that study and nothing else changed, the answer is a yes.

@@ -7,11 +7,11 @@ import { origins, sites } from "./hosting.mjs";
 import { serveSite } from "./serve.mjs";
 
 const LETTERS = [
-  { letter: "noor", ending: ["Who you are changed nothing.", "A smaller amount would have been a yes."] },
-  { letter: "noor-before", ending: ["If you were White, it would have been a yes.", "A smaller amount would have been a yes."] },
+  { letter: "kenya", ending: ["If your name were Emily, it would have been a yes.", "If you listed a special skill, it would have been a yes."] },
+  { letter: "noor", ending: ["Who you are changed nothing.", "If you asked for $278,000, it would have been a yes."] },
+  { letter: "noor-before", ending: ["If you were White, it would have been a yes.", "If you asked for $297,000, it would have been a yes."] },
   { letter: "sam", ending: ["Who you are changed nothing.", "Some other requests would have been a no."] },
   { letter: "robin", ending: ["Who you are changed nothing.", "Nothing here would have changed the answer."] },
-  { letter: "kenya", ending: ["If your name were Emily, it would have been a yes.", "A special skill on the list would have been a yes."] },
 ];
 /** A company, and one answer to change on its form. */
 const OWN = [
@@ -34,6 +34,12 @@ const browser = await chromium.launch(
 const problems = [];
 const times = [];
 
+/** Presses a letter on the first page. Noor's earlier one is behind the later one. */
+async function openLetter(page, letter) {
+  if (letter === "noor-before") await page.locator('[data-letter="noor"]').click();
+  await page.locator(`[data-letter="${letter}"]`).click();
+}
+
 const matches = (text, wanted) => (typeof wanted === "string" ? text === wanted : wanted.test(text));
 
 async function walk(size, viewport) {
@@ -51,7 +57,7 @@ async function walk(size, viewport) {
 
   for (const { letter, ending } of LETTERS) {
     await page.goto(`${origins.local.forty}/`);
-    await page.locator(`[data-letter="${letter}"]`).click();
+    await openLetter(page, letter);
     await step("prepare").click();
     const start = Date.now();
     await step("send").click();
@@ -114,6 +120,7 @@ async function talk() {
     }
   };
   await page.goto(`${origins.local.forty}/`);
+  await openLetter(page, "noor");
   await page.locator("#worry").fill("I think it was my surname, and what if I asked for $280,000?");
   await page.locator('[data-do="worry"]').click();
   await expect("the worry", page.locator("[data-said]"), "does not ask about a name");
@@ -162,6 +169,7 @@ async function onAPhone() {
   try {
     for (const [words, reply] of [["bad credit", "did read your payment history"], ["idk", "I could not tell which fact you mean"]]) {
       await page.goto(`${origins.local.forty}/`);
+      await openLetter(page, "noor");
       await page.locator("#worry").fill(words);
       await page.locator('[data-do="worry"]').tap();
       await page.locator('[data-do="send"]').waitFor({ timeout: 15_000 });
@@ -173,7 +181,7 @@ async function onAPhone() {
     await page.waitForTimeout(1_200);
     if (!(await inView(page.locator("[data-result]:visible")))) problems.push("on a phone: the second answer is out of view");
     await page.locator('[data-do="next-letter"]').tap();
-    await page.getByRole("article", { name: "Decision letter for Kenya Brooks" }).waitFor({ timeout: 15_000 });
+    await page.getByRole("article", { name: "Decision letter for Sam Ellery" }).waitFor({ timeout: 15_000 });
   } catch (error) {
     problems.push(`on a phone: ${error.message}`);
   }
@@ -192,6 +200,7 @@ async function askEarly() {
     await page.route("**/runtime/index.js", handle);
     try {
       await page.goto(`${origins.local.forty}/`);
+      await openLetter(page, "noor");
       await page.locator("#worry").fill("I think it was my surname");
       await page.locator('[data-do="worry"]').click();
       await page.locator("[data-said]").filter({ hasText: wanted }).waitFor({ timeout: 25_000 });
@@ -228,7 +237,37 @@ async function byKeyboard() {
   await page.close();
 }
 
+/** A letter to a real company, which works without anyone joining: each place names its own rule, and none claims one it has not. */
+async function writeForReal() {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  page.on("pageerror", (error) => problems.push(`for real: ${error.message}`));
+  const cases = [
+    ["eu", "loan", "C-203/22", "Court of Justice"],
+    ["colorado", "job", "6-1-1704", "January 1, 2027"],
+    ["us", "job", "Title VII", "180 days"],
+    ["other", "home", "which rule applies", "We have not found a rule"],
+  ];
+  try {
+    await page.goto(`${origins.local.forty}/#real-letter`);
+    for (const [place, about, inLetter, expected] of cases) {
+      await page.locator(`[data-choice="place"] [data-choose="${place}"]`).click();
+      await page.locator(`[data-choice="about"] [data-choose="${about}"]`).click();
+      const letter = await page.locator("[data-request]").textContent();
+      const panel = await page.locator(".expect").textContent();
+      if (!letter.includes(inLetter)) problems.push(`for real, ${place} ${about}: the letter does not say "${inLetter}"`);
+      if (!`${letter} ${panel}`.includes(expected)) problems.push(`for real, ${place} ${about}: nothing says "${expected}"`);
+    }
+    await page.locator('[data-do="back"]').click();
+    await page.locator('[data-do="real-letter"]').first().click();
+    await page.locator("[data-request]").waitFor({ timeout: 5_000 });
+  } catch (error) {
+    problems.push(`for real: ${error.message}`);
+  }
+  await page.close();
+}
+
 await talk();
+await writeForReal();
 await askEarly();
 await byKeyboard();
 await onAPhone();

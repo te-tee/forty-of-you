@@ -1,8 +1,8 @@
 import { COMPANIES } from "@forty/protocol";
 
 export interface WhoDecidedProps {
-  /** The company whose form is open, or null for one that has not joined. */
-  company: string | null;
+  /** The company whose form is open. */
+  company: string;
   onCompany(id: string): void;
   onOther(): void;
 }
@@ -17,8 +17,8 @@ export function WhoDecided({ company, onCompany, onOther }: WhoDecidedProps) {
           {`A ${application}`}
         </button>
       ))}
-      <button type="button" data-do="own-other" aria-pressed={company === null} onClick={onOther}>
-        Something else
+      <button type="button" data-do="own-other" onClick={onOther}>
+        A letter from a real company
       </button>
     </fieldset>
   );

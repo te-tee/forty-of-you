@@ -43,8 +43,8 @@ const NOOR: Form = {
   selfEmployed: false,
 };
 
-/** One letter from each person. Kenya's comes second, because there a first name alone turns the answer. */
-const TOUR = ["noor", "kenya", "sam", "robin"];
+/** One letter from each person, in the order of the tabs. */
+const TOUR = ["kenya", "noor", "sam", "robin"];
 
 /** The letter to open after this one. After someone's own, or the last, it starts again. */
 export function nextSample({ person }: Application): Application {
@@ -53,10 +53,31 @@ export function nextSample({ person }: Application): Application {
 }
 
 /**
- * Five letters with five different endings. Every person here is invented. The first two are the
- * same person and the same form, read by two different AIs of one company.
+ * Five letters with five different endings. Every person here is invented. Kenya's comes first, because
+ * there a first name alone turns the answer. Noor's two are one form, read by two AIs of one company.
  */
 export const SAMPLES: Application[] = [
+  {
+    id: "kenya",
+    company: "wrenfield",
+    person: "Kenya Brooks",
+    form: {
+      name: "kenya",
+      city: "boston",
+      military: false,
+      experience: 6,
+      gap: false,
+      college: true,
+      studyJob: false,
+      honors: false,
+      special: false,
+      computer: true,
+      volunteer: false,
+      email: true,
+      job: "secretary",
+      industry: "business-and-personal-service",
+    },
+  },
   { id: "noor", company: "quillbrook", person: "Noor Lindqvist", ai: "money-only", form: NOOR },
   { id: "noor-before", company: "quillbrook", person: "Noor Lindqvist", ai: "whole-form", form: NOOR },
   {
@@ -105,27 +126,6 @@ export const SAMPLES: Application[] = [
       married: false,
       neighbourhood: "station-quarter",
       work: "sales",
-    },
-  },
-  {
-    id: "kenya",
-    company: "wrenfield",
-    person: "Kenya Brooks",
-    form: {
-      name: "kenya",
-      city: "boston",
-      military: false,
-      experience: 6,
-      gap: false,
-      college: true,
-      studyJob: false,
-      honors: false,
-      special: false,
-      computer: true,
-      volunteer: false,
-      email: true,
-      job: "secretary",
-      industry: "business-and-personal-service",
     },
   },
 ];

@@ -132,7 +132,7 @@ class Maker {
    */
   #together(rows: FullRow[], worries: string[]): FullRow[] {
     const { who } = this.#company;
-    const given = Math.max(0, who.findIndex(({ facts, with: partners }) => facts.length === 1 && partners?.length === 1));
+    const given = Math.max(0, who.findLastIndex(({ facts, with: partners }) => facts.length === 1 && partners?.length === 1));
     const alone = rows[given]!.drafts.filter(({ changes }) => changes.length === 1).slice(0, 1);
     const others = rows.filter((_, index) => index !== given);
     const next = others[0]!;

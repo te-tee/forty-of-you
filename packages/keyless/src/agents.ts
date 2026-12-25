@@ -35,7 +35,7 @@ function standIn(facts: string[], named: string[]): string {
 
 const UNCLEAR = "I could not tell which fact you mean.";
 /** True on the page and in the chat, so it reads right in both. */
-const SENDS = "The button on the page sends them.";
+const SENDS = "Nothing is sent until you press the button on the page.";
 
 /** Turns a worry into facts to change. */
 export const twinMaker: Rules = {

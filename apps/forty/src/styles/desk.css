@@ -242,6 +242,61 @@
 .choices [aria-pressed="true"]:hover {
   color: #fff;
 }
+/* The way to a letter that works with any company */
+.real-letter {
+  margin-top: 14px;
+  font-size: 15px;
+  color: var(--soft);
+}
+.real-letter .text-button {
+  min-height: 40px;
+  font-weight: 600;
+  color: var(--green);
+}
+.stays-here {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--soft);
+}
+.expect {
+  margin-bottom: 18px;
+  padding: 24px 28px 18px;
+  border-radius: 14px;
+  background: var(--tint);
+}
+.expect h2 {
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.expect dl {
+  margin-top: 12px;
+}
+.expect dl div {
+  padding: 10px 0;
+  border-top: 1px solid rgb(15 106 83 / 0.2);
+}
+.expect dt {
+  font-size: 14px;
+  font-weight: 600;
+}
+.expect dd {
+  margin-top: 2px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #2f3f3a;
+}
+.expect dd + dd {
+  margin-top: 8px;
+}
+.expect a {
+  font-weight: 500;
+}
+.expect > p {
+  margin-top: 4px;
+  font-size: 13.5px;
+  color: #45554f;
+}
 .copied {
   flex-basis: 100%;
   order: 9;

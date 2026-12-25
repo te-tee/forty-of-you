@@ -28,7 +28,7 @@
 .asks {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  align-items: end;
+  align-items: start;
   gap: 16px 18px;
   margin-top: 16px;
 }
@@ -54,6 +54,9 @@
   font-size: 13px;
   line-height: 1.4;
   color: var(--soft);
+}
+.ask-hint {
+  margin-top: 5px;
 }
 .ask-problem {
   position: relative;

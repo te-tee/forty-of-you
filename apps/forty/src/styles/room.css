@@ -413,14 +413,37 @@
     min-height: 3em;
     margin-top: 14px;
   }
+  /* What to do next stays in view, under the answers. */
   .room-next {
     width: 100%;
     margin-top: 12px;
   }
+  .room[data-told] .room-next {
+    position: sticky;
+    bottom: 0;
+    flex-wrap: nowrap;
+    gap: 8px;
+    min-height: 0;
+    width: 100vw;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: linear-gradient(transparent, var(--room) 22%);
+  }
+  .room[data-told] {
+    padding-bottom: 0;
+  }
   .room-next > button,
-  .next-with-why,
+  .next-with-why {
+    flex: 1 1 0;
+  }
   .next-with-why button {
     width: 100%;
+  }
+  .room-next button {
+    padding: 0 10px;
+    font-size: 15px;
+  }
+  .room-next .side-button {
+    background: var(--room);
   }
   .checks {
     /* The letter fills this part of a phone until its first folds are made. */

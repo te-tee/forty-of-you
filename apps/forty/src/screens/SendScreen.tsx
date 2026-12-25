@@ -1,20 +1,19 @@
 import { companyCalled, listed, type DraftSet } from "@forty/protocol";
 import { Frieze } from "@forty/ui";
-import { ABOUT } from "../about.ts";
+import { ABOUT, roundsOf } from "../about.ts";
 import { backToLetter, send, type Journey } from "../journey.ts";
 import { shortName, shortTitle } from "../words.ts";
 import { DecisionLetter } from "./DecisionLetter.tsx";
 import { Shelf } from "./Shelf.tsx";
 import { useLandingFocus } from "./useLandingFocus.ts";
 
-const LEADS: Record<string, string> = { who: "Forty versions of who you are", ask: "Forty versions of what you ask for" };
-
 /** What leaves the browser, and who gets it. Nothing is sent before the press. */
 export function SendScreen({ journey, said }: { journey: Extract<Journey, { at: "send" }>; said: string | null }) {
   const heading = useLandingFocus<HTMLHeadingElement>();
-  const { sets, letter } = journey;
+  const { application, sets, letter } = journey;
   const { facts, wish } = sets.who.worry;
   const company = shortName(letter.company);
+  const rounds = roundsOf(letter.company);
   const wishes = Object.keys(wish);
   const { lines } = companyCalled(letter.company);
   const marked = lines.filter(({ fields }) => fields.some((id) => facts.includes(id) || wishes.includes(id))).map(({ id }) => id);
@@ -26,7 +25,10 @@ export function SendScreen({ journey, said }: { journey: Extract<Journey, { at: 
         <h1 id="sending" tabIndex={-1} ref={heading}>
           This is what {company} gets
         </h1>
-        <p className="lead">Nothing has left this page yet.</p>
+        <p className="lead">
+          Nothing has left this page yet.
+          {application.ai === "whole-form" && ` The one you ask is ${letter.ai}, the AI they used before.`}
+        </p>
         <p role="status" className="guide-said" data-said>
           {said}
         </p>
@@ -34,7 +36,7 @@ export function SendScreen({ journey, said }: { journey: Extract<Journey, { at: 
           <div>
             <dt>{letter.company}</dt>
             <dd>
-              Your letter, and your form eighty more times: forty change who you are, and forty what you ask for. They
+              Your letter, and your form eighty more times: forty change who you are, and forty {rounds.ask}. They
               will know you asked.
             </dd>
           </div>
@@ -57,7 +59,7 @@ export function SendScreen({ journey, said }: { journey: Extract<Journey, { at: 
         <details className="all-versions">
           <summary>See all eighty</summary>
           {Object.values(sets).map((set) => (
-            <AllVersions key={set.set} set={set} />
+            <AllVersions key={set.set} set={set} about={rounds[set.set]} />
           ))}
         </details>
       </div>
@@ -70,10 +72,10 @@ export function SendScreen({ journey, said }: { journey: Extract<Journey, { at: 
   );
 }
 
-function AllVersions({ set: { set, rows, drafts } }: { set: DraftSet }) {
+function AllVersions({ set: { rows, drafts }, about }: { set: DraftSet; about: string }) {
   return (
     <>
-      <h2>{LEADS[set]}</h2>
+      <h2>Forty versions of {about}</h2>
       {rows.map(({ id, lead }, row) => (
         <p key={id}>
           <b>{lead}</b>{" "}

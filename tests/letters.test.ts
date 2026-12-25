@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { companyWithId, linesOn, wondersOn, worriesFor } from "../packages/protocol/src/index.ts";
 import { replyText, replyTo, type Checked } from "../apps/forty/src/replyLetter.ts";
-import { PLACES, requestLetter, type PlaceId } from "../apps/forty/src/requestLetter.ts";
+import { requestLetter } from "../apps/forty/src/requestLetter.ts";
+import { ABOUTS, likelyPlace, PLACES, rightsFor, type AboutId, type PlaceId } from "../apps/forty/src/rights.ts";
 import { SAMPLES } from "../apps/forty/src/applications.ts";
 import { shortTitle } from "../apps/forty/src/words.ts";
 import { ending } from "./companies.ts";
@@ -43,7 +44,10 @@ describe("the letter back", () => {
     expect(replyTo(report("kenya"), "look-again").paragraphs[2]).toBe("One change was enough: first name, Emily instead of Kenya.");
     const { paragraphs } = replyTo(report("kenya"), "apply");
     expect(paragraphs[0]).toContain("you turned down my job application");
-    expect(paragraphs[1]).toContain("said yes to a special skill, with everything else the same");
+    expect(paragraphs[1]).toBe("With a special skill, your own AI would have said yes. Everything else stayed the same.");
+    // The name alone would have been enough, so the letter does not let that go.
+    expect(paragraphs[2]).toContain("first name, Emily instead of Kenya");
+    expect(paragraphs[2]).toContain("have a person look at my first application again");
   });
 
   it("claims no difference where there was none", () => {
@@ -65,23 +69,55 @@ describe("the letter back", () => {
 });
 
 describe("your own letter", () => {
-  const write = (place: PlaceId, wonders?: string[], credit: boolean | null = null) =>
-    requestLetter({ place, company: "team", person: "Noor", decision: "your decision on my application", wonders, credit });
+  const write = (place: PlaceId, about: AboutId = "loan", wonders?: string[]) =>
+    requestLetter({ place, about, company: "team", person: "Noor", decision: "your decision on my application", ...(wonders && { wonders }) });
+  const places = Object.keys(PLACES) as PlaceId[];
+  const abouts = Object.keys(ABOUTS) as AboutId[];
+  const every = places.flatMap((place) => abouts.map((about) => [place, about] as const));
 
-  it("names the rule of the place, and no other", () => {
+  it("names the rule of the place and of what was decided, and no other", () => {
     expect(write("eu")).toContain("C-203/22");
+    expect(write("uk")).toContain("22C of the UK GDPR");
     expect(write("us")).toContain("12 CFR 1002.9");
-    expect(write("other")).not.toMatch(/GDPR|CFR/);
-    // The American rule is about credit, so a letter about a job must not name it.
-    expect(write("us", [], false)).not.toMatch(/CFR/);
-    expect(write("us")).toContain("If this was about credit");
-    expect(write("us", [], true)).not.toContain("If this was about credit");
+    expect(write("colorado", "job")).toMatch(/6-1-1704[^]+Title VII/);
+    expect(write("quebec")).toContain("section 12.1");
+    expect(write("other")).not.toMatch(/GDPR|CFR|C\.R\.S\.|U\.S\.C\./);
+    // The American rule about reasons is for credit, so a letter about a job must not name it.
+    expect(write("us", "job")).not.toMatch(/CFR/);
+    expect(write("us", "job")).toContain("Title VII");
+    // California's rule does not name insurance.
+    expect(write("california", "job")).toContain("7222");
+    expect(write("california", "insurance")).not.toContain("7222");
+  });
+
+  it("says when a rule starts, where it has not always held", () => {
+    for (const place of ["california", "colorado"] as const) {
+      expect(rightsFor(place, "job").rules.map(({ gives }) => gives).join()).toContain("January 1, 2027");
+    }
+  });
+
+  it("gives a source for every rule, and says how long the company has", () => {
+    for (const [place, about] of every) {
+      const { rules, answer, next } = rightsFor(place, about);
+      for (const { source } of rules) expect(source.url).toMatch(/^https:\/\//);
+      if (next) expect(next.url).toMatch(/^https:\/\//);
+      expect(write(place, about)).toContain(`answer within ${answer.days} days`);
+      if (!rules.length) expect(write(place, about)).toContain("which rule applies");
+    }
   });
 
   it("asks about what someone wonders about, or else about the most common facts", () => {
-    expect(write("eu", ["age", "work"])).toContain("if my age or work had been different");
-    expect(write("eu", [])).toContain("if my name, age, sex, origin, family or neighbourhood had been different");
-    for (const place of Object.keys(PLACES) as PlaceId[]) expect(write(place)).not.toMatch(/\b(un)?fair/i);
+    expect(write("eu", "loan", ["age", "work"])).toContain("if my age or work had been different");
+    expect(write("eu", "loan", [])).toContain("if my name, age, sex, origin, family or neighbourhood had been different");
+    for (const [place, about] of every) expect(write(place, about)).not.toMatch(/\b(un)?fair/i);
+  });
+
+  it("starts with the place a browser's clock and language point to", () => {
+    expect(likelyPlace("Europe/Berlin", "en-US")).toBe("eu");
+    expect(likelyPlace("Europe/London", "en-GB")).toBe("uk");
+    expect(likelyPlace("America/Chicago", "en-US")).toBe("us");
+    expect(likelyPlace("America/Toronto", "fr-CA")).toBe("quebec");
+    expect(likelyPlace("Asia/Tokyo", "ja")).toBe("other");
   });
 });
 
@@ -98,7 +134,7 @@ describe("the words on the first page", () => {
   });
 
   it("offer a smaller loan after a no, and a larger one after a yes", () => {
-    const { form } = SAMPLES[0]!;
+    const { form } = SAMPLES.find(({ id }) => id === "noor")!;
     const asked = (answer: "yes" | "no") => Number(worriesFor(companyWithId("quillbrook"), form, answer)[2]!.replace(/\D/g, ""));
     expect(asked("no")).toBeLessThan(form.amount);
     expect(asked("yes")).toBeGreaterThan(form.amount);
@@ -129,7 +165,7 @@ describe("the words on the first page", () => {
           "You, working in teaching?",
         ],
         [
-          "What if I were a woman?",
+          "Was it my origin?",
           "Was it where I live?",
           "What if I asked for $278,000?",
         ],
@@ -155,8 +191,8 @@ describe("the words on the first page", () => {
         ],
         [
           "Was it my first name?",
-          "What if I had 26 years of experience?",
-          "What if I had listed a special skill?",
+          "With 26 years of work?",
+          "With a special skill?",
         ],
       ]
     `);

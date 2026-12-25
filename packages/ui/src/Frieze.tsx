@@ -76,7 +76,9 @@ export function Frieze({ questions, onQuestion, quiet, captions, cheering, finge
   const hasCaptions = Boolean(captions);
   useLayoutEffect(() => {
     const measure = () => {
-      const element = root.current!;
+      const element = root.current;
+      // The fonts may come after the page has moved on.
+      if (!element) return;
       const wide = element.clientWidth;
       const phone = innerWidth <= 900;
       const below = hasCaptions && !phone ? 58 : 26;
@@ -85,7 +87,7 @@ export function Frieze({ questions, onQuestion, quiet, captions, cheering, finge
       const free = innerHeight - shelf - element.getBoundingClientRect().top - scrollY;
       const width = phone ? ON_A_PHONE : clamp((free - 6 - below) / TALL, SMALLEST, LARGEST);
       const height = width * TALL + HEADROOM + below;
-      element.style.marginTop = phone ? "-22px" : `${Math.max(-HEADROOM - 30, free - height)}px`;
+      element.style.marginTop = phone ? "-22px" : `${Math.max(8 - HEADROOM, free - height)}px`;
       const count = Math.ceil(wide / width) + 1;
       setLine({ count, width, left: (wide - count * width) / 2, feet: HEADROOM + width * TALL, height });
     };

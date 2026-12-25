@@ -7,7 +7,7 @@ import { SAMPLES } from "./applications.ts";
 import { currentJourney, onJourney, openLetter } from "./journey.ts";
 import { caseOf, newCase, type OwnCase } from "./ownCase.ts";
 import type { ReplyKind } from "./replyLetter.ts";
-import { closeRequest, openRequest } from "./request.ts";
+import { closeRequest, openRealLetter, openRequest } from "./request.ts";
 import { CaseScreen } from "./screens/CaseScreen.tsx";
 import { HowItWorks } from "./screens/HowItWorks.tsx";
 import { LetterScreen } from "./screens/LetterScreen.tsx";
@@ -16,6 +16,8 @@ import { ReplyScreen } from "./screens/ReplyScreen.tsx";
 import { RequestScreen, useRequest } from "./screens/RequestScreen.tsx";
 import { Room } from "./screens/Room.tsx";
 import { SendScreen } from "./screens/SendScreen.tsx";
+
+const REAL_LETTER = "#real-letter";
 
 const DIALOGS = {
   ask_company: {
@@ -63,6 +65,15 @@ export function App() {
   };
   // The guide, or a form that was sent, moves the journey on while something else lies over it.
   useEffect(cover, [journey.at, application, asked]);
+  // A link straight to the letter that works with any company. It comes last, so that nothing covers it.
+  useEffect(() => {
+    const follow = () => {
+      if (location.hash === REAL_LETTER) openRealLetter();
+    };
+    follow();
+    addEventListener("hashchange", follow);
+    return () => removeEventListener("hashchange", follow);
+  }, []);
   useEffect(() => {
     if (scrollY) scrollTo(0, 0);
   }, [screen, application]);
@@ -117,14 +128,14 @@ export function App() {
           journey={journey}
           away={screen !== "room"}
           onReply={(kind) => setReply({ kind, asked: journey.asked })}
-          onRequest={() => openRequest("eu")}
+          onRequest={() => openRequest()}
           onProof={() => setShowsProof(true)}
         />
       )}
       {request ? (
-        <RequestScreen request={request} onBack={closeRequest} onOpen={open} onCompany={(company) => fillIn({ ...own, company })} />
+        <RequestScreen request={request} onBack={closeRequest} />
       ) : fillsIn ? (
-        <CaseScreen own={own} onChange={setOwn} onOpen={open} onOther={() => openRequest("eu", "team")} />
+        <CaseScreen own={own} onChange={setOwn} onOpen={open} onOther={openRealLetter} />
       ) : writing && checked ? (
         <ReplyScreen report={checked} kind={writing} onBack={() => setReply(null)} />
       ) : journey.at === "letter" ? (
@@ -134,13 +145,14 @@ export function App() {
           said={said}
           onReply={setSaid}
           onOwn={() => fillIn(own)}
+          onRealLetter={openRealLetter}
           onChangeOwn={() => fillIn(caseOf(application, own))}
         />
       ) : journey.at === "send" ? (
         <SendScreen journey={journey} said={said} />
       ) : null}
 
-      <HowItWorks letter={journey.letter}>
+      <HowItWorks letter={journey.letter} onRealLetter={openRealLetter}>
         <AgentPanel
           heading="Ask the guide"
           intro="Say what worries you about a decision, in your own words. The guide can also ask the companies’ and the witnesses’ own assistants for you."

@@ -35,9 +35,20 @@ export function replyTo({ letter, who, ask }: Checked, kind: ReplyKind): Reply {
   if (kind === "apply" && ask.nearest) {
     const wanted = wantedBy(company, ask.nearest.changes);
     const row = Math.floor(ask.nearest.index / 10);
+    // Another request does not make up for a no that a change in who they are would have turned.
+    const alone = mostTelling(company, who.versions.filter(({ different }) => different));
     return {
       ...base,
-      paragraphs: [opening, `Your own AI would have said yes to ${wanted}, with everything else the same.`, company.again],
+      paragraphs: [
+        opening,
+        `With ${wanted}, your own AI would have said yes. Everything else stayed the same.`,
+        ...(alone
+          ? [
+              `One change in who I am was enough, too: ${changeInWords(alone.changes[0]!)}. So please also have a person look at my first application again.`,
+            ]
+          : []),
+        company.again,
+      ],
       shown: { versions: tenOf(ask, row), about: ask.rows[row]!.lead },
       answers: ask,
     };
