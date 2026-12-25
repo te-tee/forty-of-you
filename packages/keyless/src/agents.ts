@@ -203,20 +203,21 @@ export const desk: Rules = {
   },
 };
 
+const longDate = (at: string) => new Date(at).toLocaleDateString("en-GB", { dateStyle: "long", timeZone: "UTC" });
+
 /** Speaks for a witness. */
 export const keeper: Rules = {
   has: "website_list_seals",
   next(turn) {
-    const held = resultOf(turn, "list_seals");
-    if (!held) return { call: "list_seals" };
-    const { witness, seals = [], note, page } = (held.value ?? {}) as {
+    const list = resultOf(turn, "list_seals");
+    if (!list) return { call: "list_seals" };
+    const { witness, seals = [], note } = (list.value ?? {}) as {
       witness?: string;
-      page?: string;
       note?: string;
       seals?: { company: string; ai: string; fingerprint: string; lodgedAt: string }[];
     };
     if (!seals.length) return { say: "We hold no fingerprints yet." };
-    const each = seals.map(({ company, ai, fingerprint, lodgedAt }) => `${ai} by ${company} since ${lodgedAt.slice(0, 10)}, starting with ${fingerprint.slice(0, 8)}`);
-    return { say: `${witness} holds ${seals.length} fingerprints: ${each.join("; ")}. ${note} See ${page}.` };
+    const held = seals.map(({ ai, lodgedAt }) => `${ai}, since ${longDate(lodgedAt)}`);
+    return { say: `${witness} holds ${seals.length} fingerprints:\n${held.join("\n")}\n\n${note}` };
   },
 };

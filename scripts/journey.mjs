@@ -131,6 +131,14 @@ async function talk() {
   await say("Write a letter to a company that refuses. I live in the EU.");
   await expect("the letter", page.locator("[data-request]"), "C-203/22");
 
+  // Beside the page on a small laptop, the chat ends where the list of agents starts.
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto(`${origins.local.forty}/`);
+  await page.getByRole("button", { name: "Guide", exact: true }).click();
+  const chat = await page.locator("#agent-app .ns-chat").boundingBox();
+  const agents = await page.locator("#agent-app .ns-agents").boundingBox();
+  if (!chat || !agents || chat.y + chat.height > agents.y) problems.push("talking: the chat covers the list of agents");
+
   // The same words mean something else on another company's form.
   await page.goto(`${origins.local.forty}/`);
   await page.locator('[data-letter="kenya"]').click();

@@ -43,6 +43,8 @@
 }
 #agent-app .ns-chat {
   background: var(--paper);
+  /* The runtime asks for 480px, more than the space beside the page on a small laptop. The height above decides. */
+  min-height: 0;
   border: 0;
   border-radius: 16px;
   box-shadow: 0 0 0 1px var(--line), 0 14px 34px -20px rgb(15 26 24 / 0.24);
@@ -170,7 +172,7 @@
   grid-template-columns: minmax(0, 1fr);
 }
 .agent[data-beside] #agent-app.ns-composed-app [data-ns-slot="chat"] {
-  height: max(24rem, calc(100svh - 21rem));
+  height: max(26rem, calc(100svh - 21rem));
 }
 .agent-close {
   position: absolute;
