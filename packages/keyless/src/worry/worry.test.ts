@@ -62,6 +62,41 @@ describe("reading a worry about a job without an AI", () => {
     ["I am too old for them", [], {}, ["age"]],
     ["asdf", [], {}, []],
   ])("%s", (words, facts, wish, notOnTheForm) => {
-    expect(readWorry("wrenfield", words, {})).toEqual({ facts, wish, notOnTheForm });
+    expect(readWorry("wrenfield", words, {})).toMatchObject({ facts, wish, notOnTheForm });
+  });
+});
+
+// Things people are likely to type, in the way they type on a phone.
+describe("reading words typed in a hurry", () => {
+  const loan = { ...now, years: 30, fixedRate: true };
+  it.each([
+    ["im 38", ["age"], {}, []],
+    ["where im from", ["origin"], {}, []],
+    ["im a nurse", ["work"], {}, []],
+    ["didnt go to uni", ["college"], {}, []],
+    ["asked for too much", [], { amount: 275_000 }, []],
+    ["the house is too expensive", [], { price: 324_000, amount: 270_000 }, []],
+    ["bigger down payment", [], { amount: 275_000 }, []],
+    ["shorter loan", [], { years: 15 }, []],
+    ["interest rate", [], { fixedRate: false }, []],
+    ["my income", [], {}, ["income"]],
+    ["i dont earn enough", [], {}, ["income"]],
+    ["bad credit", [], {}, ["payment history"]],
+    ["too much debt", [], {}, ["debts"]],
+    ["i was late on a few bills", [], {}, ["payment history"]],
+  ])("a loan: %s", (words, facts, wish, leftAsItIs) => {
+    expect(readWorry("quillbrook", words, loan)).toEqual({ facts, wish, notOnTheForm: [], leftAsItIs });
+  });
+
+  it.each([
+    ["what if i was called emily", ["name"], {}, []],
+    ["not enough experience", [], { experience: 12 }, []],
+    ["my degree", [], { college: false }, []],
+    ["no awards", [], { honors: true }, []],
+    ["typos", [], {}, ["spelling"]],
+    ["my photo", [], {}, ["a photo"]],
+  ])("a job: %s", (words, facts, wish, notOnTheForm) => {
+    const job = { experience: 6, college: true, honors: false };
+    expect(readWorry("wrenfield", words, job)).toEqual({ facts, wish, notOnTheForm, leftAsItIs: [] });
   });
 });

@@ -8,10 +8,10 @@ import { serveSite } from "./serve.mjs";
 
 const LETTERS = [
   { letter: "noor", ending: ["Who you are changed nothing.", "A smaller amount would have been a yes."] },
-  { letter: "noor-before", ending: [/^\d+ of the 40 got a different answer\.$/, "A smaller amount would have been a yes."] },
+  { letter: "noor-before", ending: ["If you were White, it would have been a yes.", "A smaller amount would have been a yes."] },
   { letter: "sam", ending: ["Who you are changed nothing.", "Some other requests would have been a no."] },
   { letter: "robin", ending: ["Who you are changed nothing.", "Nothing here would have changed the answer."] },
-  { letter: "kenya", ending: [/^\d+ of the 40 got a different answer\.$/, "A special skill on the list would have been a yes."] },
+  { letter: "kenya", ending: ["If your name were Emily, it would have been a yes.", "A special skill on the list would have been a yes."] },
 ];
 /** A company, and one answer to change on its form. */
 const OWN = [
@@ -143,6 +143,35 @@ async function talk() {
   await page.close();
 }
 
+/** What people really type, on a phone. Whatever it is, the button leads on, and the answer is in view. */
+async function onAPhone() {
+  const page = await browser.newPage({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true });
+  page.on("pageerror", (error) => problems.push(`on a phone: ${error.message}`));
+  const inView = (locator) => locator.evaluate((element) => {
+    const { top, bottom } = element.getBoundingClientRect();
+    return top >= 0 && bottom <= innerHeight;
+  });
+  try {
+    for (const [words, reply] of [["bad credit", "did read your payment history"], ["idk", "I could not tell which fact you mean"]]) {
+      await page.goto(`${origins.local.forty}/`);
+      await page.locator("#worry").fill(words);
+      await page.locator('[data-do="worry"]').tap();
+      await page.locator('[data-do="send"]').waitFor({ timeout: 15_000 });
+      const said = await page.locator("[data-said]").textContent();
+      if (!said.includes(reply)) problems.push(`on a phone, "${words}": the guide said ${JSON.stringify(said)}`);
+    }
+    await page.locator('[data-do="send"]').tap();
+    await page.locator('[data-do="round-next"]').tap({ timeout: 30_000 });
+    await page.waitForTimeout(1_200);
+    if (!(await inView(page.locator("[data-result]:visible")))) problems.push("on a phone: the second answer is out of view");
+    await page.locator('[data-do="next-letter"]').tap();
+    await page.getByRole("article", { name: "Decision letter for Kenya Brooks" }).waitFor({ timeout: 15_000 });
+  } catch (error) {
+    problems.push(`on a phone: ${error.message}`);
+  }
+  await page.close();
+}
+
 /** On a slow connection someone can ask before the agents are there. Their words are kept, or they hear that nobody came. */
 async function askEarly() {
   const cases = [
@@ -194,6 +223,7 @@ async function byKeyboard() {
 await talk();
 await askEarly();
 await byKeyboard();
+await onAPhone();
 await walk("computer", { width: 1280, height: 800 });
 await walk("phone", { width: 360, height: 780 });
 

@@ -1,9 +1,9 @@
 import type { SetId } from "@forty/protocol";
 import { isStill, type LetterPrint, type Moment } from "@forty/ui";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { currentJourney, openAgain, openLetter, prepare, send, type Journey } from "../journey.ts";
 import type { ReplyKind } from "../replyLetter.ts";
-import { SAMPLES } from "../applications.ts";
+import { nextSample, SAMPLES } from "../applications.ts";
 import { shortName } from "../words.ts";
 import { Checks } from "./Checks.tsx";
 import { Envelope } from "./Envelope.tsx";
@@ -57,6 +57,13 @@ export function Room({ journey, away, onReply, onRequest, onProof }: RoomProps) 
   const returned = report?.outcome === "refused" || report?.outcome === "unreachable";
   const done = report !== null && (told || returned);
   const landing = useLandingFocus<HTMLElement>(away, set, done);
+  // On a phone the button to the other round is far below its headline, which is the answer.
+  const shown = useRef(set);
+  useEffect(() => {
+    if (shown.current === set) return;
+    shown.current = set;
+    if (landing.current!.getBoundingClientRect().top < 0) scrollTo({ top: 0, behavior: isStill() ? "auto" : "smooth" });
+  }, [set, landing]);
 
   return (
     <section className="room" ref={landing} tabIndex={-1} aria-label="The forty" hidden={away} data-told={done || undefined}>
@@ -255,18 +262,24 @@ function Next({ journey, set, onSet, onReply, onRequest, onProof }: NextProps) {
       </>
     );
   }
-  if (report.ask.nearest) {
-    return (
-      <button type="button" className="main-button" data-do="reply" onClick={() => onReply("apply")}>
-        Write back and ask for that
-      </button>
-    );
-  }
-  if (letter.answer === "no") return lookAgain("main-button");
-  return (
-    <button type="button" className="main-button" onClick={() => openLetter(SAMPLES[0]!.id)}>
-      Open another letter
+  const next = nextSample(application);
+  const another = (className: string) => (
+    <button type="button" className={className} data-do="next-letter" onClick={() => openLetter(next.id)}>
+      Try {next.person.split(" ")[0]}’s letter
     </button>
+  );
+  if (letter.answer === "yes") return another("main-button");
+  return (
+    <>
+      {report.ask.nearest ? (
+        <button type="button" className="main-button" data-do="reply" onClick={() => onReply("apply")}>
+          Write back and ask for that
+        </button>
+      ) : (
+        lookAgain("main-button")
+      )}
+      {another("side-button")}
+    </>
   );
 }
 

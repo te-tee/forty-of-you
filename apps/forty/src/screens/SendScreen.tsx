@@ -1,4 +1,4 @@
-import { companyCalled, type DraftSet } from "@forty/protocol";
+import { companyCalled, listed, type DraftSet } from "@forty/protocol";
 import { Frieze } from "@forty/ui";
 import { ABOUT } from "../about.ts";
 import { backToLetter, send, type Journey } from "../journey.ts";
@@ -33,13 +33,16 @@ export function SendScreen({ journey, said }: { journey: Extract<Journey, { at: 
         <dl className="gets">
           <div>
             <dt>{letter.company}</dt>
-            <dd>Your letter, and the form eighty times with something changed each time. They will know you asked.</dd>
+            <dd>
+              Your letter, and your form eighty more times: forty change who you are, and forty what you ask for. They
+              will know you asked.
+            </dd>
           </div>
           <div>
             <dt>Three other sites</dt>
             <dd>
-              {ABOUT.witnesses.map(({ name }) => name).join(", ")}. They are asked which fingerprints they hold, and
-              learn nothing about you.
+              {listed(ABOUT.witnesses.map(({ name }) => name))}. They say which fingerprints they hold, and learn nothing
+              about you.
             </dd>
           </div>
         </dl>

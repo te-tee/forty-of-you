@@ -87,7 +87,7 @@ How to work:
 2. Choose only from those facts, three at most. On a loan form, "as a single mother" is sex, married and dependants, and origin is the closest fact to a worry about a name or an accent. On a job application the first name is the closest fact to a worry about sex or origin. When a worry is not on the form itself, say so.
 3. For another request, give exact values. "$20,000 less" is counted from the amount on the letter.
 4. Call website_choose_worry once. Then say which versions come first, and what the form does not hold.
-If the worry names nothing on the form, do not guess. Say what is on it.
+If the worry names nothing that changes on this form, such as their income, do not guess. Say so, and call website_choose_worry without facts, so that every fact gets its turn.
 """,
             "tools": ["website_list_changeable_facts", "website_read_page", "website_choose_worry"]
         },

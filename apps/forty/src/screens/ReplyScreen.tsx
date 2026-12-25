@@ -7,8 +7,8 @@ import { Shelf } from "./Shelf.tsx";
 import { useLandingFocus } from "./useLandingFocus.ts";
 
 const LEADS: Record<ReplyKind, string> = {
-  apply: "It asks for the smallest change their own AI would have said yes to.",
-  "look-again": "It asks for a person to look again, and for the reasons in writing.",
+  apply: "This letter asks for the smallest change their own AI would have said yes to.",
+  "look-again": "This letter asks for a person to look again, and for the reasons in writing.",
 };
 
 /** The visitor's letter back to the company, with the forty answers. The visitor sends it. */

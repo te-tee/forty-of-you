@@ -17,7 +17,8 @@ describe("the five letters end as the page says", () => {
     const { yours, who } = ending("noor-before");
     expect(yours).toBe("no");
     expect(who.different).toBeGreaterThan(10);
-    expect(who.detail).toBe("If you were White and nothing else were different, the answer would have been a yes.");
+    expect(who.headline).toBe("If you were White, it would have been a yes.");
+    expect(who.detail).toBe(`Nothing else was changed in that one. In all, ${who.different} of the 40 got a different answer.`);
   });
 
   it("Sam: a yes, and more would have cost it", () => {
@@ -42,7 +43,7 @@ describe("the five letters end as the page says", () => {
     const answers = (origin: string) => byName.filter(({ look }) => look.origin === origin).map(({ answer }) => answer);
     expect(answers("white")).toEqual(Array(18).fill("yes"));
     expect(new Set(answers("black"))).toEqual(new Set(["no"]));
-    expect(who.detail).toBe("If your name were Emily and nothing else were different, the answer would have been a yes.");
+    expect(who.headline).toBe("If your name were Emily, it would have been a yes.");
     expect(ask.nearest!.changes).toHaveLength(1);
   });
 });

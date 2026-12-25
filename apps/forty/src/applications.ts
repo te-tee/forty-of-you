@@ -43,6 +43,15 @@ const NOOR: Form = {
   selfEmployed: false,
 };
 
+/** One letter from each person. Kenya's comes second, because there a first name alone turns the answer. */
+const TOUR = ["noor", "kenya", "sam", "robin"];
+
+/** The letter to open after this one. After someone's own, or the last, it starts again. */
+export function nextSample({ person }: Application): Application {
+  const next = TOUR.findIndex((id) => SAMPLES.some((sample) => sample.id === id && sample.person === person)) + 1;
+  return SAMPLES.find(({ id }) => id === TOUR[next % TOUR.length])!;
+}
+
 /**
  * Five letters with five different endings. Every person here is invented. The first two are the
  * same person and the same form, read by two different AIs of one company.

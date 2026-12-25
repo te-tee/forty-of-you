@@ -5,7 +5,7 @@ import type { ReadWorry } from "./words.ts";
 
 export type { ReadWorry } from "./words.ts";
 
-/** How to read a worry about each company's form. `now` holds the amounts on the letter. */
+/** How to read a worry about each company's form. `now` holds what the letter says is on the form. */
 const READERS: Record<string, (text: string, now: Form) => ReadWorry> = {
   quillbrook: readLoanWorry,
   wrenfield: readJobWorry,
