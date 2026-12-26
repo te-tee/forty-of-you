@@ -309,33 +309,43 @@ async function ownAi() {
   await page.close();
 }
 
-/** Someone saves the proof of their answers, and somebody else checks that file, and one with a lie in it. */
+/**
+ * Someone saves the proof of their answers, and checks it and one with a lie in it in the same visit. Somebody else
+ * starts with that file, and asks the company afterwards. Neither may reload, because both orders have to work.
+ */
 async function checkAFile() {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-  page.on("pageerror", (error) => problems.push(`proof file: ${error.message}`));
-  const verdict = (words) => page.locator(".check-sheet h2", { hasText: words }).waitFor({ timeout: 15_000 });
+  const other = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  for (const one of [page, other]) one.on("pageerror", (error) => problems.push(`proof file: ${error.message}`));
+  const verdict = (words, on = page) => on.locator(".check-sheet h2", { hasText: words }).waitFor({ timeout: 15_000 });
   try {
     await page.goto(`${origins.local.forty}/`);
     await page.locator('[data-do="prepare"]').click();
     await page.locator('[data-do="send"]').click();
     await page.locator('[data-do="reply"]').first().click({ timeout: 30_000 });
     const [file] = await Promise.all([page.waitForEvent("download"), page.locator('[data-do="save-proof"]').click()]);
-    const other = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const proof = { name: "proof.json", mimeType: "application/json", buffer: await readFile(await file.path()) };
+
     await other.goto(`${origins.local.forty}/#check`);
-    await other.locator(".file-button input").setInputFiles({ name: "proof.json", mimeType: "application/json", buffer: await readFile(await file.path()) });
-    await other.locator(".check-sheet h2", { hasText: "Every answer is real." }).waitFor({ timeout: 15_000 });
-    await other.close();
-    await page.goto(`${origins.local.forty}/#check`);
-    await page.reload();
-    await page.locator('[data-do="example"]').click();
+    await other.locator(".file-button input").setInputFiles(proof);
+    await verdict("Every answer is real.", other);
+    for (const name of ["back", "prepare", "send"]) await other.locator(`[data-do="${name}"]`).click({ timeout: 10_000 });
+    await other.locator("[data-result]").first().waitFor({ timeout: 30_000 });
+
+    await page.locator('header [data-do="proof"]').click();
+    await page.locator('.panel [data-do="check"]').click();
+    await page.locator(".file-button input").setInputFiles(proof, { timeout: 10_000 });
     await verdict("Every answer is real.");
     await page.locator('[data-do="turn-one"]').click();
     await verdict("It noticed.");
+    await page.locator('[data-do="example"]').click();
+    await verdict("Every answer is real.");
     await page.locator(".file-button input").setInputFiles({ name: "odd.json", mimeType: "application/json", buffer: Buffer.from("{}") });
     await verdict("This is not a proof file.");
   } catch (error) {
     problems.push(`proof file: ${error.message}`);
   }
+  await other.close();
   await page.close();
 }
 

@@ -14,6 +14,12 @@ interface TrustedTypes {
   createPolicy(name: string, rules: { createScriptURL(url: string): string }): { createScriptURL(url: string): string };
 }
 
+/** The security policy lets a page start a script only through a policy with a known name, and this one allows exactly one address. */
+const makePolicy = () =>
+  (window as { trustedTypes?: TrustedTypes }).trustedTypes?.createPolicy("forty-checker", { createScriptURL: () => workerUrl });
+/** A page may make a policy of that name only once, so every checker in a visit shares it. */
+let policy: ReturnType<typeof makePolicy>;
+
 type Reply = Verdict | { broken: true };
 
 /** Runs the checker beside the page, so the page never freezes. */
@@ -23,9 +29,7 @@ export class ProofChecker {
 
   /** Starts loading the checker. Do this early: it is about 840 KB. */
   constructor() {
-    // The security policy lets a page start a script only through a policy with a known name,
-    // and this one allows exactly one address.
-    const policy = (window as { trustedTypes?: TrustedTypes }).trustedTypes?.createPolicy("forty-checker", { createScriptURL: () => workerUrl });
+    policy ??= makePolicy();
     this.#worker = new Worker(policy?.createScriptURL("") ?? workerUrl, { type: "module" });
   }
 
