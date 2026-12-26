@@ -78,8 +78,10 @@
     "agentTools": [
       "read_about",
       "read_page",
-      "list_changeable_facts",
-      "choose_worry",
+      "read_worry",
+      "choose_tests",
+      "read_letter",
+      "fill_request",
       "ask_company",
       "list_form_questions",
       "apply",

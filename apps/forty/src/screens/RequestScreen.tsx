@@ -1,3 +1,4 @@
+import type { AgentHandle } from "@forty/agent-site/client";
 import { useState, useSyncExternalStore } from "react";
 import { ABOUT } from "../about.ts";
 import { LANGUAGES, letterLanguage, likelyLanguage, PAGE, realLetter, type Language } from "../realLetter.words.ts";
@@ -7,12 +8,13 @@ import type { AboutId, PlaceId } from "../rights.ts";
 import { shortName } from "../words.ts";
 import { CopyButton } from "./CopyButton.tsx";
 import { Expect } from "./Expect.tsx";
+import { PasteBox } from "./PasteBox.tsx";
 import { useLandingFocus } from "./useLandingFocus.ts";
 
 export const useRequest = () => useSyncExternalStore(onRequest, currentRequest);
 
 /** A letter that asks a company these questions directly, whether it has joined or not. The visitor sends it. */
-export function RequestScreen({ request, onBack }: { request: RequestDetails; onBack(): void }) {
+export function RequestScreen({ request, agent, onBack }: { request: RequestDetails; agent: AgentHandle | null; onBack(): void }) {
   const heading = useLandingFocus<HTMLHeadingElement>();
   const { company, person, place, about, wonders = [] } = request;
   const joined = ABOUT.companies.some(({ name }) => name === company);
@@ -45,6 +47,7 @@ export function RequestScreen({ request, onBack }: { request: RequestDetails; on
             ? "You can always ask in writing. This is the letter, and you send it yourself."
             : words.lead}
         </p>
+        {!joined && <PasteBox agent={agent} words={words} />}
         {!joined && (
           <Choice
             legend={words.what}

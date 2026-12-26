@@ -1,7 +1,7 @@
 import type { Form } from "@forty/protocol";
-import { AGE, KIDS, MARRIED, NOBODY_ASKS, ORIGIN, plain, pointedTo, SEX, type ReadWorry, type Words } from "./words.ts";
+import { AGE, KIDS, MARRIED, NOBODY_ASKS, noteWishes, ORIGIN, plain, pointedTo, SEX, type ReadWorry, type Words } from "./words.ts";
 
-const NAME = /\b(names?|named|called(?! back)|accent)\b/;
+const NAME = /\b((my |a |the )?((first|last|family) )?names?|named|called(?! back)|accent)\b/;
 
 /** What a worry about a job application points to. People read sex and origin from a first name. */
 const FACTS: Words = [
@@ -46,10 +46,23 @@ const SHOWN: [RegExp, string][] = [
   [/\b(worked|job) while (i was )?(studying|at (school|college))\b/, "studyJob"],
 ];
 
+const GAP = /\b(gaps?|career break|parental leave|maternity|out of work|unemployed)\b/;
+
 export function readJobWorry(text: string, now: Form): ReadWorry {
   const words = plain(text);
-  return { facts: pointedTo(words, FACTS), wish: readWish(words, now), notOnTheForm: pointedTo(words, NOT_ASKED), leftAsItIs: [] };
+  const because: Record<string, string> = {};
+  const wish = readWish(words, now);
+  noteWishes(words, wish, SAID, because);
+  return { facts: pointedTo(words, FACTS, because), wish, notOnTheForm: pointedTo(words, NOT_ASKED, because), leftAsItIs: [], because };
 }
+
+/** Where each wish stands in the words. */
+const SAID: Record<string, RegExp> = {
+  experience: /(\d{1,2} (more )?years?( of (work )?experience)?|(\w+ )?(in)?experienced?)\b/,
+  gap: GAP,
+  job: new RegExp(JOBS.map(([pattern]) => pattern.source).join("|")),
+  ...Object.fromEntries(SHOWN.map(([pattern, question]) => [question, pattern])),
+};
 
 function readWish(words: string, now: Form): Form {
   const wish: Form = {};
@@ -57,7 +70,7 @@ function readWish(words: string, now: Form): Form {
   if (years && Number(years[1]) <= 44) wish.experience = Number(years[1]);
   else if (/\b(in)?experienced?\b/.test(words)) wish.experience = Math.min(44, Math.max(10, 2 * Number(now.experience ?? 0)));
   // Whoever names the gap wonders about not having it.
-  if (/\b(gaps?|career break|parental leave|maternity|out of work|unemployed)\b/.test(words)) wish.gap = false;
+  if (GAP.test(words)) wish.gap = false;
   const job = JOBS.find(([pattern]) => pattern.test(words));
   if (job) wish.job = job[1];
   const without = /\b(no|not|without|never|left out|leave out|didn't)\b/.test(words);

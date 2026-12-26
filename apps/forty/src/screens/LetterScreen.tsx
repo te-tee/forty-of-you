@@ -21,12 +21,14 @@ export interface LetterScreenProps {
   onRealLetter(): void;
   /** Plays the first letter's story by itself. */
   onPlay(): void;
+  /** Plays what a real AI once made of someone's words. Null while no such run is kept. */
+  onWatch: (() => void) | null;
   /** Opens the visitor's own form again, with the answers behind this letter. */
   onChangeOwn(): void;
 }
 
 /** The first page: a letter with an answer, and one question to ask about it. */
-export function LetterScreen({ journey, agent, said, onReply, onOwn, onRealLetter, onPlay, onChangeOwn }: LetterScreenProps) {
+export function LetterScreen({ journey, agent, said, onReply, onOwn, onRealLetter, onPlay, onWatch, onChangeOwn }: LetterScreenProps) {
   const heading = useLandingFocus<HTMLHeadingElement>();
   const { application, letter, problem } = journey;
   const company = companyWithId(application.company);
@@ -57,6 +59,11 @@ export function LetterScreen({ journey, agent, said, onReply, onOwn, onRealLette
             </svg>
             Play it for me
           </button>{" "}
+          {onWatch && (
+            <button type="button" className="text-button play" data-do="watch-ai" onClick={onWatch}>
+              Watch a real AI read one
+            </button>
+          )}{" "}
           Got a letter from a real company?{" "}
           <button type="button" className="text-button" data-do="real-letter" onClick={onRealLetter}>
             Write to them today

@@ -6,9 +6,9 @@
  * the published copy, byte for byte.
  */
 
-import { runErrand, type Errand, type ErrandEngine, type ErrandResult } from "./errands.ts";
+import { runErrand, runWork, type Errand, type ErrandEngine, type ErrandResult, type Work } from "./errands.ts";
 
-export type { Errand, ErrandResult, Exchange } from "./errands.ts";
+export type { Errand, ErrandResult, Exchange, Work } from "./errands.ts";
 
 export interface ActionRequest {
   action: string;
@@ -29,8 +29,6 @@ export interface AgentMountOptions {
   greeting: string;
   /** Plays the agents while the visitor has no key. Their own key and model always win. */
   withoutKey?: () => StandInModel;
-  /** Called with every real AI model that plays the agents in the chat. Gives back the same model, listened to. */
-  listenTo?: (model: AnyModel) => AnyModel;
   /** Called with everything the visitor says in the chat. */
   onQuestion?: (text: string) => void;
   /** What the dialog says for each action that cannot be undone. */
@@ -45,14 +43,27 @@ export interface AgentMountOptions {
 export interface AgentHandle {
   /** True until the visitor has given a key, when the site does not pay for the model. */
   needsKey: boolean;
-  /** Asks the site's own agents, as if the visitor had typed it in the chat. */
-  ask(text: string): Promise<string>;
   /** Lets a model without a key play the agents in the chat from now on, or plain rules again. */
   playWith(model: AnyModel | null, name: string): void;
   /** Types a question into the chat and sends it, for a visitor who pressed it. */
   say(text: string): void;
   /** Sends the site's agents to other sites' agents, for something the visitor has just agreed to on the page. */
   errand(errand: Errand): Promise<ErrandResult>;
+  /**
+   * Has the site's agents do something on the page itself, apart from the chat. `by` plays them, and otherwise
+   * whoever plays the chat does. Gives back what they said, or null when the page had what it wanted before that.
+   */
+  work(work: Work & { by?: AnyModel }): Promise<string | null>;
+  /** Who plays the agents right now. */
+  player(): Player;
+  /** The model behind the visitor's own key. */
+  model(): AnyModel;
+}
+
+export interface Player {
+  name: string;
+  /** False for plain rules, which are no AI. */
+  real: boolean;
 }
 
 /** Something that can answer in place of an AI model that needs a key. */
@@ -66,7 +77,13 @@ export interface StandInModel {
 /** Whatever answers for the agents: the runtime's own client with the visitor's key, or a stand-in. */
 export type AnyModel = Pick<StandInModel, "chat">;
 
+/** The runtime's own record of what its agents do. Its panel draws the agents from it. */
+interface Trace extends EventTarget {
+  dispatchEvent(event: Event): boolean;
+}
+
 interface Engine extends ErrandEngine {
+  trace: Trace;
   top: { llm: AnyModel } | null;
   _compile(...input: unknown[]): Promise<{ llm: AnyModel }>;
   runTurn(text: string, options?: object): Promise<{ text: string }>;
@@ -77,6 +94,8 @@ interface Engine extends ErrandEngine {
   modelOverride: string;
   onActionConfirm: (items: ActionRequest[]) => Promise<boolean>;
 }
+
+export const PLAIN_RULES = "Plain rules, no AI key needed";
 
 export async function mountAgent(root: HTMLElement, options: AgentMountOptions): Promise<AgentHandle> {
   const runtimeUrl = new URL("/runtime/index.js", location.href).href;
@@ -102,11 +121,11 @@ export async function mountAgent(root: HTMLElement, options: AgentMountOptions):
   const hasKey = () => Boolean(engine.byokKey && engine.byokKey !== "demo");
   const needsKey = !engine.mockLLM && !engine.publisherFundedLLM && !hasKey();
   const plainRules = needsKey ? options.withoutKey?.() : undefined;
-  const heard = (model: AnyModel) => options.listenTo?.(model) ?? model;
   // Partners' networks keep the model they were loaded with, so the one who plays can change behind this one.
   let player: AnyModel | undefined = plainRules;
+  let playerNow: Player = plainRules ? { name: PLAIN_RULES, real: false } : { name: "your own AI", real: true };
   const stage: StandInModel = { mock: true, baseUrl: "", chat: (request) => player!.chat(request) };
-  castModel(engine, (own) => (plainRules && !hasKey() ? stage : heard(own)));
+  castModel(engine, (own) => (plainRules && !hasKey() ? stage : own));
   if (plainRules) {
     engine.mockLLM = true;
     dressForNoKey(root);
@@ -124,9 +143,17 @@ export async function mountAgent(root: HTMLElement, options: AgentMountOptions):
     };
   }
 
+  /** An engine of its own, so that work from the page never ends up in the visitor's chat, nor the chat in it. */
+  const apart = async (by?: AnyModel) => {
+    const { byokKey, routerOverride, modelOverride } = engine;
+    const own = new runtime.Engine({ ...place, byokKey, routerOverride, modelOverride });
+    castModel(own, (model) => by ?? (plainRules && !hasKey() ? plainRules : model));
+    await own.loadTop();
+    return own;
+  };
+
   return {
     needsKey,
-    ask: async (text) => (await engine.runTurn(text)).text,
     say(text) {
       const input = root.querySelector<HTMLInputElement>("#ns-input");
       if (!input || input.disabled) return;
@@ -134,19 +161,50 @@ export async function mountAgent(root: HTMLElement, options: AgentMountOptions):
       root.querySelector<HTMLButtonElement>("#ns-send")?.click();
     },
     playWith(model, name) {
-      player = model ? heard(model) : plainRules;
+      player = model ?? plainRules;
+      playerNow = { name, real: Boolean(model) };
       engine.resetHistory();
       nameModel(root, name);
     },
+    player: () => (hasKey() ? { name: "your own AI", real: true } : playerNow),
+    model: () => engine.top!.llm,
     async errand(errand) {
-      // An engine of its own, so that an errand never ends up in the visitor's chat, nor the chat in an errand.
-      const { byokKey, routerOverride, modelOverride } = engine;
-      const own = new runtime.Engine({ ...place, byokKey, routerOverride, modelOverride });
-      castModel(own, (model) => (plainRules && !hasKey() ? plainRules : model));
-      await own.loadTop();
+      const own = await apart();
+      showInPanel(own, engine, root);
       return runErrand(own, errand);
     },
+    async work({ by, ...work }) {
+      let over = false;
+      void work.done.then(() => (over = true));
+      const playing = by ?? (hasKey() ? undefined : player);
+      const own = await apart(
+        playing && {
+          // Once the page has what it wanted, no model goes on thinking about it.
+          chat: (request) => (over ? Promise.reject(new Error("This work is done.")) : playing.chat(request)),
+        },
+      );
+      return runWork(own, work);
+    },
   };
+}
+
+/**
+ * Shows in the panel's list of agents whom an errand is talking to, and that they are done. The runtime draws that
+ * list from the record of the chat's engine only.
+ */
+function showInPanel(from: Engine, to: Engine, root: HTMLElement) {
+  const TALK = ["remote_fetch", "remote_call", "model_call"];
+  const tell = (detail: object) => to.trace.dispatchEvent(new CustomEvent("event", { detail }));
+  // Our own agent is the first at work.
+  tell({ id: "errand", kind: "model_call", phase: "start", origin: location.host });
+  from.trace.addEventListener("event", (event) => {
+    const { detail } = event as CustomEvent<{ kind: string; phase: string }>;
+    const over = detail.kind === "run" && detail.phase === "end";
+    if (!over && !(detail.phase === "start" && TALK.includes(detail.kind))) return;
+    tell(detail);
+    const status = root.querySelector("#ns-status-text");
+    if (over && status) status.textContent = "Done. Their answers are on the page.";
+  });
 }
 
 /**
@@ -173,7 +231,7 @@ function dressForNoKey(root: HTMLElement) {
   // Nobody needs a key yet, so the form for one waits behind its own heading.
   const settings = root.querySelector<HTMLDetailsElement>(".ns-settings");
   if (settings) settings.open = false;
-  nameModel(root, "Plain rules, no AI key needed");
+  nameModel(root, PLAIN_RULES);
 }
 
 function nameModel(root: HTMLElement, name: string) {

@@ -1,9 +1,11 @@
 import { NO_INPUT, type SiteAction } from "@forty/agent-site/actions";
-import { askFields, companyWithId, MOST_WORRIES, whoFields, type FortyResult } from "@forty/protocol";
+import { askFields, companyWithId, draftVersions, inWords, MOST_WORRIES, whoFields, type Field, type FortyResult } from "@forty/protocol";
 import { ABOUT } from "../about.ts";
-import { describeField, readAnswers, type SaidAnswer } from "../answers.ts";
+import { answersTo, describeField, readAnswers, type SaidAnswer } from "../answers.ts";
 import { currentJourney, openOwn, prepare, send, startingForm } from "../journey.ts";
-import { requestLetter } from "../requestLetter.ts";
+import { readRequest, readTests, Refusal, type SaidLeft, type SaidTest } from "../reading/plan.ts";
+import { currentTask } from "../reading/task.ts";
+import { requestLetter, WONDERS } from "../requestLetter.ts";
 import { openRequest, type RequestTo } from "../request.ts";
 import { ABOUTS, PLACES, rightsFor } from "../rights.ts";
 
@@ -22,7 +24,7 @@ export const readAbout: SiteAction = {
 export const listChangeableFacts: SiteAction = {
   name: "list_changeable_facts",
   description:
-    "List the facts on the open letter's form that can be changed to see whether the answer changes, with their ids: who someone is, and what they ask for. Call it before website_choose_worry.",
+    "List the facts on the open letter's form that can be changed to see whether the answer changes, with their ids: who someone is, and what they ask for.",
   effect: "read",
   inputSchema: NO_INPUT,
   execute: () => {
@@ -86,52 +88,161 @@ const answersSchema = (description: string) => ({
   description,
 });
 
-export const chooseWorry: SiteAction = {
-  name: "choose_worry",
+const quoteOf = (of: string) => ({ type: "string", maxLength: 200, description: `A few of their own words that ${of}, copied exactly.` });
+const why = { type: "string", maxLength: 300, description: "One short sentence: how these words lead to this fact. No verdict." };
+const leftSchema = {
+  type: "array",
+  items: {
+    type: "object",
+    properties: { words: quoteOf("name something that cannot be tested here"), why: { ...why, description: "One short sentence: why it cannot be tested here." } },
+    required: ["words", "why"],
+    additionalProperties: false,
+  },
+  maxItems: 3,
+  description: "What they wrote about that is on no fact here. Often empty.",
+};
+
+/** Runs what an agent handed in past the page's own checks. A refusal goes back to the agent with its reason. */
+function checked<Plan>(read: () => Plan, land: (plan: Plan) => object) {
+  try {
+    return land(read());
+  } catch (problem) {
+    if (!(problem instanceof Refusal)) throw problem;
+    currentTask()?.onRefusal?.(problem.message);
+    return refuse(problem.message);
+  }
+}
+
+const NOTHING_WRITTEN = refuse("The visitor has written nothing yet.");
+
+export const readWorry: SiteAction = {
+  name: "read_worry",
   description:
-    "Put what the visitor is worried about first among the versions, and show them on the page. Give the fact ids for who they are, and exact values for what they would ask for instead. With neither, every fact gets its turn. Nothing leaves the browser.",
+    "Read what the visitor wrote about the open decision letter, and every fact on its form that can be tested, with the value it has now. Call it first.",
+  effect: "read",
+  inputSchema: NO_INPUT,
+  execute: () => {
+    const task = currentTask();
+    if (!task?.worry) return task ? refuse("No letter is open yet. The visitor picks one on the page.") : NOTHING_WRITTEN;
+    const { company, form, answer, at } = task.worry;
+    const facts = whoFields(company);
+    const now = (field: Field) => inWords(field, form[field.id]);
+    return {
+      theyWrote: task.words,
+      letter: `${company.name} said ${answer} to a ${company.application}.`,
+      page: at,
+      facts: facts.map((field) => ({ fact: field.id, means: field.label, now: now(field) })),
+      requests: askFields(company)
+        .filter(({ id }) => !facts.some((field) => field.id === id))
+        .map((field) => ({ fact: field.id, means: field.label, now: now(field), value: answersTo(field) })),
+      notHere: `The form asks more, such as money or past jobs, but only the facts and requests above can be tested. ${company.name} knows nothing that is not on its form.`,
+    };
+  },
+};
+
+export const chooseTests: SiteAction = {
+  name: "choose_tests",
+  description:
+    "Hand in what to test first, each with the visitor's own words that it rests on. The page checks every quote and says what to correct. It then shows the versions. Nothing leaves the browser. With no tests, every fact gets its turn.",
   effect: "write",
   inputSchema: {
     type: "object",
     properties: {
-      facts: {
+      tests: {
         type: "array",
-        items: { type: "string", maxLength: 40 },
-        maxItems: MOST_WORRIES,
-        description: "The ids of the facts about who they are that worry them. Empty when the worry is only about what they asked for.",
+        items: {
+          type: "object",
+          properties: {
+            fact: { type: "string", maxLength: 60, description: "The id of a fact or a request from website_read_worry." },
+            words: quoteOf("point to it"),
+            why,
+            value: { type: "string", maxLength: 60, description: "Only for a request: what they would have asked for instead, such as 280000 or yes." },
+          },
+          required: ["fact", "words", "why"],
+          additionalProperties: false,
+        },
+        maxItems: 2 * MOST_WORRIES,
+        description: `What their words point to most clearly, ${MOST_WORRIES} at most. Empty when they point to nothing on the list.`,
       },
-      instead: answersSchema("What they would have asked for instead. Empty when the worry is only about who they are."),
+      leftOut: leftSchema,
     },
+    required: ["tests"],
     additionalProperties: false,
   },
-  execute: ({ facts = [], instead = [] }: { facts?: string[]; instead?: SaidAnswer[] }) => {
-    const journey = currentJourney();
-    if (!journey.letter) return refuse("No letter is open yet. The visitor picks one on the page.");
-    if (journey.at === "asking") return refuse("The company is being asked right now. Wait for the result.");
-    const company = openCompany();
-    const known = (fields: { id: string }[], ids: string[]) => ids.find((id) => !fields.some((field) => field.id === id));
-    const unknown = known(whoFields(company), facts) ?? known(askFields(company), instead.map(({ question }) => question));
-    if (unknown) return refuse(`"${unknown}" is not a fact that changes on this form. Use the ids of website_list_changeable_facts.`);
-    const { form: wish, problems } = readAnswers(company, instead);
-    if (problems.length) return refuse(problems.join(" "));
-    const { form } = journey.letter;
-    if (!facts.length && instead.length && Object.entries(wish).every(([id, value]) => form[id] === value)) {
-      return refuse("That is already on the form, so nothing would change.");
-    }
-    prepare({ facts, wish });
-    const next = currentJourney();
-    if (next.at !== "send") return refuse("The versions could not be made.");
-    const { who, ask } = next.sets;
-    // The clearest three: the first ten that change only one thing, if there are any.
-    const alone = who.drafts.slice(0, 10).filter(({ changes }) => changes.length === 1);
-    return {
-      ok: true,
-      first: {
-        who: facts.length ? (alone.length ? alone : who.drafts).slice(0, 3).map(({ title }) => title) : [],
-        ask: ask.drafts.filter(({ wished }) => wished).map(({ title }) => title),
+  execute: ({ tests, leftOut = [] }: { tests: SaidTest[]; leftOut?: SaidLeft[] }) => {
+    const task = currentTask();
+    if (!task?.worry) return NOTHING_WRITTEN;
+    if (task.worry.at === "asking") return refuse("The company is being asked right now. Wait for the result.");
+    const { company, form, answer, land } = task.worry;
+    return checked(
+      () => readTests(task, tests, leftOut),
+      (plan) => {
+        const { who, ask } = draftVersions(company, form, answer, plan.worry);
+        // The clearest three: the first ten that change only one thing, if there are any.
+        const alone = who.drafts.slice(0, 10).filter(({ changes }) => changes.length === 1);
+        land(plan);
+        return {
+          ok: true,
+          first: {
+            who: plan.worry.facts.length ? (alone.length ? alone : who.drafts).slice(0, 3).map(({ title }) => title) : [],
+            ask: ask.drafts.filter(({ wished }) => wished).map(({ title }) => title),
+          },
+          next: "Done. The versions are on the page, and nothing has been sent. Do not call it again.",
+        };
       },
-      next: "Nothing has been sent. The visitor can press the button on the page, or you can call website_ask_company.",
-    };
+    );
+  },
+};
+
+export const readLetter: SiteAction = {
+  name: "read_letter",
+  description: "Read the letter from a real company that the visitor pasted, or what they say about it. Call it first.",
+  effect: "read",
+  inputSchema: NO_INPUT,
+  execute: () => {
+    const task = currentTask();
+    if (!task?.letter) return NOTHING_WRITTEN;
+    return { theyWrote: task.words, kinds: Object.entries(ABOUTS).map(([id, name]) => ({ about: id, means: name })), facts: WONDERS };
+  },
+};
+
+export const fillRequest: SiteAction = {
+  name: "fill_request",
+  description:
+    "Hand in what the letter to that company needs: what it was about, who wrote, the reason they gave, and the facts to ask about. The page checks every quote and says what to correct. Nothing is sent.",
+  effect: "write",
+  inputSchema: {
+    type: "object",
+    properties: {
+      about: { type: "string", maxLength: 40, description: `What was decided: ${Object.keys(ABOUTS).join(", ")}.` },
+      company: { type: "string", maxLength: 80, description: "Who wrote the letter, as it is written there. Empty when it is not there." },
+      reason: { type: "string", maxLength: 300, description: "The words in which the company gives its reason, copied exactly. Empty when it gives none." },
+      tests: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: { fact: { type: "string", maxLength: 40, description: `One of: ${WONDERS.join(", ")}.` }, words: quoteOf("point to it"), why },
+          required: ["fact", "words", "why"],
+          additionalProperties: false,
+        },
+        maxItems: MOST_WORRIES + 2,
+        description: "The facts about the person that they wonder about. Empty when they name none.",
+      },
+    },
+    required: ["about", "tests"],
+    additionalProperties: false,
+  },
+  execute: (said: { about: string; company?: string; reason?: string; tests: SaidTest[] }) => {
+    const task = currentTask();
+    if (!task?.letter) return NOTHING_WRITTEN;
+    const { land } = task.letter;
+    return checked(
+      () => readRequest(task, said),
+      (plan) => {
+        land(plan);
+        return { ok: true, next: "Done. The letter on the page is filled in, and nothing has been sent. Do not call it again." };
+      },
+    );
   },
 };
 

@@ -52,6 +52,9 @@ export function HowItWorks({ letter, onRealLetter, children }: { letter: Letter 
             {ABOUT.does.map((line) => (
               <li key={line}>{line}</li>
             ))}
+            <li>
+              <a href="#ai-test">How often a real AI picks right</a>
+            </li>
           </ul>
         </div>
         <div>

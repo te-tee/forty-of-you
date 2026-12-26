@@ -2,19 +2,23 @@ import type { ActionRegistry } from "@forty/agent-site/actions";
 import {
   applyForThem,
   askCompany,
-  chooseWorry,
-  listChangeableFacts,
+  chooseTests,
+  fillRequest,
   listFormQuestions,
   readAbout,
+  readLetter,
   readPage,
+  readWorry,
   writeRequest,
 } from "./actions.ts";
 
 const ACTIONS = [
   readAbout,
   readPage,
-  listChangeableFacts,
-  chooseWorry,
+  readWorry,
+  chooseTests,
+  readLetter,
+  fillRequest,
   askCompany,
   listFormQuestions,
   applyForThem,

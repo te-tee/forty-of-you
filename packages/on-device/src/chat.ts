@@ -49,7 +49,7 @@ export function answerOf(model: string, said: string, chosen: { tool: string; ar
     toolCalls: chosen.map(({ tool, arguments: args }) => ({
       id: `call_real_${++calls}`,
       type: "function",
-      function: { name: tool, arguments: JSON.stringify(args ?? {}) },
+      function: { name: tool, arguments: typeof args === "string" ? args : JSON.stringify(args ?? {}) },
     })),
     finishReason: chosen.length ? "tool_calls" : "stop",
     usage: null,

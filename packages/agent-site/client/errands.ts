@@ -48,6 +48,19 @@ export interface ErrandEngine {
   onConsent: (info: unknown) => Promise<string>;
 }
 
+/** Something this site's agents do on the page itself, apart from the chat. */
+export interface Work {
+  request: string;
+  /** Settles once the page has what it wanted. Our agents are stopped then, whatever they still wanted to say. */
+  done: Promise<unknown>;
+}
+
+/** Runs one piece of work on an engine of its own. Gives back what the agents said, or null when they were stopped. */
+export async function runWork(engine: ErrandEngine, { request, done }: Work): Promise<string | null> {
+  const turn = engine.runTurn(request, { slyData: {} }) as Promise<{ text: string }>;
+  return Promise.race([turn.then(({ text }) => text), done.then(() => null)]);
+}
+
 /** Runs one errand on an engine of its own. The visitor's press was the yes, so nothing asks again. */
 export async function runErrand(engine: ErrandEngine, { request, carries = {}, from, onExchange }: Errand): Promise<ErrandResult> {
   const exchanges: Exchange[] = [];

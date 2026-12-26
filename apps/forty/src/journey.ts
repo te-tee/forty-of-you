@@ -19,11 +19,12 @@ import type { AgentHandle } from "@forty/agent-site/client";
 import { applyTo, askCompany, type Parties } from "./check/ask.ts";
 import { throughAgents, type Said } from "./check/asker.ts";
 import type { Rehearsal } from "./check/company.ts";
+import type { Reading, TestPlan } from "./reading/task.ts";
 
 /** Where the visitor is. The page draws it, and the agents read it. `application` is what the letter answers. */
 export type Journey =
   | { at: "letter"; application: Application; letter: Letter | null; problem: string | null }
-  | { at: "send"; application: Application; letter: Letter; sets: Record<SetId, DraftSet> }
+  | { at: "send"; application: Application; letter: Letter; sets: Record<SetId, DraftSet>; reading: Reading<TestPlan> | null }
   | ({ at: "asking"; application: Application; letter: Letter; sets: Record<SetId, DraftSet>; steps: CheckStep[] } & Asked)
   | ({ at: "result"; application: Application; letter: Letter; report: Report; worry: Worry } & Asked);
 
@@ -105,13 +106,13 @@ async function apply(next: Application): Promise<void> {
   }
 }
 
-/** Makes the eighty versions, a worry first, and shows them before anything is sent. */
-export function prepare(worry: Worry = NO_WORRY): void {
+/** Makes the eighty versions, a worry first, and shows them before anything is sent. `reading` says who chose them. */
+export function prepare(worry: Worry = NO_WORRY, reading: Reading<TestPlan> | null = null): void {
   if (journey.at === "asking" || !journey.letter) return;
   const { letter } = journey;
   checker ??= new ProofChecker();
   const sets = draftVersions(companyWithId(journey.application.company), letter.form, letter.answer, worry);
-  go({ at: "send", application: journey.application, letter, sets });
+  go({ at: "send", application: journey.application, letter, sets, reading });
 }
 
 /** Puts the versions away again. Nothing was sent. */

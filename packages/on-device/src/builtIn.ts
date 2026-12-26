@@ -44,14 +44,23 @@ export async function startBuiltInAi(onProgress: (part: number) => void): Promis
   return { ...NO_KEY, chat };
 }
 
-const NAME = "the AI built into this browser";
+/** The browser and its version, such as "Chrome 150". The API does not say which model it runs. */
+export function browserName(): string {
+  const { userAgentData } = navigator as { userAgentData?: { brands: { brand: string; version: string }[] } };
+  const known = userAgentData?.brands.filter(({ brand }) => !/not.*brand/i.test(brand)) ?? [];
+  const { brand = "this browser", version = "" } = known.find(({ brand }) => brand !== "Chromium") ?? known[0] ?? {};
+  return `${brand.replace(/^Google /, "")} ${version}`.trim();
+}
+export const builtInName = () => `the AI built into ${browserName()}`;
+
 const HOW = `Answer with JSON only, in one of two shapes.
 To use tools: {"calls":[{"tool":"<name>","arguments":{...}}]}
 To answer: {"answer":"<your words>"}
-Use a tool only when you still need what it gives. When the results you have are enough, answer.`;
+Use a tool when you need what it gives, or when your instructions tell you to call it. Answer once nothing is left to do.`;
 
-const chat: ChatModel["chat"] = async ({ messages, tools = [], signal, onContentDelta }) => {
-  const system = messages.filter(({ role }) => role === "system").map(({ content }) => content ?? "");
+const chat: ChatModel["chat"] = async ({ messages, tools: all = [], signal, onContentDelta }) => {
+  const tools = toolsFor(messages, all);
+  const system = messages.filter(({ role }) => role === "system").map(({ content }) => withoutWidgets(content ?? ""));
   const list = tools.map(({ function: { name, description = "" } }) => `- ${name}: ${description}`);
   const session = await api()!.create({
     ...ENGLISH,
@@ -61,11 +70,23 @@ const chat: ChatModel["chat"] = async ({ messages, tools = [], signal, onContent
     const text = await session.prompt(transcript(messages), { responseConstraint: stepSchema(tools), ...(signal && { signal }) });
     const step = readStep(text, tools);
     if (!step.calls.length) onContentDelta?.(step.answer);
-    return answerOf(NAME, step.answer, step.calls);
+    return answerOf(builtInName(), step.answer, step.calls);
   } finally {
     session.destroy();
   }
 };
+
+/** The runtime offers every agent a tool for drawing widgets, and explains it at length. A small model needs neither. */
+const withoutWidgets = (system: string) => system.split("CRUSE invocation context")[0]!.trim();
+
+/** The tools that are any use now. An errand from the page names whom to call, so nobody else is offered for it. */
+export function toolsFor(messages: Message[], tools: Tool[]): Tool[] {
+  const useful = tools.filter(({ function: { name } }) => name !== "render_cruse");
+  const request = messages.findLast(({ role }) => role === "user")?.content ?? "";
+  if (!request.startsWith("Errand:")) return useful;
+  const named = useful.filter(({ function: { name } }) => request.includes(name));
+  return named.length ? named : useful;
+}
 
 /** Everything so far, in words. */
 function transcript(messages: Message[]): string {

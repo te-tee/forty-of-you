@@ -42,7 +42,7 @@ on the visitor's own AI key.
 
 | Site | Agents | What they can do |
 | --- | --- | --- |
-| Forty of You | `guide`, `twin_maker`, `clerk`, `messenger` | Turn a worry into the versions that answer it, fill in your own form from your words, take the letter to the company once you press, ask the three witnesses, explain the result, and write the request letter |
+| Forty of You | `guide`, `test_picker`, `letter_reader`, `clerk`, `messenger` | Read what you write and choose what to test, read a real company's letter and fill in the one back, fill in your own form from your words, take the letter to the company once you press, ask the three witnesses, explain the result, and write the request letter |
 | Each company | `desk` | Say what its AI reads and how to check a letter, and have its server answer about a letter it wrote |
 | Each witness | `keeper` | Say which fingerprints it holds and since when |
 
@@ -53,6 +53,13 @@ so when it does not understand. A visitor's own key and model always take over. 
 [the AI built into their own browser](real-ai.md) play the agents, without a key.
 
 Sending a form and asking a company are marked irreversible, so an agent can never send anything without the visitor's press.
+
+### An agent chooses, and plain code holds it to your words
+
+What you write on the first page goes to `test_picker`, and a letter you paste goes to `letter_reader`. Each hands in what it
+chose, with a quote from your words for every choice. The page's own code refuses a quote that isn't there, a fact that isn't on
+the form and a sentence that judges, and says why, so that the agent can try again. [How often a real model picks
+right](real-ai.md) can be measured on [a page of its own](https://forty-of-you.vercel.app/#ai-test).
 
 ### Pressing "Ask" sends the agents
 
@@ -67,7 +74,7 @@ Nothing is sent before the press, and the page says who gets what. Then the page
 What they say shows on the page as it comes in, and "What the agents said" in the proof panel keeps all of it. Each site's
 agent runs from the network that site publishes, and acts through that site's own bridge.
 
-**No AI model ever reads the letter, the answers or the proof.** They travel as the runtime's private context (`sly_data`),
+**No AI model ever reads the signed letter, the answers or the proof on their way.** They travel as the runtime's private context (`sly_data`),
 beside the words. The networks say who may pass them on: `messenger` alone may hand the letter to another site, so the
 witnesses never get it. What a site hands back is kept under the address it came from, so one site can't speak for another.
 

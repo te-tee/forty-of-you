@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readWorry } from "./index.ts";
+import { readPasted, readWorry } from "./index.ts";
 
 const now = { amount: 306_000, price: 360_000 };
 
@@ -85,7 +85,7 @@ describe("reading words typed in a hurry", () => {
     ["too much debt", [], {}, ["debts"]],
     ["i was late on a few bills", [], {}, ["payment history"]],
   ])("a loan: %s", (words, facts, wish, leftAsItIs) => {
-    expect(readWorry("quillbrook", words, loan)).toEqual({ facts, wish, notOnTheForm: [], leftAsItIs });
+    expect(readWorry("quillbrook", words, loan)).toMatchObject({ facts, wish, notOnTheForm: [], leftAsItIs });
   });
 
   it.each([
@@ -97,6 +97,31 @@ describe("reading words typed in a hurry", () => {
     ["my photo", [], {}, ["a photo"]],
   ])("a job: %s", (words, facts, wish, notOnTheForm) => {
     const job = { experience: 6, college: true, honors: false };
-    expect(readWorry("wrenfield", words, job)).toEqual({ facts, wish, notOnTheForm, leftAsItIs: [] });
+    expect(readWorry("wrenfield", words, job)).toMatchObject({ facts, wish, notOnTheForm, leftAsItIs: [] });
+  });
+});
+
+describe("the words behind what plain rules found", () => {
+  it.each([
+    ["quillbrook", "I'm over 50, and what if I had asked for $20,000 less over 20 years?"],
+    ["quillbrook", "My brother would have co-signed. A bigger deposit, or without insurance?"],
+    ["quillbrook", "The house was too expensive and my surname sounds foreign"],
+    ["wrenfield", "I had a career break. What if I applied as a manager with 10 years of experience?"],
+    ["wrenfield", "I left out my degree, and I am too old for them"],
+  ])("%s: “%s” gives a quote for everything", (company, words) => {
+    const { facts, wish, notOnTheForm, leftAsItIs, because } = readWorry(company, words, { ...now, years: 30, fixedRate: true, experience: 6 });
+    const found = [...facts, ...Object.keys(wish), ...notOnTheForm, ...leftAsItIs];
+    expect(found.length).toBeGreaterThan(1);
+    for (const one of found) {
+      expect(because[one], one).toBeTruthy();
+      expect(words.toLowerCase()).toContain(because[one]);
+    }
+  });
+
+  it("finds what a pasted letter was about, and who they are", () => {
+    const { about, facts, because } = readPasted("Dear Ms Roe, we cannot offer you the flat. I am 61 and I use a wheelchair.");
+    expect(about).toBe("home");
+    expect(facts).toEqual(["age", "health"]);
+    expect(because.health).toBe("wheelchair");
   });
 });

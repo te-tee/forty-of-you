@@ -24,7 +24,7 @@ site in about a minute.
 
 | What you score | Where to look | In the code |
 |---|---|---|
-| **Technology** | Press **Ask Wrenfield**. Four other sites' agents answer ours, and the letter, the answers and the proof travel beside their words, where no AI model reads them. Then make the company cheat, under **Checked**. | [How it is put together](docs/architecture.md), [the proof](docs/proof.md), [`errands.ts`](packages/agent-site/client/errands.ts), [`circuit.rs`](proof/circuit/src/circuit.rs) |
+| **Technology** | Write something in your own words, and an agent picks what to test and shows which of your words that rests on. [How a real AI is measured at it](https://forty-of-you.vercel.app/#ai-test). Then press **Ask Wrenfield**. Four other sites' agents answer ours, and the letter, the answers and the proof travel beside their words, where no AI model reads them. Then make the company cheat, under **Checked**. | [How it is put together](docs/architecture.md), [the agents that choose](docs/real-ai.md), [the proof](docs/proof.md), [`errands.ts`](packages/agent-site/client/errands.ts), [`circuit.rs`](proof/circuit/src/circuit.rs) |
 | **Design** | Kenya's forty on a phone and on a large screen. The two halves that fit, or don't. All of it works by keyboard, and with less motion. | [`packages/ui`](packages/ui) |
 | **Impact** | [The letter for a real company](https://forty-of-you.vercel.app/#real-letter), today, in four languages. [What the AI did to 2,009 people](https://forty-of-you.vercel.app). [A page where anyone can check](https://forty-of-you.vercel.app/#check) the answers they are sent. | [`rights.ts`](apps/forty/src/rights.ts) with the source of every rule, [how a company joins](docs/join.md), [parts to take](#take-a-piece-of-it) |
 | **Idea** | Ask the same AI again about forty versions of yourself, and get proof that it was the same AI, while it stays secret. | [`versions.ts`](packages/protocol/src/versions.ts) |
@@ -39,8 +39,8 @@ decision, and the companies are invented.
    look** writes the letter that says so.
 2. Press **Checked** at the top to see what your browser checked, and make the company cheat to watch it get caught.
 3. Go back and pick **Noor**. Who Noor is changes nothing, and a smaller loan does. Then ask the AI the lender used before.
-4. [Got a real letter?](https://forty-of-you.vercel.app/#real-letter) Say what it was about and where you live. The page
-   writes the letter to that company, names the rule that helps, and says by when to expect an answer.
+4. [Got a real letter?](https://forty-of-you.vercel.app/#real-letter) Paste it, or say what it was about, and say where you
+   live. The page writes the letter to that company, names the rule that helps, and says by when to expect an answer.
 5. Press **Guide** and type "Since when has the library held the fingerprints?". The guide asks for your
    yes, then asks the library's own agent, from the library's own site.
 
@@ -62,9 +62,13 @@ decision, and the companies are invented.
 - The journey from a signed decision letter to forty answers for who you are and forty for what you ask for, with
   five checks in your browser. On the live sites the answers are in and checked after about 2.7 seconds, and the
   animation shows them after about 7.5. Five letters show five different endings.
-- You can say what worries you in your own words, such as "I think it was my surname". The agents put the versions
-  that answer it first, and say what the company's form never asked. Words they cannot place lead on too, with every
-  fact taking its turn.
+- **An agent reads your words and chooses.** Say what happened, in your own words. The agent picks what to test first, says why,
+  and quotes the words it rests on. The page's own code sends back a quote that isn't in your words. Another agent reads a
+  pasted letter from a real company, and fills in who wrote, their reason and what to ask them about.
+- **The page says who chose.** Without a key, plain rules do, which only know some English words. With the
+  [AI built into a recent Chrome](docs/real-ai.md) or your own key, a real model does.
+- **A test for a real AI.** [24 questions, five times each](https://forty-of-you.vercel.app/#ai-test), with the right picks written
+  down first and every run kept. Plain rules pick right in 8 of 24. No real model has been measured yet.
 - **No AI key is needed.** Without one, plain rules in the page play the agents on the same agent network. With your
   own key, a real model does.
 - **It helps with a real company today.** The page writes a letter to any company whose AI said no, about a loan, a job,
@@ -97,9 +101,9 @@ decision, and the companies are invented.
 - **The agents do the asking.** Press "Ask Wrenfield", and our agents ask the three witnesses' agents, and then take your
   letter to the company's agent. You see what each of them says. The letter, the 81 answers and the proof travel beside
   their words as private context, so no AI model ever reads them, and your own browser checks what comes back.
-- **They do what a page cannot.** They turn "I think it was my surname" into the versions that answer it, and ask any of
+- **They do what a page cannot.** They read a worry or a pasted letter and choose what to test, and ask any of
   the five other sites in the chat, each only after your yes. With an AI key they also fill in a form from what you say.
-- **A real AI without a key.** In a recent Chrome on a capable computer, the guide can run on the
+- **A real AI without a key.** In a recent Chrome on a capable computer, the agents can run on the
   [AI built into the browser](docs/real-ai.md). It needs no key, and what you say stays on your computer.
 - **The spread is the point.** A company cannot vouch for itself, so three other sites hold its fingerprint. That
   only works on a web where separate sites can ask each other.
