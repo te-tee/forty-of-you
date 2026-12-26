@@ -32,7 +32,7 @@ const LEFT_AS_IT_IS: Words = [
   [/\bbankrupt\w*\b/, ["bankruptcy record"]],
 ];
 
-const MONEY = String.raw`\$?\s?(\d{1,3}(?:[,.]\d{3})+|\d+(?:\.\d+)?)\s?(k|thousand)?`;
+const MONEY = String.raw`\$?\s?(\d{1,3}(?:[,.]\d{3})+|\d+(?:\.\d+)?)(?:\s?(k|thousand)\b)?`;
 
 export function readLoanWorry(text: string, form: Form): ReadWorry {
   const words = plain(text);
@@ -44,13 +44,15 @@ export function readLoanWorry(text: string, form: Form): ReadWorry {
   return { facts, wish, notOnTheForm: pointedTo(words, NOT_ASKED, because), leftAsItIs: pointedTo(words, LEFT_AS_IT_IS, because), because };
 }
 
-/** Where each wish stands in the words. */
-const HOW_MUCH = new RegExp(`(${MONEY}|\\d{1,2}\\s?(%|percent))( (less|more))?|too (much|big|large|high|expensive)|expensive|[\\w ]*(deposit|down ?payment|money down)|(\\w+ )?(less|lower|smaller|cheaper|reduced?)`);
+/** The numbers that `moneyIn` takes for money. The 2 in "2 kids" is none. */
+const SUM = String.raw`\$\s?\d[\d,.]*(?:\s?(?:k|thousand)\b)?|\d{1,3}(?:[,.]\d{3})+|\d{4,}|\d+(?:\.\d+)?\s?(?:k|thousand)\b`;
+/** Where each wish stands in the words. Only a few words of it, because it is shown as a quote. */
+const HOW_MUCH = new RegExp(`(${SUM}|\\d{1,2}\\s?(%|percent))( (less|more))?|too (much|big|large|high|expensive)|expensive|(\\w+ ){0,2}(deposit|down ?payment|money down)|(\\w+ )?(less|lower|smaller|cheaper|reduced?)`);
 const SAID: Record<string, RegExp> = {
   amount: HOW_MUCH,
   price: HOW_MUCH,
   years: /\d{1,2}[- ]years?|(\w+ )?(longer|more time|slower|shorter|faster|sooner)( \w+)?/,
-  cosigner: /([\w ]+ )?(co-?sign\w*|guarantor|(signs?|signed|signing) (too|with|for)|second signature|joint(ly)?)/,
+  cosigner: /(\w+ ){0,3}(co-?sign\w*|guarantor|(signs?|signed|signing) (too|with|for)|second signature|joint(ly)?)/,
   fixedRate: /(variable|adjustable|floating|fixed|rate (that )?can change)([- ](rate|interest))?|interest( rate)?/,
   insured: /(\w+ )?(mortgage )?insurance/,
 };

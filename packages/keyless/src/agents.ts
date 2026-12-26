@@ -1,4 +1,4 @@
-import { COMPANIES, companyCalled, fieldOf, listed, MOST_WORRIES, type Company, type Form } from "@forty/protocol";
+import { COMPANIES, companyCalled, fieldOf, inWords, listed, MOST_WORRIES, type Company, type Form } from "@forty/protocol";
 import { resultOf, type Rules, type Step, type Turn } from "./model.ts";
 import { readPasted, readWorry } from "./worry/index.ts";
 
@@ -55,18 +55,23 @@ export const testPicker: Rules = {
     if (!written?.letter) return { say: reason(read.value, "No letter is open yet.") ?? "No letter is open yet." };
     const company = COMPANIES.find(({ name }) => written.letter.startsWith(name))!;
     const { facts, wish, notOnTheForm, leftAsItIs, because } = readWorry(company.id, written.theyWrote, formOn(company, written));
-    const clear = facts.length > 0 || Object.keys(wish).length > 0;
+    // "I asked for 30 years" says what stands on the form. That is nothing to test, and no reason to stop.
+    const same = written.requests.filter(({ fact, now }) => fact in wish && inWords(fieldOf(company, fact), wish[fact]) === now);
+    const wishes = Object.entries(wish).filter(([id]) => !same.some(({ fact }) => fact === id));
+    const clear = facts.length > 0 || wishes.length > 0;
     const short = company.name.split(" ")[0]!;
     const missing = notOnTheForm.length ? `${company.name} does not ask about ${listed(notOnTheForm, "or")}, so its AI never read that.` : "";
     const left = leftAsItIs.length
       ? `${short}’s AI did read your ${listed(leftAsItIs)}. This page leaves that as it is, and changes who you are and what you ask for.`
       : "";
+    const unchanged = same.map(({ fact, now }) => ({ words: because[fact]!, why: `The form already says “${fieldOf(company, fact).label}: ${now}”, so there is nothing to change.` }));
+    const already = unchanged.map(({ why }) => why).join(" ");
 
     const chosen = resultOf(turn, "choose_tests");
     if (!chosen) {
       // Someone who has only just opened a letter goes on either way. Nobody is pulled away from a result.
-      if (!clear && written.page !== "letter") return { say: missing || left || UNCLEAR };
-      const instead = Object.entries(wish).slice(0, MOST_WORRIES);
+      if (!clear && written.page !== "letter") return { say: missing || left || already || UNCLEAR };
+      const instead = wishes.slice(0, MOST_WORRIES);
       const tests = [
         ...facts.slice(0, MOST_WORRIES).map((id) => ({ fact: id, words: because[id]!, why: whyFact(id, notOnTheForm, company) })),
         ...instead.map(([id, value]) => ({ fact: id, words: because[id]!, value: String(value), why: "These words ask for something else." })),
@@ -75,6 +80,7 @@ export const testPicker: Rules = {
         // What a fact on the form stands in for is told with that fact.
         ...notOnTheForm.filter((name) => !facts.some((id) => because[id] === because[name])).map((name) => ({ words: because[name]!, why: `${short} does not ask about ${name}, so its AI never read that.` })),
         ...leftAsItIs.map((name) => ({ words: because[name]!, why: `${short}’s AI did read your ${name}. This page leaves that as it is.` })),
+        ...unchanged,
       ].slice(0, 3);
       return { call: "choose_tests", with: { tests, leftOut } };
     }
@@ -87,7 +93,7 @@ export const testPicker: Rules = {
       together.length === 1 && `The first ten change your ${together[0]}: ${who.join(", ")}, and more.`,
       together.length > 1 && `The first ten change your ${listed(together)} together.`,
       ask.length > 0 && `${together.length ? "Then comes" : "First comes"} what you wonder about: ${ask.join(", ")}.`,
-      !clear && `${missing || left ? "Each" : `${UNCLEAR} So each`} of them gets its turn.`,
+      !clear && `${missing || left || already ? "Each" : `${UNCLEAR} So each`} of them gets its turn.`,
     ];
     const later = shorts.slice(MOST_WORRIES);
     return {
@@ -95,6 +101,7 @@ export const testPicker: Rules = {
         missing,
         missing && standIn(facts, notOnTheForm),
         left,
+        already,
         ...rows,
         later.length > 0 && `Three facts at a time are easier to follow, so your ${listed(later)} can come next.`,
         SENDS,

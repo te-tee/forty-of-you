@@ -8,11 +8,13 @@ import { tallyOf } from "../apps/forty/src/aiTest/tally.ts";
 import { chooseTests, fillRequest, readLetter, readWorry } from "../apps/forty/src/agent/actions.ts";
 import { readRequest, readTests, Refusal } from "../apps/forty/src/reading/plan.ts";
 import { quoted } from "../apps/forty/src/reading/quote.ts";
+import { readForTests } from "../apps/forty/src/reading/read.ts";
 import { currentTask, type Task } from "../apps/forty/src/reading/task.ts";
 import { WONDERS } from "../apps/forty/src/requestLetter.ts";
 import type { AgentHandle, AnyModel } from "../packages/agent-site/client/mount.ts";
 import { keylessAgents } from "../packages/keyless/src/index.ts";
 import { askFields, companyWithId, whoFields } from "../packages/protocol/src/index.ts";
+import { validateData } from "../vendor/agentic-web/skills/agentify-website/runtime/actions.js";
 
 const sample = (id: string) => SAMPLES.find((one) => one.id === id)!;
 const task = (words: string, id = "kenya"): Task => {
@@ -116,11 +118,30 @@ describe("the test for a real AI", () => {
       return talk([{ role: "user", content: request }], ["test_picker", "letter_reader"], async (_, args) => ({
         text: await talk([{ role: "user", content: (args as { request: string }).request }], reader.map(({ name }) => `website_${name}`), async (name, given) => {
           const action = reader.find((one) => `website_${one.name}` === name)!;
+          // The browser holds what comes in to the same limits.
+          validateData(action.inputSchema, given);
           return { status: "succeeded", result: await action.execute(given as never, { slyData: {} }) };
         }),
       }));
     },
   };
+
+  // Without a key nobody else reads these, so a refusal here leaves the visitor with no answer at all.
+  it.each([
+    ["kenya", "Was it my name, or the gap after my parental leave?", ["name"], ["gap"]],
+    ["kenya", "I was unemployed for a while", [], ["unemployed"]],
+    ["kenya", "I applied as a secretary with 6 years of experience", [], ["6 years of experience", "secretary"]],
+    ["noor", "Was it my surname? I asked for 30 years", ["origin"], ["30 years"]],
+    ["noor", "I'm a nurse, and it was a fixed rate", ["work"], ["fixed rate"]],
+    ["noor", "I am 1 of 3 sisters, what if I had asked for $20,000 less?", ["amount"], []],
+    ["noor", `${"so I waited and called again ".repeat(8)}and maybe a bigger deposit`, ["amount"], []],
+  ])("plain rules lead on for %s: “%s”", async (id, words, facts, left) => {
+    const { worry } = task(words, id);
+    const { plan, refusals } = await readForTests(agents, words, worry!, keylessAgents() as unknown as AnyModel);
+    expect(refusals).toEqual([]);
+    expect(plan!.picks.map(({ fact }) => fact)).toEqual(facts);
+    expect(plan!.left.map(({ quote }) => quote).sort()).toEqual(left);
+  });
 
   it("goes through every question before it asks one again, and keeps every run", async () => {
     const saved: TestFile[] = [];

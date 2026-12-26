@@ -37,10 +37,13 @@ const KINDS: Words = [
   [/\b(job|position|vacancy|recruit\w*|cv|resume|interview)\b/, ["job"]],
 ];
 
+/** Many letters end with the list of what nobody may be judged by. That says nothing about the person who got one. */
+const LEGAL_NOTICE = /\b(equal (credit |employment |housing )?opportunity|(regardless of|without regard to|on the basis of)(?! my\b))([^.!?\n]|\n(?!\s*\n))*/g;
+
 /** Finds what it can in a pasted letter. Who wrote it, and the reason they gave, take more than knowing words. */
 export function readPasted(text: string): { about: string; facts: string[]; because: Record<string, string> } {
   const words = plain(text);
   const because: Record<string, string> = {};
-  const facts = pointedTo(words, ANYWHERE, because);
+  const facts = pointedTo(words.replace(LEGAL_NOTICE, " "), ANYWHERE, because);
   return { about: pointedTo(words, KINDS, {})[0] ?? "other", facts, because };
 }

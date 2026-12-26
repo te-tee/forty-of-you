@@ -176,7 +176,13 @@ async function onAPhone() {
     return top >= 0 && bottom <= innerHeight;
   });
   try {
-    for (const [words, reply] of [["bad credit", "did read your payment history"], ["idk", "Plain rules found nothing here"]]) {
+    const typed = [
+      ["Was it my surname? I asked for 30 years", "there is nothing to change"],
+      ["I am 1 of 3 sisters. What if I had asked for $20,000 less?", "Loan: $286,000"],
+      ["bad credit", "did read your payment history"],
+      ["idk", "Plain rules found nothing here"],
+    ];
+    for (const [words, reply] of typed) {
       await page.goto(`${origins.local.forty}/`);
       await openLetter(page, "noor");
       await page.locator("#worry").fill(words);
