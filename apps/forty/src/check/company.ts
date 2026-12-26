@@ -31,14 +31,19 @@ export async function post<T>(origin: string, question: object): Promise<Asked<T
   } catch {
     throw new Unreachable("The company did not answer.");
   }
-  const said = () => (JSON.parse(text) as { message: string }).message;
-  if (response.status === 403) throw new Refused(said());
-  if (response.status === 429) throw new AskedOften(said());
-  if (!response.ok) throw new Unreachable("The company could not answer.");
-  return { answer: JSON.parse(text) as T, sentBytes: bytes(body), receivedBytes: bytes(text) };
+  return { answer: answerFrom<T>(response.status, text), sentBytes: bytes(body), receivedBytes: bytes(text) };
 }
 
-const bytes = (text: string) => new TextEncoder().encode(text).length;
+/** Reads what a company's server said, whoever brought it. */
+export function answerFrom<T>(status: number, text: string): T {
+  const said = () => (JSON.parse(text) as { message: string }).message;
+  if (status === 403) throw new Refused(said());
+  if (status === 429) throw new AskedOften(said());
+  if (status < 200 || status > 299) throw new Unreachable("The company could not answer.");
+  return JSON.parse(text) as T;
+}
+
+export const bytes = (text: string) => new TextEncoder().encode(text).length;
 
 export interface ProvedAnswers {
   answers: string;

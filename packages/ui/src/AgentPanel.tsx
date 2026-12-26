@@ -1,9 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { mountAgent, type AgentHandle, type AgentMountOptions } from "@forty/agent-site/client";
 
 export interface AgentPanelProps extends AgentMountOptions {
   heading: string;
   intro: string;
+  /** Questions to press, for someone who does not know what to ask. */
+  examples?: string[];
+  /** What else belongs above the chat, once it can answer. */
+  extra?: (agent: AgentHandle) => ReactNode;
   /** Called once the assistant can answer. */
   onReady?: (agent: AgentHandle) => void;
   /** Beside the page instead of in it, so that someone can talk and look at the same time. */
@@ -25,10 +29,11 @@ const STATUS_TEXT: Record<Status, string> = {
  * The site's assistant. React renders the empty frame once, and the organisers' runtime
  * fills it, so nothing here may re-render the slots.
  */
-export function AgentPanel({ heading, intro, onReady, beside = false, onClose, ...options }: AgentPanelProps) {
+export function AgentPanel({ heading, intro, examples = [], extra, onReady, beside = false, onClose, ...options }: AgentPanelProps) {
   const root = useRef<HTMLDivElement>(null);
   const started = useRef(false);
   const [status, setStatus] = useState<Status>("loading");
+  const [agent, setAgent] = useState<AgentHandle | null>(null);
 
   useEffect(() => {
     if (started.current || !root.current) return;
@@ -36,6 +41,7 @@ export function AgentPanel({ heading, intro, onReady, beside = false, onClose, .
     mountAgent(root.current, options).then(
       (agent) => {
         setStatus(agent.needsKey ? "needs-key" : "ready");
+        setAgent(agent);
         onReady?.(agent);
       },
       (error: unknown) => {
@@ -71,6 +77,16 @@ export function AgentPanel({ heading, intro, onReady, beside = false, onClose, .
       <p className="agent-status" role="status">
         {STATUS_TEXT[status]}
       </p>
+      {examples.length > 0 && (
+        <div className="agent-examples" role="group" aria-label="Questions to press">
+          {examples.map((question) => (
+            <button key={question} type="button" className="text-button" disabled={!agent} onClick={() => agent?.say(question)}>
+              {question}
+            </button>
+          ))}
+        </div>
+      )}
+      {agent && extra?.(agent)}
       <div id="agent-app" ref={root}>
         <div data-ns-slot="header" />
         <div className="agent-columns">

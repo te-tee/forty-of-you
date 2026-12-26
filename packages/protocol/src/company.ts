@@ -82,8 +82,6 @@ interface AnyField {
   hint?: string;
   /** Worth asking first on the form. The other questions can start filled in, out of the way. */
   first?: true;
-  /** What a change of this field is called when it was enough: "A smaller amount". */
-  change?: string;
   /** What someone asks for by changing it, in a letter: "a loan of {}". */
   want?: string | { yes: string; no: string };
 }

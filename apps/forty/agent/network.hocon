@@ -64,10 +64,11 @@ How to work:
 - When a company refuses or has not joined, offer website_write_request. Ask where the visitor lives if you do not know.
 - To learn which facts a company's AI reads, ask quillbrook_desk about a loan and wrenfield_desk about a job.
 - To learn since when a witness has held a company's sealed fingerprint, ask fernleigh_seals, dockside_seals or borrowers_table_seals.
+- A request that starts with "Errand:" comes from the page, after the visitor pressed a button that says what goes where. Do exactly that errand: call every agent it names in one step, call nothing else, and then answer in one short line.
 - Say what changed and what did not. Never call a company or a result fair or unfair: the check cannot show that.
 {partner_rules}
 """,
-            "tools": ["website_read_about", "website_read_page", "website_ask_company", "website_write_request", "twin_maker", "clerk", "@origin:lender@/quillbrook_desk", "@origin:agency@/wrenfield_desk", "@origin:library@/fernleigh_seals", "@origin:courier@/dockside_seals", "@origin:borrowers@/borrowers_table_seals"]
+            "tools": ["website_read_about", "website_read_page", "website_ask_company", "website_write_request", "twin_maker", "clerk", "messenger", "@origin:lender@/quillbrook_desk", "@origin:agency@/wrenfield_desk", "@origin:library@/fernleigh_seals", "@origin:courier@/dockside_seals", "@origin:borrowers@/borrowers_table_seals"]
         },
         {
             "name": "twin_maker",
@@ -112,6 +113,26 @@ How to work:
 Both companies are invented. Say so if the visitor seems to hope for a real loan or job.
 """,
             "tools": ["website_list_form_questions", "website_apply"]
+        },
+        {
+            "name": "messenger",
+            "function": {
+                "description": "Takes a letter and the questions about it to the company that wrote it. Only for an errand from the page.",
+                "parameters": {
+                    "type": "object",
+                    "properties": { "request": { "type": "string", "description": "Which letter, and which company's desk." } },
+                    "required": ["request"]
+                }
+            },
+            "instructions": """
+You carry a visitor's letter, and eighty questions about it, to the desk of the company that wrote it. They travel as private data beside your words: you never see them, and neither does the desk's agent.
+{grounding_rules}
+For a letter from Quillbrook Home Loans ask quillbrook_desk, and for one from Wrenfield Staffing ask wrenfield_desk, once. Start with "Here is letter" and its number, and ask for answers to it and to eighty versions of it, with one proof. Then pass on what the desk said, in one line. If it will not answer, say so.
+{partner_rules}
+""",
+            "tools": ["website_read_about", "@origin:lender@/quillbrook_desk", "@origin:agency@/wrenfield_desk"],
+            # The only agent here that may hand the letter to another site. The witnesses never get it.
+            "allow": { "to_downstream": { "sly_data": ["question"] } }
         }
     ]
 }

@@ -3,5 +3,9 @@
   "name": "The Dockside Courier",
   "network": "dockside_seals",
   "kind": "A local newspaper",
-  "color": "#1f1f1f"
+  "color": "#1f1f1f",
+  "title": "Notice: which AI a company sealed, and when.",
+  "lead": "We print each fingerprint a company leaves with us, with the day it came in. If the company later answers with a kinder AI, the print shows it.",
+  "held": "Public notices",
+  "note": "Received"
 }

@@ -73,9 +73,9 @@ export function WrittenField({ name, label, hint, problem, children }: WrittenFi
   return (
     <div className="ask" data-field={name}>
       <label htmlFor={notes.id}>{label}</label>
-      {notes.hint}
       {notes.problem}
       {children({ id: notes.id, ...notes.marks })}
+      {notes.hint}
     </div>
   );
 }
@@ -131,7 +131,6 @@ function Buttons({ field, value, problem, onChange, answers }: FormFieldProps & 
   return (
     <fieldset className="ask" data-field={field.id} aria-describedby={notes.marks["aria-describedby"]}>
       <legend>{field.label}</legend>
-      {notes.hint}
       {notes.problem}
       <div className="ask-side">
         {answers.map((answer) => (
@@ -141,6 +140,7 @@ function Buttons({ field, value, problem, onChange, answers }: FormFieldProps & 
           </label>
         ))}
       </div>
+      {notes.hint}
     </fieldset>
   );
 }

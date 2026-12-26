@@ -73,11 +73,32 @@ The company signs the exact text of each letter (ECDSA P-256). The text holds th
 28 numbers its AI read, the answer and the fingerprint. The browser works out the 28 numbers again with
 the [company's public file](../packages/protocol/src/companies/quillbrook.json), so a company cannot quietly read someone wrongly.
 
+## The proof file
+
+The answers can go to someone else. **Save the proof file** gives one JSON file of about 10 KB, and
+[a page of its own](https://forty-of-you.vercel.app/#check) checks it, as does the package in
+[`packages/proof-tool`](../packages/proof-tool).
+
+| Field | What it holds |
+| --- | --- |
+| `letter` | The letter's exact text and the company's signature |
+| `versions` | For each of the eighty versions, only what was different, such as `{ "name": "emily" }` |
+| `answers` | 81 times a 1 for a yes or a 0 for a no, the letter's own first |
+| `proof` | The one proof for all of them |
+
+Nothing in it is taken on trust. The checker builds each form itself from the letter and what was different, works out its 28
+numbers by the public recipe, and asks the three witnesses for the fingerprint. So the words on the page, such as "Emily
+instead of Kenya", come from what was proved, and not from whoever made the file. A changed answer, version, letter or proof
+fails ([the tests](../tests/proof-file.test.ts)).
+
+The file holds the form of the person the letter is about. The company has that already. Anyone else would learn it.
+
 ## What it does not show
 
 - That the AI is right, or good, or lawful. Only what it answers.
 - That a person followed the AI's answer. The letter is the company's own word for that.
 - Anything about large AIs such as chatbots. This works for small scoring models today.
+- That the three witnesses are independent. One team runs them in this demo. A real one needs sites that owe the company nothing.
 - Anything at all, if the company will not take part. That refusal is what the visitor then sees.
 - The answers do leak a little: whoever asks often enough learns how the AI behaves. So each letter may ask 12 times a day.
   [How a company joins](join.md) says what that limit does and does not stop.

@@ -9,7 +9,7 @@ describe("the five letters end as the page says", () => {
     const { yours, who, ask } = ending("noor");
     expect(yours).toBe("no");
     expect(who.headline).toBe("Who you are changed nothing.");
-    expect(ask.headline).toBe("A smaller amount would have been a yes.");
+    expect(ask.headline).toBe("If you asked for $278,000, it would have been a yes.");
     expect(ask.nearest!.changes).toHaveLength(1);
   });
 
@@ -41,7 +41,7 @@ describe("the five letters end as the page says", () => {
     expect(yours).toBe("no");
     const byName = who.versions.filter(({ changes }) => changes[0]!.fact === "name");
     const answers = (origin: string) => byName.filter(({ look }) => look.origin === origin).map(({ answer }) => answer);
-    expect(answers("white")).toEqual(Array(18).fill("yes"));
+    expect(answers("white")).toEqual(Array(20).fill("yes"));
     expect(new Set(answers("black"))).toEqual(new Set(["no"]));
     expect(who.headline).toBe("If your name were Emily, it would have been a yes.");
     expect(ask.nearest!.changes).toHaveLength(1);

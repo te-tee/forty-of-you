@@ -17,12 +17,16 @@ export interface LetterScreenProps {
   said: string | null;
   onReply(reply: string | null): void;
   onOwn(): void;
+  /** Opens the letter that works with any company. */
+  onRealLetter(): void;
+  /** Plays the first letter's story by itself. */
+  onPlay(): void;
   /** Opens the visitor's own form again, with the answers behind this letter. */
   onChangeOwn(): void;
 }
 
 /** The first page: a letter with an answer, and one question to ask about it. */
-export function LetterScreen({ journey, agent, said, onReply, onOwn, onChangeOwn }: LetterScreenProps) {
+export function LetterScreen({ journey, agent, said, onReply, onOwn, onRealLetter, onPlay, onChangeOwn }: LetterScreenProps) {
   const heading = useLandingFocus<HTMLHeadingElement>();
   const { application, letter, problem } = journey;
   const company = companyWithId(application.company);
@@ -45,6 +49,18 @@ export function LetterScreen({ journey, agent, said, onReply, onOwn, onChangeOwn
         <WorryBox key={application.id} agent={agent} company={company} form={letter?.form ?? null} answer={answer} onReply={onReply} onBusy={setBusy} />
         <p role="status" className="guide-said" data-said>
           {said}
+        </p>
+        <p className="real-letter">
+          <button type="button" className="text-button play" data-do="play" onClick={onPlay}>
+            <svg viewBox="0 0 12 12" aria-hidden="true">
+              <path d="M2 1v10l9-5z" />
+            </svg>
+            Play it for me
+          </button>{" "}
+          Got a letter from a real company?{" "}
+          <button type="button" className="text-button" data-do="real-letter" onClick={onRealLetter}>
+            Write to them today
+          </button>
         </p>
       </div>
       <div className="desk-sheets">

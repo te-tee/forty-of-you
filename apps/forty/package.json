@@ -11,6 +11,7 @@
     "@forty/agent-site": "*",
     "@forty/checker": "*",
     "@forty/keyless": "*",
+    "@forty/on-device": "*",
     "@forty/protocol": "*",
     "@forty/ui": "*"
   }

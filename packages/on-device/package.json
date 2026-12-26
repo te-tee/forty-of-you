@@ -1,0 +1,10 @@
+{
+  "name": "@forty/on-device",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Lets a real AI model play the agents without a key: the one built into the visitor's own browser, or a true recording of one.",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

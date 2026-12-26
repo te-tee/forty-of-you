@@ -1,0 +1,21 @@
+{
+  "name": "forty-of-you-proof",
+  "version": "1.0.0",
+  "description": "Checks that a hidden scoring AI really gave the answers in a proof file: same AI, same form, no answer changed. In Node and in the browser, with no dependencies.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/te-tee/forty-of-you.git",
+    "directory": "packages/proof-tool"
+  },
+  "homepage": "https://forty-of-you.vercel.app/#check",
+  "keywords": ["zero-knowledge", "halo2", "algorithmic-accountability", "counterfactual", "agentic-web"],
+  "engines": { "node": ">=20" },
+  "bin": { "forty-of-you-proof": "dist/cli.js" },
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }
+  },
+  "files": ["dist", "example"],
+  "sideEffects": false
+}

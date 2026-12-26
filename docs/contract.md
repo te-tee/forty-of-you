@@ -32,7 +32,7 @@ import `@forty/ui` and `@forty/ui/styles.css`, so replacing what is inside chang
 | Worry | `WorryBox`, on the letter's screen | One box for plain words, and a few ready worries to press |
 | Your own case | `OwnCase` from `ownCase.ts` | The form of a loan or a job on the company's paper, filled in to start with. See below |
 | Before sending | `DraftSet` for each set, `ABOUT.witnesses` | What will leave the browser, and to whom. Nothing is sent before the press |
-| Asking | `CheckStep[]` | The letter folds and is cut into paper people while five checks finish, in about 2 to 5 seconds |
+| Asking | `CheckStep[]`, `Said[]` | The letter folds and is cut into paper people while the other sites' agents answer and five checks finish |
 | Forty, who you are | `FortyResult` with `set: "who"` | Forty paper people in four rows, you first. A yes has its arms up |
 | Forty, what you ask for | `FortyResult` with `set: "ask"` | Forty requests. `nearest` is the smallest change that would have been a yes |
 | How we know | `CheckStep[]`, `Crossing[]`, times | The proof, one press away from the result, never in the way |
@@ -54,7 +54,10 @@ it on, and `apps/forty/src/screens/` draws every step and ending, one file for e
 | The proof | `screens/ProofPanel.tsx` | Two halves of one figure that fit, or don't. The five ways to answer (`rehearse-…`) are here |
 | The worry | `screens/WorryBox.tsx` | One line for plain words, and three ready worries. What the guide answers appears in `[data-said]`, and stays there when the page moves on to the versions. Words it cannot place, and a worry about something the page leaves as it is ("my income"), move on too, with every fact taking its turn |
 | The answer to a worry | `FortyResult.worry` | Such as "All 10 versions with a different origin got the same answer as you." It stands right under the headline |
-| Your own letter | `screens/RequestScreen.tsx`, `requestLetter.ts` | The letter to a company that will not answer or has not joined, for three places |
+| A real letter | `screens/RequestScreen.tsx`, `rights.ts`, `requestLetter.ts`, `realLetter.words.ts` | The letter to any company, for seven places and five kinds of decision. `rights.ts` holds every rule it can name, with the page we read it on, what it gives and by when. `realLetter.words.ts` has the page in German, Spanish and French, and the letter in the languages it can go out in. `/#real-letter` opens it straight away |
+| Checking a file | `screens/CheckScreen.tsx`, `proofCheck.ts` | Whoever gets a proof file checks it here, by choosing it or dropping it on the page. `/#check` opens it straight away |
+| Kenya's story | `story.ts`, `screens/Story.tsx` | "Play it for me": a list of scenes, each with what it waits for, what it says and what it presses. It uses the page's own buttons, so it always shows what the page really does |
+| Why it matters | `screens/WhyItMatters.tsx`, `measured.ts` | What asking about everyone showed, read from the training reports in `model/` when the page is built, and how many people get such answers |
 
 A person who asks for less motion gets every step as a still picture, and nothing waits for an animation.
 
@@ -113,8 +116,8 @@ A company that joins needs no new screen. Every field has `id`, `label`, and som
 
 - The questions with `first: true` show at once (8 for the loan, 6 for the job). The rest are behind one press, already
   filled in, and open by themselves when one of them needs another look.
-- "Your own" in the letter tabs opens this form. `WhoDecided` asks what it is about, and "Something else" there opens the
-  request letter, which is for every company that has not joined.
+- "Your own" in the letter tabs opens this form. `WhoDecided` asks what it is about, and "A letter from a real company"
+  there opens the request letter, which works with any company.
 - What someone fills in stays in `App.tsx` while they look at something else, and never leaves the page before the press.
   "Change your answers" under their letter opens the form again as they sent it.
 - `npm run journey` finds a question by `data-field`, with the name on the letter under `person`.
@@ -129,14 +132,14 @@ Each of these has its screen. The first one is the one an honest demo shows most
 | who | `nothing-changed` | Who you are changed nothing. |
 | who | `changed`, by one change alone | If you were White, it would have been a yes. `detail`: Nothing else was changed in that one. In all, 23 of the 40 got a different answer. |
 | who | `changed`, only by several together | 4 of the 40 got a different answer. |
-| ask | `changed`, letter says no | A smaller amount would have been a yes. |
+| ask | `changed`, letter says no | If you asked for $278,000, it would have been a yes. `detail`: No smaller change here would have been enough. |
 | ask | `nothing-changed` | Nothing here would have changed the answer. |
 | ask | `changed`, letter says yes | Some other requests would have been a no. |
 
 A letter can also say yes. Then a different answer is a no.
 
-The five sample letters end in each of these ways: Noor by today's AI, Noor by the earlier AI (the same form,
-word for word), Sam with a yes, Robin, for whom nothing here helps, and Kenya, whose first name alone decides.
+The five sample letters end in each of these ways: Kenya, whose first name alone decides, Noor by today's AI, Noor by
+the earlier AI (the same form, word for word), Sam with a yes, and Robin, for whom nothing here helps.
 
 ## Rules
 

@@ -1,6 +1,7 @@
 import type { ActionRegistry } from "@forty/agent-site/actions";
-import { readCompanyFacts } from "./actions.ts";
+import { answerLetter, readCompanyFacts } from "./actions.ts";
 
 export function registerActions(actions: ActionRegistry) {
   actions.register(readCompanyFacts);
+  actions.register(answerLetter);
 }

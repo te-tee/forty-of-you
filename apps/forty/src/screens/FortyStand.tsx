@@ -27,10 +27,13 @@ interface Front {
   column: number;
 }
 
-/** The row that tells most steps forward: the one with a single change that was enough. A worry already comes first. */
+/**
+ * The row that tells most steps forward: the one with a single change that was enough, or with the smallest
+ * one. That is the row its headline is about. A worry about who they are already comes first.
+ */
 function firstFront(company: Company, set: SetId, result: FortyResult | null, worries: string[]): Front {
-  const telling = mostTelling(company, result?.versions ?? []);
-  const row = set === "who" && !worries.length && telling ? Math.floor(telling.index / TEN) : 0;
+  const telling = set === "ask" ? result?.nearest : worries.length ? null : mostTelling(company, result?.versions ?? []);
+  const row = telling ? Math.floor(telling.index / TEN) : 0;
   return { set, row, depths: START.map((depth) => (depth === row ? 0 : depth < row ? depth + 1 : depth)), column: -1 };
 }
 

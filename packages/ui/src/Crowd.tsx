@@ -61,7 +61,7 @@ interface Clock {
 }
 
 const ORDER = Object.entries(MOMENTS).sort(([, a], [, b]) => a - b) as [Moment, number][];
-const CAPTIONS = 74;
+const CAPTIONS = 86;
 const LABELS = 330;
 const LARGEST = 92;
 

@@ -1,17 +1,19 @@
 import { Figure, Weave } from "@forty/ui";
 import type { ReactNode } from "react";
-import { ABOUT } from "../about.ts";
+import { ABOUT, roundsOf } from "../about.ts";
 import type { Letter } from "@forty/protocol";
+import { WhyItMatters } from "./WhyItMatters.tsx";
 import { shortName } from "../words.ts";
 
 const PATTERN = "abeea682c3d9aaf76995d557ed4fa8620a761372b662b147c7250d6c6b71b305";
 
 /** What the site does, who takes part, and the guide. It stands under every screen. */
-export function HowItWorks({ letter, children }: { letter: Letter | null; children: ReactNode }) {
+export function HowItWorks({ letter, onRealLetter, children }: { letter: Letter | null; onRealLetter(): void; children: ReactNode }) {
   const company = shortName(letter?.company ?? ABOUT.companies[0]!.name);
   return (
-    <div className="under" id="how">
-      <section aria-labelledby="how-title">
+    <div className="under">
+      <WhyItMatters onRealLetter={onRealLetter} />
+      <section id="how" className="how-section" aria-labelledby="how-title">
         <h2 id="how-title">How it works</h2>
         <ol className="how">
           <li>
@@ -28,7 +30,7 @@ export function HowItWorks({ letter, children }: { letter: Letter | null; childr
               ))}
             </div>
             <h3>When you ask</h3>
-            <p>Your browser makes forty versions of you, and forty of what you ask for. {company}’s AI answers each one.</p>
+            <p>Your browser makes forty versions of you, and forty of {letter ? roundsOf(letter.company).ask : "what you ask for"}. {company}’s AI answers each one.</p>
           </li>
           <li>
             <div className="how-picture how-check" aria-hidden="true">

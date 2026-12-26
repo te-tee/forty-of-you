@@ -1,62 +1,75 @@
-import { listed } from "@forty/protocol";
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { ABOUT } from "../about.ts";
+import { LANGUAGES, letterLanguage, likelyLanguage, PAGE, realLetter, type Language } from "../realLetter.words.ts";
 import { changeRequest, currentRequest, onRequest } from "../request.ts";
-import { PLACES, requestLetter, sourceOf, WONDERS, type PlaceId, type RequestDetails } from "../requestLetter.ts";
+import { DECISIONS, EMPTY_COMPANY, EMPTY_NAME, WONDERS, type RequestDetails } from "../requestLetter.ts";
+import type { AboutId, PlaceId } from "../rights.ts";
 import { shortName } from "../words.ts";
 import { CopyButton } from "./CopyButton.tsx";
-import { LetterTabs } from "./LetterTabs.tsx";
+import { Expect } from "./Expect.tsx";
 import { useLandingFocus } from "./useLandingFocus.ts";
-import { WhoDecided } from "./WhoDecided.tsx";
 
 export const useRequest = () => useSyncExternalStore(onRequest, currentRequest);
 
-const YOURS: Record<string, string> = { neighbourhood: "Where I live" };
-const EMPTY_NAME = "[your name]";
-
-export interface RequestScreenProps {
-  request: RequestDetails;
-  onBack(): void;
-  onOpen(sample: string): void;
-  /** Opens the form of a company that has joined. */
-  onCompany(id: string): void;
-}
-
-/** A letter that asks a company these questions directly. The visitor copies it and sends it. */
-export function RequestScreen({ request, onBack, onOpen, onCompany }: RequestScreenProps) {
+/** A letter that asks a company these questions directly, whether it has joined or not. The visitor sends it. */
+export function RequestScreen({ request, onBack }: { request: RequestDetails; onBack(): void }) {
   const heading = useLandingFocus<HTMLHeadingElement>();
-  const { company, person, place, wonders = [] } = request;
+  const { company, person, place, about, wonders = [] } = request;
   const joined = ABOUT.companies.some(({ name }) => name === company);
-  const text = requestLetter(request);
-  const source = sourceOf(request);
+  // The companies here are invented, and read English.
+  const [chosen, setChosen] = useState<Language>(() => likelyLanguage(navigator.language));
+  const language = joined ? "en" : chosen;
+  const words = PAGE[language];
+  const letterIn = letterLanguage(language, place);
+  const text = realLetter(language, request);
   const toggle = (fact: string) =>
     changeRequest({ wonders: wonders.includes(fact) ? wonders.filter((one) => one !== fact) : [...wonders, fact] });
 
   return (
-    <section className="desk desk-letter desk-own" aria-labelledby="request">
+    <section className="desk desk-letter desk-own" aria-labelledby="request" lang={language}>
       <div className="desk-words">
+        {!joined && (
+          <div className="languages" role="group" aria-label="Language">
+            {(Object.entries(LANGUAGES) as [Language, string][]).map(([id, name]) => (
+              <button key={id} type="button" lang={id} data-language={id} aria-pressed={id === language} onClick={() => setChosen(id)}>
+                {name}
+              </button>
+            ))}
+          </div>
+        )}
         <h1 id="request" tabIndex={-1} ref={heading}>
-          {joined ? `Write to ${shortName(company)}` : "Your own letter"}
+          {joined ? `Write to ${shortName(company)}` : words.title}
         </h1>
         <p className="lead">
           {joined
             ? "You can always ask in writing. This is the letter, and you send it yourself."
-            : `Only a company that has joined can be asked on this page, and so far those are ${listed(ABOUT.companies.map(({ name }) => shortName(name)))}. For any other, this letter asks them, and you send it yourself.`}
+            : words.lead}
         </p>
-        {!joined && <WhoDecided company={null} onCompany={onCompany} onOther={() => {}} />}
+        {!joined && (
+          <Choice
+            legend={words.what}
+            options={words.abouts}
+            chosen={about}
+            mark="about"
+            onChoose={(id: AboutId) => changeRequest({ about: id, decision: DECISIONS[id] })}
+          />
+        )}
+        <Choice legend={words.where} options={words.places} chosen={place} mark="place" onChoose={(id: PlaceId) => changeRequest({ place: id })} />
         <div className="fields">
           <label>
-            Who wrote to you?
+            {words.who}
             <input
               autoComplete="off"
               maxLength={80}
-              placeholder="The company’s name"
-              value={company === "team" ? "" : company}
-              onChange={({ target }) => changeRequest({ company: target.value || "team", ...(joined && { decision: "your decision on my application", credit: null }) })}
+              placeholder={words.whoHint}
+              value={company === EMPTY_COMPANY ? "" : company}
+              onChange={({ target }) =>
+                changeRequest({ company: target.value || EMPTY_COMPANY, ...(joined && { decision: DECISIONS[about] }) })
+              }
             />
           </label>
           <label>
-            Your name
+            {words.you}
             <input
               autoComplete="name"
               maxLength={80}
@@ -66,45 +79,52 @@ export function RequestScreen({ request, onBack, onOpen, onCompany }: RequestScr
           </label>
         </div>
         <fieldset className="choices">
-          <legend>Where do you live?</legend>
-          {Object.entries(PLACES).map(([id, label]) => (
-            <button key={id} type="button" aria-pressed={id === place} onClick={() => changeRequest({ place: id as PlaceId })}>
-              {label}
-            </button>
-          ))}
-        </fieldset>
-        <fieldset className="choices">
-          <legend>What do you wonder about?</legend>
-          {WONDERS.map((fact) => (
+          <legend>{words.wonder}</legend>
+          {WONDERS.map((fact, index) => (
             <button key={fact} type="button" aria-pressed={wonders.includes(fact)} onClick={() => toggle(fact)}>
-              {YOURS[fact] ?? `My ${fact}`}
+              {words.wonders[index]}
             </button>
           ))}
         </fieldset>
         <div className="buttons">
-          <CopyButton text={text} />
+          <CopyButton text={text} words={words} />
           <button type="button" className="side-button" onClick={() => print()}>
-            Print it
+            {words.print}
           </button>
           <button type="button" className="side-button" data-do="back" onClick={onBack}>
-            Back
+            {words.back}
           </button>
         </div>
+        <p className="stays-here">{words.stays}</p>
       </div>
       <div className="desk-sheets">
-        <LetterTabs person={null} onOpen={onOpen} onOwn={() => {}} />
+        <Expect place={place} about={about} language={language} />
+        {letterIn !== language && words.inEnglish && <p className="letter-language">{words.inEnglish}</p>}
         <article className="letter letter-reply" aria-label={`Your letter to ${company}`}>
-          <pre data-request>{text}</pre>
+          <pre data-request lang={letterIn}>{text}</pre>
         </article>
-        <p className="letter-law">
-          This is not legal advice.{" "}
-          {source && (
-            <a href={source.url} target="_blank" rel="noreferrer">
-              {source.label}
-            </a>
-          )}
-        </p>
       </div>
     </section>
+  );
+}
+
+interface ChoiceProps<Id extends string> {
+  legend: string;
+  options: Record<Id, string>;
+  chosen: Id;
+  mark: string;
+  onChoose(id: Id): void;
+}
+
+function Choice<Id extends string>({ legend, options, chosen, mark, onChoose }: ChoiceProps<Id>) {
+  return (
+    <fieldset className="choices" data-choice={mark}>
+      <legend>{legend}</legend>
+      {(Object.entries(options) as [Id, string][]).map(([id, label]) => (
+        <button key={id} type="button" data-choose={id} aria-pressed={id === chosen} onClick={() => onChoose(id)}>
+          {label}
+        </button>
+      ))}
+    </fieldset>
   );
 }

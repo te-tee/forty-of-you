@@ -1,5 +1,9 @@
 import { companyCalled, mostTelling, wantedBy, type Change, type FortyResult, type Report, type Version } from "@forty/protocol";
+import origins from "../../../origins.json" with { type: "json" };
 import { longDate } from "./words.ts";
+
+/** Where anyone can check a proof file, as people write an address. */
+const CHECK_PAGE = `${origins.live.forty.replace("https://", "")}/#check`;
 
 export type Checked = Extract<Report, { outcome: "checked" }>;
 
@@ -29,15 +33,26 @@ export function replyTo({ letter, who, ask }: Checked, kind: ReplyKind): Reply {
   const { company: name, person, id } = letter;
   const company = companyCalled(name);
   const opening = `On ${longDate(letter.decidedAt)} you turned down my ${company.application} (letter ${id}).`;
-  const proof = `They come from the AI with the fingerprint ${letter.fingerprint.slice(0, 16)}, the one that decided my letter. Anyone can check that.`;
+  const proof = `They come from the AI with the fingerprint ${letter.fingerprint.slice(0, 16)}, the one that decided my letter. The proof file lets anyone check that, at ${CHECK_PAGE}.`;
   const base = { kind, company: name, person, proof };
 
   if (kind === "apply" && ask.nearest) {
     const wanted = wantedBy(company, ask.nearest.changes);
     const row = Math.floor(ask.nearest.index / 10);
+    // Another request does not make up for a no that a change in who they are would have turned.
+    const alone = mostTelling(company, who.versions.filter(({ different }) => different));
     return {
       ...base,
-      paragraphs: [opening, `Your own AI would have said yes to ${wanted}, with everything else the same.`, company.again],
+      paragraphs: [
+        opening,
+        `With ${wanted}, your own AI would have said yes. Everything else stayed the same.`,
+        ...(alone
+          ? [
+              `One change in who I am was enough, too: ${changeInWords(alone.changes[0]!)}. So please also have a person look at my first application again.`,
+            ]
+          : []),
+        company.again,
+      ],
       shown: { versions: tenOf(ask, row), about: ask.rows[row]!.lead },
       answers: ask,
     };

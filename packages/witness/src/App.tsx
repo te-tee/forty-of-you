@@ -15,15 +15,12 @@ export function App() {
 
   return (
     <SiteFrame name={witness.name} kind={witness.kind} accent={witness.color}>
-      <div className="page witness">
-        <h1>We keep a sealed fingerprint of each company’s AI.</h1>
-        <p className="lead">
-          A company leaves the fingerprint here before anyone applies. If it later answers with a kinder AI, the
-          fingerprints no longer match, and anyone can see it.
-        </p>
+      <div className="page witness" data-witness={witness.site}>
+        <h1>{witness.title}</h1>
+        <p className="lead">{witness.lead}</p>
 
         <section className="page-section" aria-labelledby="held">
-          <h2 id="held">What we hold</h2>
+          <h2 id="held">{witness.held}</h2>
           {seals?.length ? (
             <ul className="seals">
               {seals.map((seal) => (
@@ -39,8 +36,8 @@ export function App() {
                   <div>
                     <h3>{seal.ai}</h3>
                     <p>{seal.company}</p>
-                    <p>
-                      Held since <time dateTime={seal.lodgedAt}>{longDate(seal.lodgedAt)}</time>
+                    <p className="seal-date">
+                      {witness.note} <time dateTime={seal.lodgedAt}>{longDate(seal.lodgedAt)}</time>
                     </p>
                     <code>{seal.fingerprint.match(/.{1,8}/g)!.join(" ")}</code>
                   </div>
@@ -72,6 +69,7 @@ export function App() {
 
         <section className="page-section page-agent">
           <AgentPanel
+            examples={["Which fingerprints do you hold, and since when?", "What does a witness do?", "Do you know what is inside the AI?"]}
             withoutKey={keylessAgents}
             heading={`Ask ${witness.name}`}
             intro="Ask which fingerprints we hold, and since when."

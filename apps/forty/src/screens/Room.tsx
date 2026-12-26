@@ -3,8 +3,10 @@ import { isStill, type LetterPrint, type Moment } from "@forty/ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { currentJourney, openAgain, openLetter, prepare, send, type Journey } from "../journey.ts";
 import type { ReplyKind } from "../replyLetter.ts";
+import { roundsOf } from "../about.ts";
 import { nextSample, SAMPLES } from "../applications.ts";
-import { shortName } from "../words.ts";
+import { capital, shortName } from "../words.ts";
+import { Agents } from "./Agents.tsx";
 import { Checks } from "./Checks.tsx";
 import { Envelope } from "./Envelope.tsx";
 import { FortyStand } from "./FortyStand.tsx";
@@ -25,10 +27,7 @@ const REFUSAL_COMES_WITHIN = 2_600;
 /** The answers turn over first, and the words come after. */
 const WORDS_AFTER = 1_200;
 
-const ROUNDS: { set: SetId; name: string }[] = [
-  { set: "who", name: "Who you are" },
-  { set: "ask", name: "What you ask for" },
-];
+const ROUNDS: SetId[] = ["who", "ask"];
 
 /** The dark room: the letter folds, opens into forty, and each one gets an answer. */
 export function Room({ journey, away, onReply, onRequest, onProof }: RoomProps) {
@@ -72,13 +71,13 @@ export function Room({ journey, away, onReply, onRequest, onProof }: RoomProps) 
           <>
             {ROUNDS.map((round) => (
               <button
-                key={round.set}
+                key={round}
                 type="button"
-                data-do={`round-${round.set}`}
-                aria-pressed={round.set === set}
-                onClick={() => setSet(round.set)}
+                data-do={`round-${round}`}
+                aria-pressed={round === set}
+                onClick={() => setSet(round)}
               >
-                {round.name}
+                {capital(roundsOf(letter.company)[round])}
               </button>
             ))}
           </>
@@ -126,7 +125,10 @@ export function Room({ journey, away, onReply, onRequest, onProof }: RoomProps) 
         {report && done ? (
           <Next journey={journey} set={set} onSet={setSet} onReply={onReply} onRequest={onRequest} onProof={onProof} />
         ) : (
-          <Checks steps={journey.at === "asking" ? journey.steps : journey.report.steps} />
+          <>
+            <Agents said={journey.said} company={letter.company} />
+            <Checks steps={journey.at === "asking" ? journey.steps : journey.report.steps} />
+          </>
         )}
       </div>
     </section>
@@ -245,12 +247,14 @@ function Next({ journey, set, onSet, onReply, onRequest, onProof }: NextProps) {
   );
   if (set === "who") {
     const earlier = SAMPLES.find(({ person, ai }) => person === application.person && ai === "whole-form" && application.ai === "money-only");
+    // Once who they are turned a no into a yes, that is what to write about first.
+    const strong = report.who.different > 0 && letter.answer === "no";
     return (
       <>
-        <button type="button" className="main-button" data-do="round-next" onClick={() => onSet("ask")}>
-          Now change what you ask for
+        {strong && lookAgain("main-button")}
+        <button type="button" className={strong ? "side-button" : "main-button"} data-do="round-next" onClick={() => onSet("ask")}>
+          Now change {roundsOf(letter.company).ask}
         </button>
-        {report.who.different > 0 && letter.answer === "no" && lookAgain("side-button")}
         {earlier && (
           <div className="next-with-why">
             <button type="button" className="side-button" data-do="ask-earlier" onClick={() => askEarlier(earlier.id)}>

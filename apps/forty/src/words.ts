@@ -6,7 +6,7 @@ export function shortTitle(title: string): string {
     .replace(/\$(\d+),000\b/g, "$$$1k")
     .replace(/, someone signs too$/, " and a signature")
     .replace(/, signing alone$/, ", alone")
-    .replace(/ (home|of work)$/, "")
+    .replace(/ (home|of work|service)$/, "")
     .replace(/^With (an? )?/, "")
     .replace(/, with (an? )?/, ", ")
     .replace(/\bA (woman|man)\b/, (_, sex: string) => capital(sex))

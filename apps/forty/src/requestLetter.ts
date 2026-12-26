@@ -1,62 +1,86 @@
 import { listed } from "@forty/protocol";
-
-/** Where someone lives decides which rule the letter can name. */
-export const PLACES = {
-  eu: "In the European Union",
-  us: "In the United States",
-  other: "Somewhere else",
-} as const;
-export type PlaceId = keyof typeof PLACES;
+import { rightsFor, type AboutId, type PlaceId, type RuleId } from "./rights.ts";
 
 export interface RequestDetails {
+  /** Where they live and what it was about decide which rule the letter can name. */
   place: PlaceId;
+  about: AboutId;
   company: string;
   person: string;
-  /** What was decided on, such as "my loan application, QB-1A2B3C4D". */
+  /** What was decided on, such as "your decision on my loan application, QB-1A2B3C4D". */
   decision: string;
-  /** Whether it was about credit, or null when nobody said. */
-  credit: boolean | null;
   /** The facts they wonder about. Without any, the letter names the most common ones. */
   wonders?: string[];
 }
+
+/** Stand in the letter until the visitor fills them in. */
+export const EMPTY_COMPANY = "team";
+export const EMPTY_NAME = "[your name]";
 
 /** What someone can wonder about in their own letter. */
 export const WONDERS = ["name", "age", "sex", "origin", "family", "neighbourhood", "work"];
 const COMMON = ["name", "age", "sex", "origin", "family", "neighbourhood"];
 
-const SOURCES: Record<PlaceId, { label: string; url: string } | null> = {
-  eu: {
-    label: "The Court of Justice of the EU on case C-203/22",
-    url: "https://curia.europa.eu/jcms/upload/docs/application/pdf/2025-02/cp250022en.pdf",
-  },
-  us: {
-    label: "Regulation B, section 1002.9",
-    url: "https://www.consumerfinance.gov/rules-policy/regulations/1002/9",
-  },
-  other: null,
+/** How the letter names a decision without a number. */
+export const DECISIONS: Record<AboutId, string> = {
+  loan: "your decision on my application for a loan",
+  job: "your decision on my job application",
+  home: "your decision on my application to rent a home",
+  insurance: "your decision on my application for insurance",
+  other: "your decision on my application",
 };
 
-/** The page behind the rule the letter names, if it names one. */
-export const sourceOf = ({ place, credit }: RequestDetails) => (place === "us" && credit === false ? null : SOURCES[place]);
-
-const UNKNOWN_LAW = "Please tell me which rule applies where I live, if one does, and answer within 30 days.";
-const CREDIT_LAW = `If you have not already sent me the reasons, I ask for them under the Equal Credit Opportunity Act and Regulation B (12 CFR 1002.9). The reasons should be specific and name the principal reasons. A general policy or a score below a cutoff is not enough. Please answer within 30 days.`;
-
-const LAW: Record<PlaceId, (credit: boolean | null) => string> = {
-  eu: () =>
-    `I ask under Article 15(1)(h) of the GDPR. In case C-203/22 (27 February 2025) the Court of Justice of the EU said that a clear explanation may tell a person how far a variation in their personal data would have led to a different result. That is what I would like to know. Please answer within one month.`,
-  // That Act is about credit only. A letter must not lean on a rule that does not apply.
-  us: (credit) => {
-    if (credit === false) return UNKNOWN_LAW;
-    return credit ? CREDIT_LAW : `If this was about credit: ${CREDIT_LAW}`;
-  },
-  other: () => UNKNOWN_LAW,
-};
+const UNKNOWN_LAW = "Please tell me which rule applies where I live, if one does.";
 
 /** A letter that asks a company to answer the question itself, for when it will not take part here. */
-export function requestLetter({ place, company, person, decision, credit, wonders }: RequestDetails): string {
-  const facts = listed(wonders?.length ? wonders : COMMON, "or");
-  return `Dear ${company},
+export function requestLetter({ place, about, company, person, decision, wonders }: RequestDetails): string {
+  const { rules, answer } = rightsFor(place, about);
+  return inEnglish({
+    company,
+    person,
+    decision,
+    facts: listed(wonders?.length ? wonders : COMMON, "or"),
+    law: rules.length ? rules.map(({ letter }) => letter).join("\n\n") : UNKNOWN_LAW,
+    days: answer.days,
+  });
+}
+
+/** What every letter says, whatever its language. */
+export interface LetterParts {
+  company: string;
+  person: string;
+  decision: string;
+  facts: string;
+  law: string;
+  days: number;
+}
+
+/** The same letter in another language, with the rules it can name there. */
+export interface LetterWords {
+  decisions: Record<AboutId, string>;
+  /** In the order of `WONDERS`. */
+  wonders: string[];
+  or: string;
+  laws: Partial<Record<RuleId, string>>;
+  unknownLaw: string;
+  write(parts: LetterParts): string;
+}
+
+/** Writes the letter in another language. */
+export function letterIn({ decisions, wonders: names, or, laws, unknownLaw, write }: LetterWords, details: Omit<RequestDetails, "decision">): string {
+  const { place, about, company, person, wonders } = details;
+  const { rules, answer } = rightsFor(place, about);
+  const facts = (wonders?.length ? wonders : COMMON).map((fact) => names[WONDERS.indexOf(fact)]!);
+  // A rule without words in this language would be missing from the letter, so that must not pass in silence.
+  const said = rules.map(({ id }) => {
+    const law = laws[id];
+    if (!law) throw new Error(`The rule "${id}" has no words in this language.`);
+    return law;
+  });
+  return write({ company, person, decision: decisions[about], facts: listed(facts, or), law: said.join("\n\n") || unknownLaw, days: answer.days });
+}
+
+const inEnglish = ({ company, person, decision, facts, law, days }: LetterParts) => `Dear ${company},
 
 I am writing about ${decision}. I understand that an automated system took part in it.
 
@@ -67,10 +91,13 @@ Please tell me:
 3. Whether the answer would have been different if my ${facts} had been different and everything else the same.
 4. The smallest change in what I asked for that would have changed the answer.
 
-${LAW[place](credit)}
+Please also have a person who can change the answer look at it again.
+
+${law}
+
+Please answer within ${days} days.
 
 You can answer the third and fourth question without showing how your system works. Forty of You explains one way: you prove the answers, and the system stays secret.
 
 Kind regards,
 ${person}`;
-}

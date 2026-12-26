@@ -177,3 +177,31 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* What the agents said to each other */
+.talk li + li {
+  margin-top: 14px;
+}
+.talk p {
+  max-width: 34em;
+  padding: 9px 13px;
+  border-radius: 12px 12px 12px 3px;
+  background: var(--page);
+  color: var(--ink);
+}
+.talk p + p {
+  margin: 5px 0 0 26px;
+  border-radius: 12px 12px 3px 12px;
+  background: var(--tint);
+}
+.talk b {
+  display: block;
+  font-size: 13px;
+}
+
+.for-others {
+  margin-top: 26px;
+}
+.for-others .buttons {
+  margin-top: 12px;
+}

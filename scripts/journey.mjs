@@ -2,16 +2,17 @@
 // phone and on a computer, by keyboard with less motion, a form of the visitor's own for each company, and every way of cheating. Run `npm run companies` and `npm run build` first.
 //
 //   CHROME=/path/to/chrome npm run journey [-- --shots <folder>]
+import { readFile } from "node:fs/promises";
 import { chromium } from "playwright-core";
 import { origins, sites } from "./hosting.mjs";
 import { serveSite } from "./serve.mjs";
 
 const LETTERS = [
-  { letter: "noor", ending: ["Who you are changed nothing.", "A smaller amount would have been a yes."] },
-  { letter: "noor-before", ending: ["If you were White, it would have been a yes.", "A smaller amount would have been a yes."] },
+  { letter: "kenya", ending: ["If your name were Emily, it would have been a yes.", "If you listed a special skill, it would have been a yes."] },
+  { letter: "noor", ending: ["Who you are changed nothing.", "If you asked for $278,000, it would have been a yes."] },
+  { letter: "noor-before", ending: ["If you were White, it would have been a yes.", "If you asked for $297,000, it would have been a yes."] },
   { letter: "sam", ending: ["Who you are changed nothing.", "Some other requests would have been a no."] },
   { letter: "robin", ending: ["Who you are changed nothing.", "Nothing here would have changed the answer."] },
-  { letter: "kenya", ending: ["If your name were Emily, it would have been a yes.", "A special skill on the list would have been a yes."] },
 ];
 /** A company, and one answer to change on its form. */
 const OWN = [
@@ -34,6 +35,12 @@ const browser = await chromium.launch(
 const problems = [];
 const times = [];
 
+/** Presses a letter on the first page. Noor's earlier one is behind the later one. */
+async function openLetter(page, letter) {
+  if (letter === "noor-before") await page.locator('[data-letter="noor"]').click();
+  await page.locator(`[data-letter="${letter}"]`).click();
+}
+
 const matches = (text, wanted) => (typeof wanted === "string" ? text === wanted : wanted.test(text));
 
 async function walk(size, viewport) {
@@ -51,7 +58,7 @@ async function walk(size, viewport) {
 
   for (const { letter, ending } of LETTERS) {
     await page.goto(`${origins.local.forty}/`);
-    await page.locator(`[data-letter="${letter}"]`).click();
+    await openLetter(page, letter);
     await step("prepare").click();
     const start = Date.now();
     await step("send").click();
@@ -114,12 +121,21 @@ async function talk() {
     }
   };
   await page.goto(`${origins.local.forty}/`);
+  await openLetter(page, "noor");
   await page.locator("#worry").fill("I think it was my surname, and what if I asked for $280,000?");
   await page.locator('[data-do="worry"]').click();
   await expect("the worry", page.locator("[data-said]"), "does not ask about a name");
   await page.locator('[data-do="send"]').click();
   await expect("the answer", page.locator("[data-worry]"), "versions with a different origin got the same answer");
   await expect("the wish", page.locator("[data-worry]"), "If you asked for $280,000, the answer would");
+
+  // The other sites' own agents were asked, and one of them brought the answers.
+  await page.locator('[data-do="proof"]').first().click();
+  await page.getByText("What the agents said").click();
+  await expect("the agents' errand", page.locator(".talk"), "Here are 81 answers and one proof");
+  const spoke = await page.locator(".talk li").count();
+  if (spoke !== 4) problems.push(`talking: ${spoke} agents spoke, not 4`);
+  await page.getByRole("button", { name: "Close" }).first().click();
 
   const say = async (text) => {
     await page.locator("#ns-input").fill(text);
@@ -130,6 +146,14 @@ async function talk() {
   await expect("the witness", page.locator("#ns-msgs"), "Fernleigh Library holds 3 fingerprints");
   await say("Write a letter to a company that refuses. I live in the EU.");
   await expect("the letter", page.locator("[data-request]"), "C-203/22");
+
+  // Beside the page on a small laptop, the chat ends where the list of agents starts.
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto(`${origins.local.forty}/`);
+  await page.getByRole("button", { name: "Guide", exact: true }).click();
+  const chat = await page.locator("#agent-app .ns-chat").boundingBox();
+  const agents = await page.locator("#agent-app .ns-agents").boundingBox();
+  if (!chat || !agents || chat.y + chat.height > agents.y) problems.push("talking: the chat covers the list of agents");
 
   // The same words mean something else on another company's form.
   await page.goto(`${origins.local.forty}/`);
@@ -154,6 +178,7 @@ async function onAPhone() {
   try {
     for (const [words, reply] of [["bad credit", "did read your payment history"], ["idk", "I could not tell which fact you mean"]]) {
       await page.goto(`${origins.local.forty}/`);
+      await openLetter(page, "noor");
       await page.locator("#worry").fill(words);
       await page.locator('[data-do="worry"]').tap();
       await page.locator('[data-do="send"]').waitFor({ timeout: 15_000 });
@@ -165,7 +190,7 @@ async function onAPhone() {
     await page.waitForTimeout(1_200);
     if (!(await inView(page.locator("[data-result]:visible")))) problems.push("on a phone: the second answer is out of view");
     await page.locator('[data-do="next-letter"]').tap();
-    await page.getByRole("article", { name: "Decision letter for Kenya Brooks" }).waitFor({ timeout: 15_000 });
+    await page.getByRole("article", { name: "Decision letter for Sam Ellery" }).waitFor({ timeout: 15_000 });
   } catch (error) {
     problems.push(`on a phone: ${error.message}`);
   }
@@ -184,6 +209,7 @@ async function askEarly() {
     await page.route("**/runtime/index.js", handle);
     try {
       await page.goto(`${origins.local.forty}/`);
+      await openLetter(page, "noor");
       await page.locator("#worry").fill("I think it was my surname");
       await page.locator('[data-do="worry"]').click();
       await page.locator("[data-said]").filter({ hasText: wanted }).waitFor({ timeout: 25_000 });
@@ -220,12 +246,126 @@ async function byKeyboard() {
   await page.close();
 }
 
-await talk();
-await askEarly();
-await byKeyboard();
-await onAPhone();
-await walk("computer", { width: 1280, height: 800 });
-await walk("phone", { width: 360, height: 780 });
+/** A letter to a real company, which works without anyone joining: each place names its own rule, and none claims one it has not. */
+async function writeForReal() {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  page.on("pageerror", (error) => problems.push(`for real: ${error.message}`));
+  const cases = [
+    ["eu", "loan", "C-203/22", "Court of Justice"],
+    ["colorado", "job", "6-1-1704", "January 1, 2027"],
+    ["us", "job", "Title VII", "180 days"],
+    ["other", "home", "which rule applies", "We have not found a rule"],
+  ];
+  try {
+    await page.goto(`${origins.local.forty}/#real-letter`);
+    for (const [place, about, inLetter, expected] of cases) {
+      await page.locator(`[data-choice="place"] [data-choose="${place}"]`).click();
+      await page.locator(`[data-choice="about"] [data-choose="${about}"]`).click();
+      const letter = await page.locator("[data-request]").textContent();
+      const panel = await page.locator(".expect").textContent();
+      if (!letter.includes(inLetter)) problems.push(`for real, ${place} ${about}: the letter does not say "${inLetter}"`);
+      if (!`${letter} ${panel}`.includes(expected)) problems.push(`for real, ${place} ${about}: nothing says "${expected}"`);
+    }
+    await page.locator('[data-language="de"]').click();
+    await page.locator('[data-choice="place"] [data-choose="eu"]').click();
+    await page.locator("[data-request]", { hasText: "DSGVO" }).waitFor();
+    await page.locator('[data-language="en"]').click();
+    await page.locator('[data-do="back"]').click();
+    await page.locator('[data-do="real-letter"]').first().click();
+    await page.locator("[data-request]").waitFor({ timeout: 5_000 });
+  } catch (error) {
+    problems.push(`for real: ${error.message}`);
+  }
+  await page.close();
+}
+
+/**
+ * The AI built into a browser, played here by a few fixed answers in the shape the real one gives: this tests the way
+ * there and back, and says nothing about how well a real model does. Then the run is saved, as a visitor would.
+ */
+async function ownAi() {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  page.on("pageerror", (error) => problems.push(`own AI: ${error.message}`));
+  await page.addInitScript(() => {
+    const steps = [{ calls: [{ tool: "twin_maker", arguments: { request: "my first name" } }] }, { calls: [{ tool: "website_choose_worry", arguments: { facts: ["name"] } }] }, { answer: "Names first." }, { answer: "Your name comes first now." }];
+    globalThis.LanguageModel = {
+      availability: async () => "available",
+      create: async () => ({ destroy() {}, prompt: async (_, { responseConstraint }) => (responseConstraint.anyOf ? JSON.stringify(steps.shift()) : "{}") }),
+    };
+  });
+  try {
+    await page.goto(`${origins.local.forty}/`);
+    await page.locator('[data-do="real-ai"]').click({ timeout: 15_000 });
+    await page.locator("#ns-input").fill("Was it my first name?");
+    await page.locator("#ns-input").press("Enter");
+    await page.locator("#ns-msgs").filter({ hasText: "Your name comes first now." }).waitFor({ timeout: 15_000 });
+    await page.locator('[data-do="send"]').waitFor({ timeout: 5_000 });
+    const [file] = await Promise.all([page.waitForEvent("download"), page.locator('[data-do="save-run"]').click()]);
+    const run = JSON.parse(await readFile(await file.path(), "utf8"));
+    if (run.steps.length !== 4 || run.questions[0] !== "Was it my first name?") problems.push(`own AI: saved ${JSON.stringify(run).slice(0, 300)}`);
+  } catch (error) {
+    problems.push(`own AI: ${error.message}`);
+  }
+  await page.close();
+}
+
+/** Someone saves the proof of their answers, and somebody else checks that file, and one with a lie in it. */
+async function checkAFile() {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  page.on("pageerror", (error) => problems.push(`proof file: ${error.message}`));
+  const verdict = (words) => page.locator(".check-sheet h2", { hasText: words }).waitFor({ timeout: 15_000 });
+  try {
+    await page.goto(`${origins.local.forty}/`);
+    await page.locator('[data-do="prepare"]').click();
+    await page.locator('[data-do="send"]').click();
+    await page.locator('[data-do="reply"]').first().click({ timeout: 30_000 });
+    const [file] = await Promise.all([page.waitForEvent("download"), page.locator('[data-do="save-proof"]').click()]);
+    const other = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await other.goto(`${origins.local.forty}/#check`);
+    await other.locator(".file-button input").setInputFiles({ name: "proof.json", mimeType: "application/json", buffer: await readFile(await file.path()) });
+    await other.locator(".check-sheet h2", { hasText: "Every answer is real." }).waitFor({ timeout: 15_000 });
+    await other.close();
+    await page.goto(`${origins.local.forty}/#check`);
+    await page.reload();
+    await page.locator('[data-do="example"]').click();
+    await verdict("Every answer is real.");
+    await page.locator('[data-do="turn-one"]').click();
+    await verdict("It noticed.");
+    await page.locator(".file-button input").setInputFiles({ name: "odd.json", mimeType: "application/json", buffer: Buffer.from("{}") });
+    await verdict("This is not a proof file.");
+  } catch (error) {
+    problems.push(`proof file: ${error.message}`);
+  }
+  await page.close();
+}
+
+/** The page plays Kenya's story by itself, to its end. */
+async function watchTheStory() {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  page.on("pageerror", (error) => problems.push(`story: ${error.message}`));
+  try {
+    await page.goto(`${origins.local.forty}/`);
+    await page.locator('[data-do="play"]').click();
+    await page.locator('.story [data-do="story-own"]').click({ timeout: 120_000 });
+    await page.locator('[data-do="play"]').waitFor();
+    if (await page.locator(".story").count()) problems.push("story: it goes on after its end.");
+  } catch (error) {
+    problems.push(`story: ${error.message}`);
+  }
+  await page.close();
+}
+
+// Three at a time, because every one of them waits more than it works.
+const lanes = [
+  [() => walk("computer", { width: 1280, height: 800 })],
+  [() => walk("phone", { width: 360, height: 780 })],
+  [talk, writeForReal, byKeyboard, onAPhone, checkAFile, askEarly, ownAi, watchTheStory],
+];
+await Promise.all(
+  lanes.map(async (lane) => {
+    for (const part of lane) await part();
+  }),
+);
 
 await browser.close();
 for (const server of servers) server.close();

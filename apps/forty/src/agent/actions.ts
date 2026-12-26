@@ -3,8 +3,9 @@ import { askFields, companyWithId, MOST_WORRIES, whoFields, type FortyResult } f
 import { ABOUT } from "../about.ts";
 import { describeField, readAnswers, type SaidAnswer } from "../answers.ts";
 import { currentJourney, openOwn, prepare, send, startingForm } from "../journey.ts";
-import { PLACES, requestLetter, type PlaceId } from "../requestLetter.ts";
-import { openRequest } from "../request.ts";
+import { requestLetter } from "../requestLetter.ts";
+import { openRequest, type RequestTo } from "../request.ts";
+import { ABOUTS, PLACES, rightsFor } from "../rights.ts";
 
 const refuse = (reason: string) => ({ ok: false, reason });
 const openCompany = () => companyWithId(currentJourney().application.company);
@@ -41,24 +42,26 @@ export const readPage: SiteAction = {
     "Read where the visitor is on this page: the decision letter that is open, and the checked result once there is one. Call it before you speak about their letter or a result.",
   effect: "read",
   inputSchema: NO_INPUT,
-  execute: () => {
-    const journey = currentJourney();
-    const { letter } = journey;
-    const open = letter && {
-      person: letter.person,
-      company: letter.company,
-      answer: letter.answer,
-      decidedBy: letter.ai,
-      facts: letter.facts.map(({ id, label, value }) => ({ id, label, value })),
-    };
-    if (journey.at !== "result") return { at: journey.at, letter: open, result: null };
-    const { report } = journey;
-    if (report.outcome !== "checked") {
-      return { at: "result", letter: open, result: { outcome: report.outcome, headline: report.headline } };
-    }
-    return { at: "result", letter: open, result: { outcome: "checked", who: summary(report.who), ask: summary(report.ask) } };
-  },
+  execute: readResult,
 };
+
+function readResult() {
+  const journey = currentJourney();
+  const { letter } = journey;
+  const open = letter && {
+    person: letter.person,
+    company: letter.company,
+    answer: letter.answer,
+    decidedBy: letter.ai,
+    facts: letter.facts.map(({ id, label, value }) => ({ id, label, value })),
+  };
+  if (journey.at !== "result") return { at: journey.at, letter: open, result: null };
+  const { report } = journey;
+  if (report.outcome !== "checked") {
+    return { at: "result", letter: open, result: { outcome: report.outcome, headline: report.headline } };
+  }
+  return { at: "result", letter: open, result: { outcome: "checked", who: summary(report.who), ask: summary(report.ask) } };
+}
 
 const summary = ({ headline, detail, worry, different, nearest }: FortyResult) => ({
   headline,
@@ -143,7 +146,7 @@ export const askCompany: SiteAction = {
     if (currentJourney().at === "asking") return refuse("The company is already being asked.");
     if (currentJourney().at === "letter") prepare();
     await send();
-    return readPage.execute({} as never);
+    return readResult();
   },
 };
 
@@ -201,19 +204,28 @@ export const applyForThem: SiteAction = {
 export const writeRequest: SiteAction = {
   name: "write_request",
   description:
-    "Write a letter in which the visitor asks a company these questions directly. Use it when a company refuses or has not joined. It only appears on the page, and nothing is sent.",
+    "Write a letter in which the visitor asks a company these questions directly, and say which rule helps them. Use it when a company refuses, and for any real company. It only appears on the page, and nothing is sent.",
   effect: "write",
   inputSchema: {
     type: "object",
     properties: {
       place: { type: "string", enum: Object.keys(PLACES), description: "Where the visitor lives. Ask when you do not know." },
+      about: { type: "string", enum: Object.keys(ABOUTS), description: "What a real company decided about." },
       company: { type: "string", maxLength: 80, description: "The company's name, if it is not the one on the open letter." },
     },
     required: ["place"],
     additionalProperties: false,
   },
-  execute: ({ place, company }: { place: PlaceId; company?: string }) => {
-    const request = openRequest(place, company);
-    return { ok: true, text: requestLetter(request), note: "It is on the page. The visitor sends it themselves. It is not legal advice." };
+  execute: (to: RequestTo) => {
+    const request = openRequest(to);
+    const { rules, answer, next } = rightsFor(request.place, request.about);
+    return {
+      ok: true,
+      text: requestLetter(request),
+      gives: rules.map(({ gives }) => gives),
+      answerWithinDays: answer.days,
+      ...(next && { ifNoAnswer: next.text }),
+      note: "It is on the page. The visitor sends it themselves. It is not legal advice.",
+    };
   },
 };

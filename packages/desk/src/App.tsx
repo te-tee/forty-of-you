@@ -88,6 +88,7 @@ export function App() {
 
         <section className="page-section page-agent">
           <AgentPanel
+            examples={["Which facts does your AI read?", `Is ${desk.short} a real company?`, "Can you show me your AI’s numbers?"]}
             withoutKey={keylessAgents}
             heading={`Ask ${desk.short}`}
             intro="Ask which facts our AI reads, or how to check a decision."
