@@ -20,7 +20,7 @@ export const STORY: Scene[] = [
   },
   {
     when: ".desk-send",
-    say: "The page made forty versions of Kenya. This is what would leave it, and nothing has left yet.",
+    say: "Our agent picked what to test, and shows why. This is what would leave the page, and nothing has left yet.",
     read: 5_000,
     press: '[data-do="send"]',
   },

@@ -1,16 +1,18 @@
+import type { AgentHandle } from "@forty/agent-site/client";
 import { companyCalled, listed, type DraftSet } from "@forty/protocol";
 import { Frieze } from "@forty/ui";
 import { ABOUT, roundsOf } from "../about.ts";
 import { backToLetter, send, type Journey } from "../journey.ts";
 import { shortName, shortTitle } from "../words.ts";
+import { Chosen } from "./Chosen.tsx";
 import { DecisionLetter } from "./DecisionLetter.tsx";
 import { Shelf } from "./Shelf.tsx";
 import { useLandingFocus } from "./useLandingFocus.ts";
 
 /** What leaves the browser, and who gets it. Nothing is sent before the press. */
-export function SendScreen({ journey, said }: { journey: Extract<Journey, { at: "send" }>; said: string | null }) {
+export function SendScreen({ journey, agent }: { journey: Extract<Journey, { at: "send" }>; agent: AgentHandle | null }) {
   const heading = useLandingFocus<HTMLHeadingElement>();
-  const { application, sets, letter } = journey;
+  const { application, sets, letter, reading } = journey;
   const { facts, wish } = sets.who.worry;
   const company = shortName(letter.company);
   const rounds = roundsOf(letter.company);
@@ -29,9 +31,7 @@ export function SendScreen({ journey, said }: { journey: Extract<Journey, { at: 
           Nothing has left this page yet. When you press, our agents take it to theirs.
           {application.ai === "whole-form" && ` The one you ask is ${letter.ai}, the AI they used before.`}
         </p>
-        <p role="status" className="guide-said" data-said>
-          {said}
-        </p>
+        {reading && agent && <Chosen reading={reading} agent={agent} />}
         <dl className="gets">
           <div>
             <dt>{letter.company}</dt>

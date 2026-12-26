@@ -13,8 +13,8 @@ const browser = await chromium.launch(
 );
 const problems = [];
 
-/** Every site's first page, and the two pages of Forty of You that open by a link of their own. */
-const PAGES = [...sites.map((site) => ({ site, path: "/" })), { site: "forty", path: "/#check" }, { site: "forty", path: "/#real-letter" }];
+/** Every site's first page, and the three pages of Forty of You that open by a link of their own. */
+const PAGES = [...sites.map((site) => ({ site, path: "/" })), { site: "forty", path: "/#check" }, { site: "forty", path: "/#real-letter" }, { site: "forty", path: "/#ai-test" }];
 
 const look = async ({ site, path }) => {
   for (const [size, viewport] of Object.entries({

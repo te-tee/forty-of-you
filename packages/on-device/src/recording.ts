@@ -1,22 +1,12 @@
 import { answerOf, NO_KEY, type ChatAnswer, type ChatModel, type ChatRequest } from "./chat.ts";
 
 /**
- * A true run of a real AI model, kept so that anyone can watch it without a key.
+ * What a real AI model decided, step by step, kept so that anyone can watch it without a key.
  *
- * Only the model's own decisions are kept: which tool it chose, and what it said. When it is played, the organisers'
- * runtime runs the same agents again, the other sites are asked again, and the page changes again. The model is the
- * only part that is not live, and the page says so.
+ * Only the model's own decisions are kept: which tool it chose, and what it said. When they are played, the organisers'
+ * runtime runs the same agents again and the page changes again. The model is the only part that is not live, and the
+ * page says so.
  */
-export interface Recording {
-  version: 1;
-  /** The model's own name, as its provider gave it. */
-  model: string;
-  recordedAt: string;
-  /** What the visitor said, in order. */
-  questions: string[];
-  steps: RecordedStep[];
-}
-
 export interface RecordedStep {
   /** Which agent this was, by its tools, and where it was in its work. */
   at: string;
@@ -33,41 +23,38 @@ function placeOf({ messages, tools = [] }: ChatRequest): string {
 }
 
 export class Recorder {
-  #steps: RecordedStep[] = [];
-  #model = "";
-  #questions: string[] = [];
-  #waiting: string | null = null;
+  /** Everything the model decided so far, in order. */
+  readonly steps: RecordedStep[] = [];
+  /** The model's own name, as its provider gave it. */
+  model = "";
 
   /** The same model, with a note of everything it decides. */
-  watch<Model extends { chat: unknown }>(model: Model, onStep: () => void): Model {
+  watch<Model extends { chat: unknown }>(model: Model): Model {
     const chat = async (request: ChatRequest): Promise<ChatAnswer> => {
       const answer = await (model as unknown as ChatModel).chat(request);
-      this.#model = answer.model || this.#model;
-      // A question that plain rules answered is no part of this run.
-      if (this.#waiting !== null) this.#questions.push(this.#waiting);
-      this.#waiting = null;
-      this.#steps.push({
+      this.model = answer.model || this.model;
+      this.steps.push({
         at: placeOf(request),
         said: answer.content,
-        calls: answer.toolCalls.map(({ function: { name, arguments: args } }) => ({ tool: name, arguments: JSON.parse(args || "{}") })),
+        calls: answer.toolCalls.map(({ function: { name, arguments: args } }) => ({ tool: name, arguments: argumentsIn(args) })),
       });
-      onStep();
       return answer;
     };
     return Object.create(model, { chat: { value: chat } }) as Model;
   }
+}
 
-  asked(question: string) {
-    this.#waiting = question;
-  }
-
-  take(): Recording {
-    return { version: 1, model: this.#model, recordedAt: new Date().toISOString(), questions: this.#questions, steps: this.#steps };
+/** A model can write arguments that are no JSON. The runtime turns them down, and the note keeps them as they are. */
+function argumentsIn(text: string): unknown {
+  try {
+    return JSON.parse(text || "{}");
+  } catch {
+    return text;
   }
 }
 
-/** Plays the model's part from a recording. */
-export function played({ model, steps }: Recording): ChatModel {
+/** Plays the model's part from what was kept. */
+export function played(model: string, steps: RecordedStep[]): ChatModel {
   const left = [...steps];
   return {
     ...NO_KEY,

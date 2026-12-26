@@ -33,10 +33,11 @@ export function Story({ onEnd, onAgain }: { onEnd(): void; onAgain(): void }) {
     const takeOver = (event: Event) => {
       if (event.isTrusted && !bar.current?.contains(event.target as Node)) onEnd();
     };
-    addEventListener("pointerdown", takeOver, true);
+    // The story's own presses are not trusted ones. A press by keyboard is a click without a pointer.
+    for (const kind of ["pointerdown", "click"]) addEventListener(kind, takeOver, true);
     return () => {
       story.abort();
-      removeEventListener("pointerdown", takeOver, true);
+      for (const kind of ["pointerdown", "click"]) removeEventListener(kind, takeOver, true);
     };
   }, [onEnd]);
 

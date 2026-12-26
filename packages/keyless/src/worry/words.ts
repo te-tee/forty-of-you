@@ -9,6 +9,8 @@ export interface ReadWorry {
   notOnTheForm: string[];
   /** Things they named that the company's AI does read, and that this page leaves as they are. */
   leftAsItIs: string[];
+  /** The words that gave each of these away, by its id or name. */
+  because: Record<string, string>;
 }
 
 /** Words, and what they point to. */
@@ -17,8 +19,23 @@ export type Words = [pattern: RegExp, ids: string[]][];
 /** Plain letters, so that the patterns need to know only one apostrophe. */
 export const plain = (text: string) => text.toLowerCase().replaceAll("’", "'");
 
-export function pointedTo(words: string, patterns: Words): string[] {
-  return [...new Set(patterns.flatMap(([pattern, ids]) => (pattern.test(words) ? ids : [])))];
+/** What the words point to, and notes in `because` which words did. */
+export function pointedTo(words: string, patterns: Words, because: Record<string, string>): string[] {
+  const found: string[] = [];
+  for (const [pattern, ids] of patterns) {
+    const [match] = pattern.exec(words) ?? [];
+    if (!match) continue;
+    for (const id of ids) {
+      because[id] ??= match;
+      if (!found.includes(id)) found.push(id);
+    }
+  }
+  return found;
+}
+
+/** Notes the words behind each wish: the part of the sentence that the pattern for it finds. */
+export function noteWishes(words: string, wish: Form, patterns: Record<string, RegExp>, because: Record<string, string>) {
+  for (const question of Object.keys(wish)) because[question] = patterns[question]?.exec(words)?.[0].trim() ?? words.slice(0, 60);
 }
 
 /** The names of a sex, an origin or a family, which people use for more than one fact. */

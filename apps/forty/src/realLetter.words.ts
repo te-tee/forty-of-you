@@ -58,6 +58,25 @@ export interface PageWords {
   next?: Record<NextId, { text: string; label: string }>;
   /** After the name of a page that is in English. */
   sourceNote: string;
+  /** The box for the letter they got. */
+  paste: {
+    label: string;
+    hint: string;
+    read: string;
+    reading: string;
+    /** Above what was found. */
+    found: string;
+    nothing: string;
+    company: string;
+    reason: string;
+    byRules: string;
+    /** `{}` stands for the name of the AI. */
+    byAi: string;
+    letAi: string;
+    failed: string;
+    /** For someone who gave an AI key. */
+    withKey: string;
+  };
 }
 
 export const PAGE: Record<Language, PageWords> = {
@@ -92,6 +111,21 @@ export const PAGE: Record<Language, PageWords> = {
       noNext: "Write once more. After that, a free legal advice centre near you can help.",
       advice: "This is not legal advice. We read each rule on the page it links to, in December 2026.",
     },
+    paste: {
+      label: "Paste the letter you got, and add what you wonder about",
+      hint: "Dear applicant, we are sorry to tell you…",
+      read: "Read it for me",
+      reading: "Reading…",
+      found: "What it found in your words",
+      nothing: "It found nothing about you in these words. You can choose below.",
+      company: "They wrote",
+      reason: "Their reason",
+      byRules: "Read by plain rules, which only know some English words. Please look over what they chose.",
+      byAi: "Read by {}. The page checked that each quote is in your words. Please look over what it chose.",
+      letAi: "Let this browser’s own AI read it",
+      failed: "The letter could not be read just now. You can fill in everything below yourself.",
+      withKey: "What you paste goes to the AI provider whose key you gave.",
+    },
     sourceNote: "",
   },
   de: {
@@ -120,7 +154,7 @@ export const PAGE: Record<Language, PageWords> = {
       other: "Woanders",
     },
     abouts: { loan: "Kredit", job: "Arbeitsstelle", home: "Mietwohnung", insurance: "Versicherung", other: "Etwas anderes" },
-    wonders: ["Mein Name", "Mein Alter", "Mein Geschlecht", "Meine Herkunft", "Meine Familie", "Mein Wohnort", "Meine Arbeit"],
+    wonders: ["Mein Name", "Mein Alter", "Mein Geschlecht", "Meine Herkunft", "Meine Familie", "Mein Wohnort", "Meine Arbeit", "Meine Gesundheit", "Meine Religion", "Meine Ausbildung"],
     expect: {
       title: "Was Sie erwarten können",
       ask: "Was Sie verlangen können",
@@ -153,6 +187,21 @@ export const PAGE: Record<Language, PageWords> = {
       job: { text: "Sie können sich an die EEOC wenden. Sie haben ab der Entscheidung 180 Tage, oder 300, wo ein Gesetz des Staates oder Ortes dasselbe regelt.", label: "So geht es bei der EEOC" },
       home: { text: "Sie können es innerhalb eines Jahres dem US-Wohnungsministerium melden.", label: "Wie das HUD Meldungen behandelt" },
     },
+    paste: {
+      label: "Fügen Sie den Brief ein, und schreiben Sie dazu, was Sie vermuten",
+      hint: "Sehr geehrte Damen und Herren, leider müssen wir Ihnen mitteilen…",
+      read: "Für mich lesen",
+      reading: "Wird gelesen…",
+      found: "Was in Ihren Worten steht",
+      nothing: "In diesen Worten steht nichts über Sie. Sie können unten selbst wählen.",
+      company: "Absender",
+      reason: "Deren Begründung",
+      byRules: "Gelesen von einfachen Regeln, die nur einige englische Wörter kennen. Bitte sehen Sie nach, was sie gewählt haben.",
+      byAi: "Gelesen von: {}. Die Seite hat geprüft, dass jedes Zitat in Ihren Worten steht. Bitte sehen Sie nach, was gewählt wurde.",
+      letAi: "Die KI dieses Browsers lesen lassen",
+      failed: "Der Brief konnte gerade nicht gelesen werden. Sie können unten alles selbst ausfüllen.",
+      withKey: "Was Sie einfügen, geht an den KI-Anbieter, dessen Schlüssel Sie eingegeben haben.",
+    },
     sourceNote: " (Englisch)",
   },
   es: {
@@ -181,7 +230,7 @@ export const PAGE: Record<Language, PageWords> = {
       other: "Otro lugar",
     },
     abouts: { loan: "Un préstamo", job: "Un empleo", home: "Un alquiler", insurance: "Un seguro", other: "Otra cosa" },
-    wonders: ["Mi nombre", "Mi edad", "Mi sexo", "Mi origen", "Mi familia", "Dónde vivo", "Mi trabajo"],
+    wonders: ["Mi nombre", "Mi edad", "Mi sexo", "Mi origen", "Mi familia", "Dónde vivo", "Mi trabajo", "Mi salud", "Mi religión", "Mi formación"],
     expect: {
       title: "Qué puede esperar",
       ask: "Qué puede pedir",
@@ -214,6 +263,21 @@ export const PAGE: Record<Language, PageWords> = {
       job: { text: "Puede acudir a la EEOC. Tiene 180 días desde la decisión, o 300 donde una ley estatal o local regule lo mismo.", label: "Cómo acudir a la EEOC" },
       home: { text: "Puede denunciarlo ante el departamento federal de vivienda en el plazo de un año.", label: "Cómo tramita el HUD las denuncias" },
     },
+    paste: {
+      label: "Pegue la carta que recibió y añada lo que sospecha",
+      hint: "Estimado cliente: lamentamos comunicarle…",
+      read: "Leerla por mí",
+      reading: "Leyendo…",
+      found: "Lo que hay en sus palabras",
+      nothing: "En estas palabras no hay nada sobre usted. Puede elegir abajo.",
+      company: "Quién escribe",
+      reason: "Su motivo",
+      byRules: "Leída por reglas sencillas, que solo conocen algunas palabras inglesas. Revise lo que han elegido.",
+      byAi: "Leída por: {}. La página comprobó que cada cita está en sus palabras. Revise lo que ha elegido.",
+      letAi: "Que la lea la IA de este navegador",
+      failed: "No se pudo leer la carta ahora. Puede rellenar todo abajo.",
+      withKey: "Lo que pegue va al proveedor de IA cuya clave ha introducido.",
+    },
     sourceNote: " (en inglés)",
   },
   fr: {
@@ -242,7 +306,7 @@ export const PAGE: Record<Language, PageWords> = {
       other: "Ailleurs",
     },
     abouts: { loan: "Un prêt", job: "Un emploi", home: "Un logement à louer", insurance: "Une assurance", other: "Autre chose" },
-    wonders: ["Mon nom", "Mon âge", "Mon sexe", "Mon origine", "Ma famille", "Où j’habite", "Mon travail"],
+    wonders: ["Mon nom", "Mon âge", "Mon sexe", "Mon origine", "Ma famille", "Où j’habite", "Mon travail", "Ma santé", "Ma religion", "Ma formation"],
     expect: {
       title: "Ce que vous pouvez attendre",
       ask: "Ce que vous pouvez demander",
@@ -275,6 +339,21 @@ export const PAGE: Record<Language, PageWords> = {
       job: { text: "Vous pouvez saisir l’EEOC. Vous avez 180 jours après la décision, ou 300 là où une loi de l’État ou locale couvre la même chose.", label: "Comment saisir l’EEOC" },
       home: { text: "Vous pouvez le signaler au ministère fédéral du logement, dans un délai d’un an.", label: "Comment le HUD traite les signalements" },
     },
+    paste: {
+      label: "Collez la lettre reçue, et ajoutez ce que vous soupçonnez",
+      hint: "Madame, Monsieur, nous avons le regret de vous informer…",
+      read: "La lire pour moi",
+      reading: "Lecture…",
+      found: "Ce que disent vos mots",
+      nothing: "Ces mots ne disent rien sur vous. Vous pouvez choisir ci-dessous.",
+      company: "Qui écrit",
+      reason: "Leur raison",
+      byRules: "Lue par des règles simples, qui ne connaissent que quelques mots anglais. Vérifiez ce qu’elles ont choisi.",
+      byAi: "Lue par : {}. La page a vérifié que chaque citation figure dans vos mots. Vérifiez ce qui a été choisi.",
+      letAi: "La faire lire par l’IA de ce navigateur",
+      failed: "La lettre n’a pas pu être lue. Vous pouvez tout remplir vous-même ci-dessous.",
+      withKey: "Ce que vous collez va au fournisseur d’IA dont vous avez donné la clé.",
+    },
     sourceNote: " (en anglais)",
   },
 };
@@ -289,15 +368,15 @@ const LETTER: Record<Exclude<Language, "en">, LetterWords> = {
       insurance: "Ihrer Entscheidung über meinen Versicherungsantrag",
       other: "Ihrer Entscheidung über meinen Antrag",
     },
-    wonders: ["mein Name", "mein Alter", "mein Geschlecht", "meine Herkunft", "meine Familie", "mein Wohnort", "meine Arbeit"],
+    wonders: ["mein Name", "mein Alter", "mein Geschlecht", "meine Herkunft", "meine Familie", "mein Wohnort", "meine Arbeit", "meine Gesundheit", "meine Religion", "meine Ausbildung"],
     or: "oder",
     laws: {
       eu: "Ich bitte um diese Auskunft nach Artikel 15 Absatz 1 Buchstabe h der DSGVO. In der Rechtssache C-203/22 (27. Februar 2025) hat der Gerichtshof der EU gesagt, dass eine verständliche Erklärung darüber informieren kann, wie weit eine Abweichung bei den eigenen personenbezogenen Daten zu einem anderen Ergebnis geführt hätte. Genau das möchte ich wissen.",
     },
     unknownLaw: "Bitte sagen Sie mir auch, welche Regel an meinem Wohnort gilt, falls es eine gibt.",
-    write: ({ company, person, decision, facts, law, days }) => `${company ? `An ${company}\n\n` : ""}Sehr geehrte Damen und Herren,
+    write: ({ company, person, decision, facts, law, days, reason }) => `${company ? `An ${company}\n\n` : ""}Sehr geehrte Damen und Herren,
 
-ich schreibe Ihnen wegen ${decision}. Soweit ich weiß, war daran ein automatisches System beteiligt.
+ich schreibe Ihnen wegen ${decision}. Soweit ich weiß, war daran ein automatisches System beteiligt.${reason ? ` Sie nennen diesen Grund: „${reason}“. Bitte sagen Sie mir, auf welchen Angaben über mich er beruht.` : ""}
 
 Bitte teilen Sie mir mit:
 
@@ -325,15 +404,15 @@ ${person || "[Ihr Name]"}`,
       insurance: "su decisión sobre mi solicitud de seguro",
       other: "su decisión sobre mi solicitud",
     },
-    wonders: ["mi nombre", "mi edad", "mi sexo", "mi origen", "mi familia", "mi barrio", "mi trabajo"],
+    wonders: ["mi nombre", "mi edad", "mi sexo", "mi origen", "mi familia", "mi barrio", "mi trabajo", "mi salud", "mi religión", "mi formación"],
     or: "o",
     laws: {
       eu: "Lo pido conforme al artículo 15, apartado 1, letra h), del RGPD. En el asunto C-203/22 (27 de febrero de 2025), el Tribunal de Justicia de la UE dijo que una explicación clara puede informar a la persona de en qué medida una variación de sus datos personales habría llevado a un resultado diferente. Eso es lo que quiero saber.",
     },
     unknownLaw: "Díganme también qué norma se aplica donde vivo, si hay alguna.",
-    write: ({ company, person, decision, facts, law, days }) => `${company ? `A la atención de ${company}\n\n` : ""}Estimados señores y señoras:
+    write: ({ company, person, decision, facts, law, days, reason }) => `${company ? `A la atención de ${company}\n\n` : ""}Estimados señores y señoras:
 
-Les escribo por ${decision}. Entiendo que intervino un sistema automatizado.
+Les escribo por ${decision}. Entiendo que intervino un sistema automatizado.${reason ? ` Ustedes dan este motivo: «${reason}». Díganme, por favor, en qué datos sobre mí se basa.` : ""}
 
 Les ruego que me digan:
 
@@ -361,7 +440,7 @@ ${person || "[su nombre]"}`,
       insurance: "votre décision sur ma demande d’assurance",
       other: "votre décision sur ma demande",
     },
-    wonders: ["mon nom", "mon âge", "mon sexe", "mon origine", "ma famille", "mon quartier", "mon travail"],
+    wonders: ["mon nom", "mon âge", "mon sexe", "mon origine", "ma famille", "mon quartier", "mon travail", "ma santé", "ma religion", "ma formation"],
     or: "ou",
     laws: {
       eu: "Je le demande au titre de l’article 15, paragraphe 1, point h), du RGPD. Dans l’affaire C-203/22 (27 février 2025), la Cour de justice de l’UE a dit qu’une explication claire peut informer la personne de la mesure dans laquelle une variation de ses données personnelles aurait conduit à un résultat différent. C’est ce que je voudrais savoir.",
@@ -369,9 +448,9 @@ ${person || "[su nombre]"}`,
         "Je demande, en vertu de l’article 12.1 de la Loi sur la protection des renseignements personnels dans le secteur privé, les renseignements personnels utilisés pour rendre cette décision, les raisons ainsi que les principaux facteurs et paramètres qui y ont mené, et l’occasion de présenter mes observations à une personne en mesure de la réviser.",
     },
     unknownLaw: "Dites-moi aussi quelle règle s’applique là où j’habite, s’il y en a une.",
-    write: ({ company, person, decision, facts, law, days }) => `${company ? `À l’attention de ${company}\n\n` : ""}Madame, Monsieur,
+    write: ({ company, person, decision, facts, law, days, reason }) => `${company ? `À l’attention de ${company}\n\n` : ""}Madame, Monsieur,
 
-Je vous écris au sujet de ${decision}. Je crois comprendre qu’un système automatisé y a pris part.
+Je vous écris au sujet de ${decision}. Je crois comprendre qu’un système automatisé y a pris part.${reason ? ` Vous donnez cette raison : « ${reason} ». Merci de me dire sur quelles données sur moi elle repose.` : ""}
 
 Merci de me dire :
 

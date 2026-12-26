@@ -12,7 +12,7 @@ export function describeField(field: Field) {
   return { id, asks: label, ...(hint && { note: hint }), answers: answersTo(field) };
 }
 
-function answersTo(field: Field): string {
+export function answersTo(field: Field): string {
   if (field.kind === "yes-no") return `yes (${field.yes.label}) or no (${field.no.label})`;
   if (field.kind === "choice") return `one of: ${field.options.map(({ label }) => label).join(", ")}`;
   if (field.names) return Object.entries(field.names).map(([value, name]) => `${value} (${name})`).join(", ");

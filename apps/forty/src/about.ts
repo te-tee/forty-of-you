@@ -3,6 +3,7 @@ import { origins } from "@forty/agent-site/origins";
 /** What this site does and does not do, on the page and to agents. */
 export const ABOUT = {
   does: [
+    "Reads what you write in your own words, picks what to test, and shows which of your words that rests on.",
     "Shows what a company's AI would have answered if things had been different: first who you are, then what you ask for.",
     "Checks in your browser that the answers come from the same AI that wrote your decision letter.",
     "Gives you one small file that lets anyone check those answers again, without asking the company.",

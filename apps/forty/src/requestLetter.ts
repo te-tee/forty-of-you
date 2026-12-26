@@ -11,6 +11,8 @@ export interface RequestDetails {
   decision: string;
   /** The facts they wonder about. Without any, the letter names the most common ones. */
   wonders?: string[];
+  /** The reason that the company's own letter gives, word for word. */
+  reason?: string | null;
 }
 
 /** Stand in the letter until the visitor fills them in. */
@@ -18,7 +20,7 @@ export const EMPTY_COMPANY = "team";
 export const EMPTY_NAME = "[your name]";
 
 /** What someone can wonder about in their own letter. */
-export const WONDERS = ["name", "age", "sex", "origin", "family", "neighbourhood", "work"];
+export const WONDERS = ["name", "age", "sex", "origin", "family", "neighbourhood", "work", "health", "religion", "schooling"];
 const COMMON = ["name", "age", "sex", "origin", "family", "neighbourhood"];
 
 /** How the letter names a decision without a number. */
@@ -33,7 +35,7 @@ export const DECISIONS: Record<AboutId, string> = {
 const UNKNOWN_LAW = "Please tell me which rule applies where I live, if one does.";
 
 /** A letter that asks a company to answer the question itself, for when it will not take part here. */
-export function requestLetter({ place, about, company, person, decision, wonders }: RequestDetails): string {
+export function requestLetter({ place, about, company, person, decision, wonders, reason }: RequestDetails): string {
   const { rules, answer } = rightsFor(place, about);
   return inEnglish({
     company,
@@ -42,6 +44,7 @@ export function requestLetter({ place, about, company, person, decision, wonders
     facts: listed(wonders?.length ? wonders : COMMON, "or"),
     law: rules.length ? rules.map(({ letter }) => letter).join("\n\n") : UNKNOWN_LAW,
     days: answer.days,
+    reason: reason ?? null,
   });
 }
 
@@ -53,6 +56,7 @@ export interface LetterParts {
   facts: string;
   law: string;
   days: number;
+  reason: string | null;
 }
 
 /** The same letter in another language, with the rules it can name there. */
@@ -68,7 +72,7 @@ export interface LetterWords {
 
 /** Writes the letter in another language. */
 export function letterIn({ decisions, wonders: names, or, laws, unknownLaw, write }: LetterWords, details: Omit<RequestDetails, "decision">): string {
-  const { place, about, company, person, wonders } = details;
+  const { place, about, company, person, wonders, reason = null } = details;
   const { rules, answer } = rightsFor(place, about);
   const facts = (wonders?.length ? wonders : COMMON).map((fact) => names[WONDERS.indexOf(fact)]!);
   // A rule without words in this language would be missing from the letter, so that must not pass in silence.
@@ -77,12 +81,12 @@ export function letterIn({ decisions, wonders: names, or, laws, unknownLaw, writ
     if (!law) throw new Error(`The rule "${id}" has no words in this language.`);
     return law;
   });
-  return write({ company, person, decision: decisions[about], facts: listed(facts, or), law: said.join("\n\n") || unknownLaw, days: answer.days });
+  return write({ company, person, decision: decisions[about], facts: listed(facts, or), law: said.join("\n\n") || unknownLaw, days: answer.days, reason });
 }
 
-const inEnglish = ({ company, person, decision, facts, law, days }: LetterParts) => `Dear ${company},
+const inEnglish = ({ company, person, decision, facts, law, days, reason }: LetterParts) => `Dear ${company},
 
-I am writing about ${decision}. I understand that an automated system took part in it.
+I am writing about ${decision}. I understand that an automated system took part in it.${reason ? ` You give this reason: “${reason}”. Please tell me which facts about me it rests on.` : ""}
 
 Please tell me:
 

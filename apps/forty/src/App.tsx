@@ -1,14 +1,19 @@
 import type { AgentHandle } from "@forty/agent-site/client";
 import { keylessAgents } from "@forty/keyless";
+import { played } from "@forty/on-device";
 import { COMPANIES } from "@forty/protocol";
 import { AgentPanel, Mark, SiteFrame, Weave } from "@forty/ui";
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { SAMPLES } from "./applications.ts";
 import { agentsAreHere, currentJourney, onJourney, openLetter } from "./journey.ts";
 import { caseOf, newCase, type OwnCase } from "./ownCase.ts";
-import { listenTo, recorder } from "./recorder.ts";
+import { keptTests, SOME_ARE_KEPT } from "./aiTest/kept.ts";
+import { QUESTIONS, type Question } from "./aiTest/questions.ts";
+import type { Run, TestFile } from "./aiTest/run.ts";
+import { openChatTask, readWorryOnPage } from "./reading/onPage.ts";
 import type { ReplyKind } from "./replyLetter.ts";
 import { closeRequest, openRealLetter, openRequest } from "./request.ts";
+import { AiTestScreen } from "./screens/AiTestScreen.tsx";
 import { CheckScreen } from "./screens/CheckScreen.tsx";
 import { CaseScreen } from "./screens/CaseScreen.tsx";
 import { HowItWorks } from "./screens/HowItWorks.tsx";
@@ -23,9 +28,9 @@ import { Story } from "./screens/Story.tsx";
 
 const REAL_LETTER = "#real-letter";
 const CHECK = "#check";
+const AI_TEST = "#ai-test";
 
 const showRealAi = (agent: AgentHandle) => <RealAi agent={agent} />;
-const noteQuestion = (text: string) => recorder.asked(text);
 
 /** One about their result, one for a witness, and one that the site will not judge. */
 const EXAMPLES = ["What does this result mean?", "Since when has the library held the fingerprints?", "Is this racial discrimination?"];
@@ -59,10 +64,14 @@ export function App() {
   const [own, setOwn] = useState(() => newCase(COMPANIES[0]!.id));
   const [fillsIn, setFillsIn] = useState(false);
   const [checksFile, setChecksFile] = useState(false);
+  const [testsAi, setTestsAi] = useState(false);
+  const met = useRef<AgentHandle | null>(null);
   const meet = useCallback((handle: AgentHandle) => {
+    met.current = handle;
     setAgent(handle);
     agentsAreHere(handle);
   }, []);
+  const hearQuestion = useCallback((text: string) => openChatTask(met.current, text), []);
   const endStory = useCallback(() => setPlays(false), []);
   const closeGuide = useCallback(() => setShowsGuide(false), []);
 
@@ -74,13 +83,14 @@ export function App() {
   // A letter back belongs to the answers it was written from.
   const writing = checked && journey.at === "result" && reply?.asked === journey.asked ? reply.kind : null;
   const inRoom = journey.at === "asking" || journey.at === "result";
-  const screen = checksFile ? "check" : request ? "request" : fillsIn ? "case" : writing ? "reply" : inRoom ? "room" : journey.at;
+  const screen = testsAi ? "ai-test" : checksFile ? "check" : request ? "request" : fillsIn ? "case" : writing ? "reply" : inRoom ? "room" : journey.at;
   const { application } = journey;
   const asked = "asked" in journey ? journey.asked : 0;
   const cover = () => {
     closeRequest();
     setFillsIn(false);
     setChecksFile(false);
+    setTestsAi(false);
   };
   // The guide, or a form that was sent, moves the journey on while something else lies over it.
   useEffect(cover, [journey.at, application, asked]);
@@ -88,6 +98,7 @@ export function App() {
   useEffect(() => {
     const follow = () => {
       setChecksFile(location.hash === CHECK);
+      setTestsAi(location.hash === AI_TEST);
       if (location.hash === REAL_LETTER) openRealLetter();
     };
     follow();
@@ -101,6 +112,17 @@ export function App() {
     if (screen === "letter" || screen === "room") setSaid((now) => (screen === "room" ? null : now));
   }, [screen]);
 
+  // The story plays on the journey itself, so it ends when something else lies over that.
+  const covered = testsAi || checksFile || request !== null || fillsIn;
+  useEffect(() => {
+    if (covered) setPlays(false);
+  }, [covered]);
+  const leavePage = () => {
+    history.replaceState(null, "", location.pathname);
+    setChecksFile(false);
+    setTestsAi(false);
+  };
+
   const open = (sample: string) => {
     cover();
     void openLetter(sample);
@@ -113,6 +135,21 @@ export function App() {
     goHome();
     setShowsGuide(false);
     setPlays(true);
+  };
+  /** Plays what a real model once made of someone's words. Only its decisions are from then. */
+  const playRun = async ({ about, words }: Question, { steps, round }: Run, { model, startedAt }: TestFile) => {
+    leavePage();
+    setSaid(null);
+    await openLetter(about);
+    await readWorryOnPage(agent!, words, { model: played(model, steps), reader: { name: model, real: true, kept: { on: startedAt, round } } });
+  };
+  /** The first run of the newest kept test that handed something in for a letter on this page. */
+  const watchOne = async () => {
+    const [file] = await keptTests();
+    for (const run of file?.runs ?? []) {
+      const question = QUESTIONS.find(({ id }) => id === run.question)!;
+      if (run.choice && question.about !== "pasted") return playRun(question, run, file!);
+    }
   };
   const fillIn = (next: OwnCase) => {
     setSaid(null);
@@ -158,15 +195,12 @@ export function App() {
           onProof={() => setShowsProof(true)}
         />
       )}
-      {checksFile ? (
-        <CheckScreen
-          onBack={() => {
-            history.replaceState(null, "", location.pathname);
-            setChecksFile(false);
-          }}
-        />
+      {testsAi ? (
+        <AiTestScreen agent={agent} onBack={leavePage} onPlay={playRun} />
+      ) : checksFile ? (
+        <CheckScreen onBack={leavePage} />
       ) : request ? (
-        <RequestScreen request={request} onBack={closeRequest} />
+        <RequestScreen request={request} agent={agent} onBack={closeRequest} />
       ) : fillsIn ? (
         <CaseScreen own={own} onChange={setOwn} onOpen={open} onOther={openRealLetter} />
       ) : writing && checked ? (
@@ -180,10 +214,11 @@ export function App() {
           onOwn={() => fillIn(own)}
           onRealLetter={openRealLetter}
           onPlay={playStory}
+          onWatch={SOME_ARE_KEPT && agent?.needsKey ? watchOne : null}
           onChangeOwn={() => fillIn(caseOf(application, own))}
         />
       ) : journey.at === "send" ? (
-        <SendScreen journey={journey} said={said} />
+        <SendScreen journey={journey} agent={agent} />
       ) : null}
 
       <HowItWorks letter={journey.letter} onRealLetter={openRealLetter}>
@@ -192,8 +227,7 @@ export function App() {
           intro="Say what worries you about a decision, in your own words. The guide can also ask the companies’ and the witnesses’ own assistants for you."
           examples={EXAMPLES}
           extra={showRealAi}
-          listenTo={listenTo}
-          onQuestion={noteQuestion}
+          onQuestion={hearQuestion}
           withoutKey={keylessAgents}
           onReady={meet}
           dialogs={DIALOGS}

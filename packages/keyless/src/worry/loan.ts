@@ -1,5 +1,5 @@
 import type { Form, Value } from "@forty/protocol";
-import { AGE, KIDS, MARRIED, NOBODY_ASKS, ORIGIN, plain, pointedTo, SEX, type ReadWorry, type Words } from "./words.ts";
+import { AGE, KIDS, MARRIED, NOBODY_ASKS, noteWishes, ORIGIN, plain, pointedTo, SEX, type ReadWorry, type Words } from "./words.ts";
 
 /** What a worry about a loan points to. Several facts can answer to one word: "a single mother". */
 const FACTS: Words = [
@@ -32,13 +32,30 @@ const LEFT_AS_IT_IS: Words = [
   [/\bbankrupt\w*\b/, ["bankruptcy record"]],
 ];
 
-const MONEY = String.raw`\$?\s?(\d{1,3}(?:[,.]\d{3})+|\d+(?:\.\d+)?)\s?(k|thousand)?`;
+const MONEY = String.raw`\$?\s?(\d{1,3}(?:[,.]\d{3})+|\d+(?:\.\d+)?)(?:\s?(k|thousand)\b)?`;
 
 export function readLoanWorry(text: string, form: Form): ReadWorry {
   const words = plain(text);
   const now = { amount: Number(form.amount), price: Number(form.price), years: Number(form.years), fixedRate: form.fixedRate };
-  return { facts: pointedTo(words, FACTS), wish: readWish(words, now), notOnTheForm: pointedTo(words, NOT_ASKED), leftAsItIs: pointedTo(words, LEFT_AS_IT_IS) };
+  const because: Record<string, string> = {};
+  const wish = readWish(words, now);
+  noteWishes(words, wish, SAID, because);
+  const facts = pointedTo(words, FACTS, because);
+  return { facts, wish, notOnTheForm: pointedTo(words, NOT_ASKED, because), leftAsItIs: pointedTo(words, LEFT_AS_IT_IS, because), because };
 }
+
+/** The numbers that `moneyIn` takes for money. The 2 in "2 kids" is none. */
+const SUM = String.raw`\$\s?\d[\d,.]*(?:\s?(?:k|thousand)\b)?|\d{1,3}(?:[,.]\d{3})+|\d{4,}|\d+(?:\.\d+)?\s?(?:k|thousand)\b`;
+/** Where each wish stands in the words. Only a few words of it, because it is shown as a quote. */
+const HOW_MUCH = new RegExp(`(${SUM}|\\d{1,2}\\s?(%|percent))( (less|more))?|too (much|big|large|high|expensive)|expensive|(\\w+ ){0,2}(deposit|down ?payment|money down)|(\\w+ )?(less|lower|smaller|cheaper|reduced?)`);
+const SAID: Record<string, RegExp> = {
+  amount: HOW_MUCH,
+  price: HOW_MUCH,
+  years: /\d{1,2}[- ]years?|(\w+ )?(longer|more time|slower|shorter|faster|sooner)( \w+)?/,
+  cosigner: /(\w+ ){0,3}(co-?sign\w*|guarantor|(signs?|signed|signing) (too|with|for)|second signature|joint(ly)?)/,
+  fixedRate: /(variable|adjustable|floating|fixed|rate (that )?can change)([- ](rate|interest))?|interest( rate)?/,
+  insured: /(\w+ )?(mortgage )?insurance/,
+};
 
 function readWish(words: string, now: { amount: number; price: number; years: number; fixedRate: Value | undefined }): Form {
   const wish: Form = {};

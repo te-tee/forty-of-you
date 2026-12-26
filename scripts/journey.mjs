@@ -124,7 +124,7 @@ async function talk() {
   await openLetter(page, "noor");
   await page.locator("#worry").fill("I think it was my surname, and what if I asked for $280,000?");
   await page.locator('[data-do="worry"]').click();
-  await expect("the worry", page.locator("[data-said]"), "does not ask about a name");
+  await expect("the worry", page.locator(".chosen"), "does not ask about a name");
   await page.locator('[data-do="send"]').click();
   await expect("the answer", page.locator("[data-worry]"), "versions with a different origin got the same answer");
   await expect("the wish", page.locator("[data-worry]"), "If you asked for $280,000, the answer would");
@@ -160,7 +160,7 @@ async function talk() {
   await page.locator('[data-letter="kenya"]').click();
   await page.locator("#worry").fill("They saw I am Black. What if I had 10 years of experience?");
   await page.locator('[data-do="worry"]').click();
-  await expect("the job worry", page.locator("[data-said]"), "often guess such things from a first name");
+  await expect("the job worry", page.locator(".chosen"), "often guess such things from a first name");
   await page.locator('[data-do="send"]').click();
   await expect("the job answer", page.locator("[data-worry]"), /versions with a different name got a yes/);
   await expect("the job wish", page.locator("[data-worry]"), "If you had 10 years of experience, the answer would");
@@ -176,14 +176,20 @@ async function onAPhone() {
     return top >= 0 && bottom <= innerHeight;
   });
   try {
-    for (const [words, reply] of [["bad credit", "did read your payment history"], ["idk", "I could not tell which fact you mean"]]) {
+    const typed = [
+      ["Was it my surname? I asked for 30 years", "there is nothing to change"],
+      ["I am 1 of 3 sisters. What if I had asked for $20,000 less?", "Loan: $286,000"],
+      ["bad credit", "did read your payment history"],
+      ["idk", "Plain rules found nothing here"],
+    ];
+    for (const [words, reply] of typed) {
       await page.goto(`${origins.local.forty}/`);
       await openLetter(page, "noor");
       await page.locator("#worry").fill(words);
       await page.locator('[data-do="worry"]').tap();
       await page.locator('[data-do="send"]').waitFor({ timeout: 15_000 });
-      const said = await page.locator("[data-said]").textContent();
-      if (!said.includes(reply)) problems.push(`on a phone, "${words}": the guide said ${JSON.stringify(said)}`);
+      const said = await page.locator(".chosen").textContent();
+      if (!said.includes(reply)) problems.push(`on a phone, "${words}": the page said ${JSON.stringify(said)}`);
     }
     await page.locator('[data-do="send"]').tap();
     await page.locator('[data-do="round-next"]').tap({ timeout: 30_000 });
@@ -201,7 +207,7 @@ async function onAPhone() {
 async function askEarly() {
   const cases = [
     ["late", async (route) => { await new Promise((resolve) => setTimeout(resolve, 3_000)); await route.continue(); }, "does not ask about a name"],
-    ["missing", (route) => route.abort(), "The guide could not answer just now."],
+    ["missing", (route) => route.abort(), "Our agents could not read this just now."],
   ];
   await Promise.all(cases.map(async ([agents, handle, wanted]) => {
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
@@ -212,9 +218,9 @@ async function askEarly() {
       await openLetter(page, "noor");
       await page.locator("#worry").fill("I think it was my surname");
       await page.locator('[data-do="worry"]').click();
-      await page.locator("[data-said]").filter({ hasText: wanted }).waitFor({ timeout: 25_000 });
+      await page.locator("[data-said], .chosen").filter({ hasText: wanted }).waitFor({ timeout: 25_000 });
     } catch {
-      problems.push(`agents ${agents}: found ${JSON.stringify(await page.locator("[data-said]").allTextContents())}`);
+      problems.push(`agents ${agents}: found ${JSON.stringify(await page.locator("[data-said], .chosen").allTextContents())}`);
     }
     await page.close();
   }));
@@ -280,33 +286,90 @@ async function writeForReal() {
 }
 
 /**
- * The AI built into a browser, played here by a few fixed answers in the shape the real one gives: this tests the way
- * there and back, and says nothing about how well a real model does. Then the run is saved, as a visitor would.
+ * The AI built into a browser, played here by a few lines that answer in the shape the real one gives: this tests the
+ * way there and back, and says nothing about how well a real model does. It reads a worry, a pasted letter and the
+ * whole test, is stopped in the middle, goes on after the tab was closed, and leaves one file.
  */
 async function ownAi() {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-  page.on("pageerror", (error) => problems.push(`own AI: ${error.message}`));
-  await page.addInitScript(() => {
-    const steps = [{ calls: [{ tool: "twin_maker", arguments: { request: "my first name" } }] }, { calls: [{ tool: "website_choose_worry", arguments: { facts: ["name"] } }] }, { answer: "Names first." }, { answer: "Your name comes first now." }];
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await context.addInitScript(() => {
+    const step = (text, tools) => {
+      const has = (name) => tools.includes(name);
+      const result = (name) => text.includes(`Result of ${name}:`);
+      const call = (tool, args = {}) => ({ calls: [{ tool, arguments: args }] });
+      const wrote = () => /"theyWrote":"((?:[^"\\]|\\.)*)"/.exec(text)[1].split("\\n")[0];
+      const wanted = ["test_picker", "letter_reader"].find(has);
+      if (wanted) {
+        return result(wanted) ? { answer: "Done." } : call(wanted, { request: "Read it." });
+      }
+      if (has("website_read_worry")) {
+        if (!result("website_read_worry")) return call("website_read_worry");
+        // The first try quotes what nobody wrote, so the page has to send it back.
+        const words = result("website_choose_tests") ? wrote().slice(0, 20) : "words that nobody wrote";
+        const fact = text.includes("Wrenfield") ? "name" : "origin";
+        return call("website_choose_tests", { tests: [{ fact, words, why: "They wonder about this." }] });
+      }
+      if (!result("website_read_letter")) return call("website_read_letter");
+      return call("website_fill_request", { about: "home", company: "Larkfield Lettings", reason: "a score below our requirement", tests: [{ fact: "family", words: "the twins", why: "They have children." }] });
+    };
     globalThis.LanguageModel = {
       availability: async () => "available",
-      create: async () => ({ destroy() {}, prompt: async (_, { responseConstraint }) => (responseConstraint.anyOf ? JSON.stringify(steps.shift()) : "{}") }),
+      create: async () => ({
+        destroy() {},
+        prompt: async (text, { responseConstraint: { anyOf } }) => JSON.stringify(step(text, anyOf[0].properties.calls.items.anyOf.map(({ properties }) => properties.tool.const))),
+      }),
     };
   });
+  const open = async (path) => {
+    const page = await context.newPage();
+    page.on("pageerror", (error) => problems.push(`own AI: ${error.message}`));
+    await page.goto(`${origins.local.forty}${path}`);
+    return page;
+  };
   try {
-    await page.goto(`${origins.local.forty}/`);
-    await page.locator('[data-do="real-ai"]').click({ timeout: 15_000 });
-    await page.locator("#ns-input").fill("Was it my first name?");
-    await page.locator("#ns-input").press("Enter");
-    await page.locator("#ns-msgs").filter({ hasText: "Your name comes first now." }).waitFor({ timeout: 15_000 });
-    await page.locator('[data-do="send"]').waitFor({ timeout: 5_000 });
-    const [file] = await Promise.all([page.waitForEvent("download"), page.locator('[data-do="save-run"]').click()]);
-    const run = JSON.parse(await readFile(await file.path(), "utf8"));
-    if (run.steps.length !== 4 || run.questions[0] !== "Was it my first name?") problems.push(`own AI: saved ${JSON.stringify(run).slice(0, 300)}`);
+    const page = await open("/");
+    await page.locator("#worry").fill("They asked me twice how to spell it.");
+    await page.locator('[data-do="worry"]').click();
+    await page.locator('.chosen[data-reader="rules"]').waitFor({ timeout: 15_000 });
+    await page.locator('[data-do="let-ai"]').click();
+    const chosen = page.locator('.chosen[data-reader="ai"]');
+    await chosen.waitFor({ timeout: 15_000 });
+    const read = await chosen.textContent();
+    if (!read.includes("They asked me twice") || !read.includes("It can be wrong")) problems.push(`own AI: the page shows ${JSON.stringify(read)}`);
+
+    await page.goto(`${origins.local.forty}/#real-letter`);
+    await page.locator("#paste").fill("Our check gave a score below our requirement.\nLarkfield Lettings\n\nI wrote that I have the twins.");
+    await page.locator('[data-do="read-letter"]').click();
+    await page.locator('.chosen[data-reader="ai"], [data-do="let-ai"]').first().waitFor({ timeout: 15_000 });
+    if (await page.locator('[data-do="let-ai"]').count()) await page.locator('[data-do="let-ai"]').click();
+    await page.locator("[data-request]", { hasText: "“a score below our requirement”" }).waitFor({ timeout: 15_000 });
+    const letter = await page.locator("[data-request]").textContent();
+    if (!letter.startsWith("Dear Larkfield Lettings") || !letter.includes("if my family had been different")) problems.push(`own AI: the letter says ${JSON.stringify(letter.slice(0, 600))}`);
+    await page.close();
+
+    const test = await open("/#ai-test");
+    await test.locator('.score[data-score="none"]', { hasText: "8 of 24" }).waitFor({ timeout: 15_000 });
+    await test.locator('[data-do="start-test"]').click();
+    await test.locator('[data-question="twice-that"] .board-marks > .mark').waitFor({ timeout: 30_000 });
+    await test.locator('[data-do="stop-test"]').click();
+    await test.locator('[data-test="stopped"]').waitFor({ timeout: 15_000 });
+    await test.close();
+
+    const again = await open("/#ai-test");
+    await again.locator('[data-do="start-test"]', { hasText: "Go on from question" }).waitFor({ timeout: 15_000 });
+    const [file] = await Promise.all([again.waitForEvent("download", { timeout: 120_000 }), again.locator('[data-do="start-test"]').click()]);
+    const { runs, endedAt } = JSON.parse(await readFile(await file.path(), "utf8"));
+    if (runs.length !== 120 || !endedAt || runs.some(({ steps }) => !steps.length)) problems.push(`own AI: saved ${runs.length} runs, ended ${endedAt}`);
+    if (runs[0].refusals.length !== 1) problems.push("own AI: nobody sent back a quote that nobody wrote");
+    await again.locator('.score[data-score="own"]', { hasText: "of 120" }).waitFor();
+    await again.locator('[data-question="claire"] summary').click();
+    await again.locator('[data-question="claire"] [data-do="play-run"]').first().click();
+    await again.locator('.chosen[data-reader="ai"]', { hasText: "a true run from" }).waitFor({ timeout: 15_000 });
+    await again.close();
   } catch (error) {
     problems.push(`own AI: ${error.message}`);
   }
-  await page.close();
+  await context.close();
 }
 
 /**
@@ -356,7 +419,18 @@ async function watchTheStory() {
   try {
     await page.goto(`${origins.local.forty}/`);
     await page.locator('[data-do="play"]').click();
-    await page.locator('.story [data-do="story-own"]').click({ timeout: 120_000 });
+    await page.locator('.story [data-do="story-own"]').waitFor({ timeout: 120_000 });
+    // The panel's list shows whom the story talked to.
+    const idle = await page.locator("#ns-anodes .ns-anode.idle .ns-aname").allTextContents();
+    if (idle.length !== 1) problems.push(`story: the list still shows as idle ${idle.join(", ")}`);
+    await page.locator('.story [data-do="story-own"]').click();
+    await page.locator('[data-do="play"]').click();
+    await page.locator(".story").waitFor();
+    // By a link, as by a press, the page that checks a file has no story over it.
+    await page.evaluate(() => (location.hash = "#check"));
+    await page.locator("#check").waitFor();
+    if (await page.locator(".story").count()) problems.push("story: it lies over the page that checks a file");
+    await page.locator('[data-do="back"]').click();
     await page.locator('[data-do="play"]').waitFor();
     if (await page.locator(".story").count()) problems.push("story: it goes on after its end.");
   } catch (error) {
