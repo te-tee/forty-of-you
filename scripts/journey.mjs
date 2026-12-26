@@ -325,14 +325,17 @@ async function checkAFile() {
     await other.locator(".file-button input").setInputFiles({ name: "proof.json", mimeType: "application/json", buffer: await readFile(await file.path()) });
     await other.locator(".check-sheet h2", { hasText: "Every answer is real." }).waitFor({ timeout: 15_000 });
     await other.close();
-    await page.goto(`${origins.local.forty}/#check`);
-    await page.reload();
+    // The same visitor goes on to the check from the proof panel, with no new page in between.
+    await page.locator('[data-do="proof"]').first().click();
+    await page.locator('[data-do="check"]').click();
     await page.locator('[data-do="example"]').click();
     await verdict("Every answer is real.");
     await page.locator('[data-do="turn-one"]').click();
     await verdict("It noticed.");
     await page.locator(".file-button input").setInputFiles({ name: "odd.json", mimeType: "application/json", buffer: Buffer.from("{}") });
     await verdict("This is not a proof file.");
+    await page.locator('[data-do="back"]').click();
+    await page.locator('[data-do="save-proof"]').waitFor({ timeout: 5_000 });
   } catch (error) {
     problems.push(`proof file: ${error.message}`);
   }
